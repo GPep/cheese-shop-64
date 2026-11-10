@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "id": "cheese-shop",
+  "name": "Rindley's Cheese Emporium",
+  "title": "CHEESE SHOP 64",
+  "tagline": "A DAIRY DIALOGUE FOR ONE PLAYER",
+  "product": { "singular": "cheese", "plural": "cheeses" },
+  "monger": { "name": "Mr. Rindley" },
+  "scene": "cheese-shop",
+  "files": {
+    "items": "items.json",
+    "excuses": [
+      "excuses-level1.json",
+      "excuses-level2.json",
+      "excuses-level3.json",
+      "excuses-cheese.json"
+    ],
+    "excuseParts": "excuse-parts.json",
+    "bluffs": "bluffs.json",
+    "lines": "lines.json"
+  },
+  "rounds": { "start": 5, "step": 5, "killScreen": 10 },
+  "killScreen": {
+    "error": "?OUT OF {product} ERROR IN {total}",
+    "ready": "READY.",
+    "subtitle": "YOU RAN THE SHOP OUT OF CHEESE."
+  },
+  "scoring": {
+    "roundPoints": 100,
+    "tierBonus": { "1": 300, "2": 150, "3": 50 },
+    "bluffBonus": 150,
+    "repeatPenalty": 0
+  },
+  "bluff": {
+    "chance": 0.25,
+    "minGap": 2,
+    "maxPerRound": 1,
+    "minRequestIndex": 2
+  },
+  "excuses": {
+    "levelThresholds": [0.34, 0.67],
+    "itemSpecificChance": 0.85
+  }
+}

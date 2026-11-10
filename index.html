@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#6C5EB5">
+  <meta name="description" content="Cheese Shop 64: a retro word game. Name every cheese you can think of while the cheesemonger invents increasingly absurd excuses.">
+  <title>Cheese Shop 64</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='%23B8C76F' d='M1 13V6l14-4v11z'/%3E%3Crect x='5' y='8' width='2' height='2' fill='%236F4F25'/%3E%3Crect x='10' y='6' width='2' height='2' fill='%236F4F25'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <main id="frame">
+    <canvas id="screen" width="320" height="200" role="img" aria-label="Cheese Shop 64 game screen. The shopkeeper's words are also announced in the log below."></canvas>
+    <input id="entry" type="text" maxlength="40" inputmode="text" enterkeyhint="go"
+           autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"
+           aria-label="Type your answer and press Enter" disabled>
+  </main>
+  <div id="sr-log" class="sr-only" role="log" aria-live="polite" aria-relevant="additions"></div>
+  <div id="fatal" role="alert" hidden></div>
+  <noscript><p class="notice">Cheese Shop 64 needs JavaScript. Enable it and reload.</p></noscript>
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>

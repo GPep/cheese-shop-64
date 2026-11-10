@@ -1,0 +1,97 @@
+:root {
+  --c64-border: #6C5EB5;
+  --c64-screen: #352879;
+  --scale: 2;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  height: 100%;
+  background: var(--c64-border);
+  overscroll-behavior: none;
+}
+
+body {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  font-family: monospace;
+}
+
+#frame {
+  position: relative;
+  width: calc(320px * var(--scale));
+  height: calc(200px * var(--scale));
+  background: var(--c64-screen);
+  flex: none;
+}
+
+#screen {
+  display: block;
+  width: 100%;
+  height: 100%;
+  image-rendering: crisp-edges;
+  image-rendering: pixelated;
+  cursor: pointer;
+}
+
+/* The real input sits invisibly over the canvas entry row so mobile keyboards, IME and paste work natively. */
+#entry {
+  position: absolute;
+  left: 1.25%;
+  top: 86%;
+  width: 97.5%;
+  height: 8%;
+  margin: 0;
+  padding: 0 4px;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: transparent;
+  caret-color: transparent;
+  font-size: 16px; /* prevents iOS zoom-on-focus */
+  pointer-events: none;
+}
+
+/* The prefilled high-score name is selected; the canvas draws that highlight itself. */
+#entry::selection {
+  background: transparent;
+  color: transparent;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+#fatal, .notice {
+  position: fixed;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  max-width: min(90vw, 560px);
+  padding: 16px 20px;
+  background: #000;
+  color: #fff;
+  border: 4px solid #9A6759;
+  font: 16px/1.5 monospace;
+  user-select: text;
+}
+
+#fatal[hidden] { display: none; }
+#fatal code { color: #B8C76F; }

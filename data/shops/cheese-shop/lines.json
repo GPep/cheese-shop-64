@@ -1,0 +1,200 @@
+{
+  "version": 1,
+  "greeting": [
+    "Welcome to {shop}. I am {monger}. Please wipe your feet, and your expectations.",
+    "Ah, a customer. {monger} at your service, within reason. This is {shop}.",
+    "{shop}, established when it was still fashionable. I am {monger}. Do come in.",
+    "Welcome. I'm {monger}, proprietor of {shop}. Please touch nothing and name a cheese.",
+    "Do mind the step. And the other step. This is {shop}, and I am {monger}.",
+    "{monger} here, of {shop}. I've been expecting someone, and you'll do.",
+    "You've found {shop}. Most people find the bakery first. I am {monger}.",
+    "Good day. {monger}, {shop}. I shall be polite until it becomes impractical."
+  ],
+  "roundIntro": [
+    "Round {round}. You will name {required} different cheeses. I shall oppose each one.",
+    "Round {round} begins. {required} different cheeses, please, and no showing off.",
+    "Round {round}. Name {required} different cheeses. I've a reason ready for each one.",
+    "Right then, round {round}. {required} different cheeses and not one repeated.",
+    "Round {round}. The target is {required} cheeses, all different. Do begin.",
+    "We are now in round {round}. I need {required} different cheeses. Take your time. I won't.",
+    "Round {round}: {required} cheeses. Different ones. I'm particular about that.",
+    "Round {round} commences. {required} distinct cheeses are required. I'll try not to enjoy it.",
+    "Round {round}: {required} different cheeses, if you can manage it. Many cannot."
+  ],
+  "ask": [
+    "Is there another cheese you might care for?",
+    "Perhaps something else?",
+    "Do name another.",
+    "Another cheese, then?",
+    "Shall we try a different cheese?",
+    "What else did you have in mind?",
+    "Name another, if you're feeling brave.",
+    "Another cheese, please. Chop chop.",
+    "Come now, there must be another.",
+    "Do try another. Slowly.",
+    "Next cheese, please.",
+    "Might I tempt you toward a different one?",
+    "And what about another cheese?"
+  ],
+  "unknown": [
+    "'{input}'? I have never heard of it, and I've heard of most things. Try again.",
+    "I'm afraid '{input}' is not a cheese I recognise. Please try another.",
+    "'{input}' sounds like a sneeze. Do you perhaps have a cheese in mind?",
+    "No cheese called '{input}' is known to me. I checked, twice. Again, please.",
+    "'{input}', you say. I shall pretend you didn't. Try again.",
+    "'{input}' is not a cheese, or if it is, it isn't speaking to me.",
+    "'{input}'? Not in my ledger. Spell it differently, or choose something else.",
+    "I'm not familiar with '{input}'. No harm done. Another attempt, please.",
+    "'{input}' means nothing to me. It may be a cheese, or a small village.",
+    "My books don't list '{input}'. Please try a cheese I can disappoint you with.",
+    "I looked up '{input}' in my head and found only a draught. Try again.",
+    "Is '{input}' a cheese, or a noise? Either way, I can't help. Again."
+  ],
+  "category": [
+    "'{input}' is a whole family, not a cheese. Name one specific member, please.",
+    "Don't be vague. '{input}' covers dozens of cheeses. Pick one.",
+    "'{input}' is a category, not a cheese. I need a name, not a department.",
+    "That's a type, not a cheese. '{input}' needs a particular one.",
+    "I can't refuse '{input}' in general. I'm only licensed to refuse specific cheeses.",
+    "'{input}' is far too general. Narrow it down to one particular cheese.",
+    "Which '{input}', exactly? They have hundreds of relatives. Name one.",
+    "'{input}' is a surname, not a cheese. Give me a first name.",
+    "That's a whole genre. I need a single, named cheese, please."
+  ],
+  "repeat": [
+    "You've already asked for {item}. We've been through this.",
+    "{item} again? I refused you once, and I'll not do it twice. Another cheese.",
+    "No repeats. {item} has already been mentioned, and I'd rather not relive it.",
+    "{item} has been asked for. It's in the minutes. Choose another.",
+    "Having done {item} once, I decline to do it again. Another, please.",
+    "We've covered {item}. Please don't make me say it all again.",
+    "You've said {item} before. I remember it fondly. Try a new one.",
+    "{item} was already your request. Variety is the soul of commerce.",
+    "Not {item} again. Even I have standards, and they're slipping.",
+    "{item}? Already done. Do keep up. It's my shop.",
+    "I only have so many ways to say no to {item}, and I've used them."
+  ],
+  "confirm": [
+    "'{input}'... did you mean {suggestion}? Answer Y or N.",
+    "Not quite '{input}', surely. Do you mean {suggestion}? Y or N?",
+    "I don't know '{input}', but {suggestion} is close. Is that it? Y or N?",
+    "'{input}' sounds suspiciously like {suggestion}. Y or N?",
+    "Allow me to guess: you meant {suggestion}, not '{input}'. Y or N?",
+    "Your '{input}' has a whiff of {suggestion} about it. Am I right? Y or N?",
+    "Shall I assume '{input}' means {suggestion}? Y or N?",
+    "Pardon? '{input}'? Was that {suggestion}? Please press Y or N.",
+    "Spelling is not your strong point. '{input}' meaning {suggestion}? (Y/N)"
+  ],
+  "confirmNo": [
+    "Not that one, then. Do try typing it more clearly.",
+    "Very well. Perhaps a different spelling, or a different cheese?",
+    "I see. Then I haven't the faintest idea what you mean. Try again.",
+    "No? Then we are both confused. Please try again.",
+    "Understood. I'll pretend I never suggested anything. Go on.",
+    "My mistake. It happens rarely, and never in public. Again, please.",
+    "Wrong guess, then. I'll be in the corner being embarrassed. Try again."
+  ],
+  "sold": {
+    "1": [
+      "...Fine. {item}. Take it. It was my best seller, you dreadful customer.",
+      "{item}. My finest. My most loved. Sold. I need a moment, and possibly a chair.",
+      "You'd take {item}. Of all my stock, the one I couldn't bear to lose. Here.",
+      "{item}, then. I'm giving up my best-loved stock. Wrap it yourself; my hands are shaking.",
+      "Not {item}! ...No, you're quite right, it's yours. Do be gentle with it.",
+      "I shall now sell you {item}, which breaks my heart and possibly several by-laws.",
+      "{item}. Everyone wants {item}. I'd hoped you'd be different. Here it is, sold.",
+      "Very well, {item}. Please tell it I was kind to it. I need to lie down."
+    ],
+    "2": [
+      "{item}, then. A decent choice. I shall wrap it before I change my mind.",
+      "I do have {item}. I'd been hoping you'd forget. Here you are.",
+      "Very well, {item} it is. Not my favourite, not my worst. Sold.",
+      "{item}. Yes. Alright. Take it, and mind the paper.",
+      "One {item}, sold. I'd say it was a pleasure, but I try to be accurate.",
+      "You've worn me down. {item} is available, as it turns out. How inconvenient for us both.",
+      "Right. {item}. I'll fetch it. Do not follow me.",
+      "Sold: {item}. A perfectly respectable cheese. That's all I'll say about it."
+    ],
+    "3": [
+      "{item}? Honestly, I'm relieved. I've had it for years and nobody ever asked.",
+      "You want {item}? I'm baffled, and thrilled. Take it before it changes its mind.",
+      "{item}! A cheese so obscure I wasn't certain it was in stock. It is. Sold.",
+      "Well, {item}. I'd forgotten I had that. Please don't ask what it's doing there.",
+      "{item}. Splendid. Truly. It had begun to feel like a lodger.",
+      "Nobody has ever asked for {item}. I'm touched, concerned, and selling it to you.",
+      "Sold, {item}! I'll admit I'm baffled. Do you have family connections to it?",
+      "{item}... yes, we have that. It has its own shelf and its own mood. Take it away."
+    ]
+  },
+  "roundWon": [
+    "Round {round} complete. {item} sold, and {points} points to you. I need a sit down.",
+    "That's round {round} done. {item} goes home with you, and so do {points} points.",
+    "Round {round} cleared. You bought {item} and earned {points} points. I'm exhausted.",
+    "{item} sold, round {round} finished. Here are {points} points; do spend them slowly.",
+    "Round {round} is over. {points} points for you, and one {item} less for me.",
+    "Congratulations on round {round}. {item} bought, {points} points banked. I'm not bitter.",
+    "Round {round}: concluded. {points} points. {item} is yours. Do take a breath before the next."
+  ],
+  "giveUp": [
+    "I'm out of excuses. Every last one. Here, take {item} and go.",
+    "I've nothing left. Not a single reason. {item} is yours.",
+    "I have exhausted my excuses and my patience. Have the {item}.",
+    "That's the lot. No more excuses. {item}, sold, with my deepest reluctance.",
+    "Out of excuses! It has never happened before. Here is your {item}.",
+    "My excuse drawer is empty. Take {item} and don't tell the other shops."
+  ],
+  "bluffIntro": [
+    "Hold on. Before you go on, I have a special offer.",
+    "Ah, wait. Something has just come in. A special, you might say.",
+    "One moment. I have a special today, and I'd like your opinion.",
+    "Pause there, please. I've a speciality I'm quite proud of.",
+    "Forgive the interruption. I feel I must offer you a special.",
+    "Stop. I've something in the back that may interest you.",
+    "Before I forget, today's special. Do listen, it's rather important.",
+    "Ah, in the midst of all this, I remember a special offer.",
+    "Excuse me. The special of the day wishes to be heard."
+  ],
+  "bluffPrompt": [
+    "Is it REAL, or INVENTED? Choose carefully.",
+    "Does that cheese exist? Say REAL or INVENTED.",
+    "REAL (I'll buy it) or INVENTED? Choose wisely.",
+    "Be honest. Is it REAL or INVENTED?",
+    "Your verdict: REAL or INVENTED? A wrong one ends the game.",
+    "REAL or INVENTED? I shall be watching your face."
+  ],
+  "bluffWin": [
+    "Correct. {name}, exactly as you say. I'm impressed, and slightly annoyed.",
+    "Quite right about {name}. You have a nose for these things.",
+    "Right again about {name}. Don't let it go to your head.",
+    "{name}: you called it. I shall note this in my ledger of grudges.",
+    "Remarkable judgement on {name}. Please carry on before I sulk.",
+    "Correct on {name}. I'd applaud, but I'm holding something.",
+    "Spot on about {name}. My congratulations. Not warm ones."
+  ],
+  "bluffLose": [
+    "Wrong about {name}! I'm afraid that's game over for you.",
+    "{name}: you were mistaken. Dreadful luck. The game is over.",
+    "No, no, no. You misjudged {name}, and the game is, regrettably, over.",
+    "Incorrect on {name}. I'll show you to the door. It's that one. Game over.",
+    "You erred about {name}. Game over, and I take no pleasure. A little.",
+    "{name} was your undoing. Do mind the step on your way out.",
+    "Oh dear, {name}. Wrong call. I believe that's what's known as the end."
+  ],
+  "gameOver": [
+    "Game over. Points: {score}. Rounds survived: {rounds}. I'll have it engraved on nothing.",
+    "Final tally: {score} points. Rounds completed: {rounds}. Do come again; I'll have new excuses.",
+    "Your score is {score}. Rounds: {rounds}. A creditable showing, as showings go.",
+    "That's all. Score {score}, rounds {rounds}. I shall tell nobody, except everybody.",
+    "Score: {score}. Rounds: {rounds}. The shop thanks you, and my back thanks you more.",
+    "{score} points; rounds: {rounds}. Please leave. I've a lie-down booked.",
+    "The ledger reads: score {score}, rounds {rounds}. I've seen worse. Rarely."
+  ],
+  "help": [
+    "Type a cheese name and press ENTER.",
+    "Round N needs 5 x N different cheeses (5, 10, 15...).",
+    "Never repeat a cheese. He remembers everything.",
+    "The LAST cheese of the round is the one he sells.",
+    "Save a popular cheese for last: bigger bonus.",
+    "Specials: say REAL or INVENTED. Wrong = game over."
+  ]
+}

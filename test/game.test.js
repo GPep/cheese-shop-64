@@ -1,0 +1,365 @@
+import { test, describe } from 'node:test';
+import assert from 'node:assert/strict';
+import { Game, Phase } from '../src/core/game.js';
+import { makeBundle, makeExcuses, seeded } from './fixtures.js';
+
+function newGame(overrides = {}, seed = 1) {
+  const bundle = makeBundle(overrides);
+  const game = new Game(bundle, { rng: seeded(seed) });
+  game.start();
+  return game;
+}
+
+const names = (game, tiers = [2, 3]) =>
+  game.bundle.items.filter((i) => tiers.includes(i.tier) && !['casu-marzu', 'stinking-bishop'].includes(i.id)).map((i) => i.name);
+
+const eventsOf = (result, type) => result.events.filter((e) => e.type === type);
+const said = (result, kind) => result.events.filter((e) => e.type === 'say' && e.kind === kind);
+
+describe('Game start and rounds', () => {
+  test('start greets the player, announces round 1 needing 5 cheeses', () => {
+    const bundle = makeBundle();
+    const game = new Game(bundle, { rng: seeded(1) });
+    const r = game.start();
+    assert.ok(said(r, 'greeting').length === 1);
+    assert.ok(said(r, 'roundIntro')[0].text.includes('round 1 needs 5'));
+    assert.equal(r.state.phase, Phase.ASKING);
+    assert.equal(r.state.required, 5);
+  });
+
+  test('rounds require 5, 10, 15 ... valid cheeses', () => {
+    const game = newGame();
+    const pool = names(game, [1, 2, 3]);
+    let used = 0;
+    for (const expected of [5, 10, 15]) {
+      assert.equal(game.required, expected);
+      for (let i = 0; i < expected - 1; i++) {
+        const r = game.submit(pool[used++]);
+        assert.equal(r.state.phase, Phase.ASKING, `still asking after ${i + 1}/${expected}`);
+        assert.equal(r.state.count, i + 1);
+      }
+      const last = game.submit(pool[used++]);
+      assert.equal(last.state.phase, Phase.ROUND_WON);
+      assert.ok(eventsOf(last, 'roundWon').length === 1);
+      game.advance();
+    }
+    assert.equal(game.round, 4);
+    assert.equal(game.required, 20);
+  });
+
+  test('ENTER in the round-won phase advances to the next round', () => {
+    const game = newGame();
+    names(game).slice(0, 5).forEach((n) => game.submit(n));
+    assert.equal(game.phase, Phase.ROUND_WON);
+    const r = game.submit('');
+    assert.equal(r.state.phase, Phase.ASKING);
+    assert.equal(r.state.round, 2);
+    assert.ok(said(r, 'roundIntro')[0].text.includes('round 2 needs 10'));
+  });
+
+  test('every non-final request gets an excuse; the final one is sold', () => {
+    const game = newGame();
+    const list = names(game);
+    for (let i = 0; i < 4; i++) assert.equal(said(game.submit(list[i]), 'excuse').length, 1);
+    const last = game.submit(list[4]);
+    assert.equal(said(last, 'excuse').length, 0);
+    assert.equal(said(last, 'sold').length, 1);
+  });
+});
+
+describe('No repeats and input handling', () => {
+  test('a requested cheese cannot be requested again and the attempt does not count', () => {
+    const game = newGame();
+    game.submit('Cheddar');
+    const r = game.submit('cheddar');
+    assert.equal(said(r, 'repeat').length, 1);
+    assert.equal(r.state.count, 1);
+    assert.equal(r.state.requested.length, 1);
+  });
+
+  test('aliases and typo-confirmed spellings count as the same cheese', () => {
+    const game = newGame();
+    game.submit('Parmesan');
+    assert.equal(said(game.submit('Parmigiano-Reggiano'), 'repeat').length, 1);
+    game.submit('Mozzarella');
+    const typo = game.submit('Mozarrella');
+    assert.equal(said(typo, 'repeat').length, 1, 'typo of an already-requested cheese is a repeat, not a new request');
+    assert.equal(game.count, 2);
+  });
+
+  test('the no-repeat memory persists across rounds', () => {
+    const game = newGame();
+    const list = names(game);
+    list.slice(0, 5).forEach((n) => game.submit(n));
+    game.advance();
+    const r = game.submit(list[0]);
+    assert.equal(said(r, 'repeat').length, 1);
+    assert.equal(r.state.count, 0);
+  });
+
+  test('unknown names and categories do not consume the turn', () => {
+    const game = newGame();
+    let r = game.submit('Flarbleknock');
+    assert.equal(said(r, 'unknown').length, 1);
+    assert.equal(r.state.count, 0);
+    r = game.submit('blue cheese');
+    assert.equal(said(r, 'category').length, 1);
+    assert.equal(r.state.count, 0);
+    assert.equal(game.submit('   ').events.length, 0);
+    assert.equal(game.count, 0);
+  });
+
+  test('close spelling asks for confirmation; yes counts it, no does not', () => {
+    const game = newGame();
+    let r = game.submit('Mozarrella');
+    assert.equal(r.state.phase, Phase.CONFIRM);
+    assert.equal(r.state.pendingSuggestion, 'Mozzarella');
+    assert.equal(r.state.count, 0, 'not counted yet');
+    r = game.submit('n');
+    assert.equal(r.state.phase, Phase.ASKING);
+    assert.equal(r.state.count, 0);
+    assert.equal(said(r, 'confirmNo').length, 1);
+
+    game.submit('Mozarrella');
+    r = game.submit('yes');
+    assert.equal(r.state.phase, Phase.ASKING);
+    assert.equal(r.state.count, 1);
+    assert.deepEqual(r.state.requested.map((x) => x.name), ['Mozzarella']);
+  });
+
+  test('gibberish during a confirmation re-asks instead of guessing', () => {
+    const game = newGame();
+    game.submit('Mozarrella');
+    const r = game.submit('maybe');
+    assert.equal(r.state.phase, Phase.CONFIRM);
+    assert.equal(said(r, 'confirm').length, 1);
+  });
+
+  test('answerConfirm works for button-driven UIs', () => {
+    const game = newGame();
+    game.submit('Mozarrella');
+    assert.equal(game.answerConfirm(true).state.count, 1);
+  });
+
+  test('echoed input is truncated so it cannot overflow the dialogue box', () => {
+    const game = newGame();
+    const r = game.submit('x'.repeat(200));
+    assert.ok(said(r, 'unknown')[0].text.length < 60);
+  });
+
+  test('the player can walk out of the shop', () => {
+    const game = newGame();
+    game.submit('Cheddar');
+    const r = game.submit('give up');
+    assert.equal(r.state.phase, Phase.GAME_OVER);
+    assert.equal(eventsOf(r, 'gameOver')[0].reason, 'walkout');
+    assert.equal(game.submit('Brie').events.length, 0);
+  });
+});
+
+describe('Scoring and sales', () => {
+  const play = (game, list) => list.map((n) => game.submit(n));
+
+  test('saving a popular cheese for last earns the biggest bonus', () => {
+    const popular = newGame();
+    play(popular, ['Wensleydale', 'Red Leicester', 'Halloumi', 'Gorgonzola', 'Cheddar']);
+    assert.equal(popular.score, 100 + 300);
+    assert.equal(popular.round, 1);
+
+    const obscure = newGame();
+    play(obscure, ['Cheddar', 'Mozzarella', 'Stilton', 'Brie', 'Vacherin Mont d\'Or']);
+    assert.equal(obscure.score, 100 + 50);
+
+    const common = newGame();
+    play(common, ['Cheddar', 'Mozzarella', 'Stilton', 'Brie', 'Wensleydale']);
+    assert.equal(common.score, 100 + 150);
+  });
+
+  test('sold line matches the popularity tier and round-won event carries the points', () => {
+    const game = newGame();
+    const results = ['Wensleydale', 'Red Leicester', 'Halloumi', 'Gorgonzola', 'Cheddar'].map((n) => game.submit(n));
+    const last = results[4];
+    assert.ok(said(last, 'sold')[0].text.startsWith('sold1'));
+    const won = eventsOf(last, 'roundWon')[0];
+    assert.equal(won.points, 400);
+    assert.equal(won.bonus, 300);
+    assert.equal(won.item, 'Cheddar');
+  });
+
+  test('scores accumulate across rounds with round-scaled base points', () => {
+    const game = newGame();
+    const list = names(game);
+    list.slice(0, 5).forEach((n) => game.submit(n)); // synthetic tier 2/3 or real tier 2
+    const afterRound1 = game.score;
+    assert.ok(afterRound1 >= 150);
+    game.advance();
+    list.slice(5, 15).forEach((n) => game.submit(n));
+    assert.ok(game.score >= afterRound1 + 200 + 50);
+    assert.equal(game.roundsCleared, 2);
+  });
+
+  test('visible requested list records each cheese with its round', () => {
+    const game = newGame();
+    game.submit('Cheddar');
+    game.submit('Brie');
+    const { requested } = game.snapshot();
+    assert.deepEqual(requested.map((r) => [r.name, r.round]), [['Cheddar', 1], ['Brie', 1]]);
+  });
+
+  test('repeat penalty, when configured, never drops the score below zero', () => {
+    const game = newGame({ config: { scoring: { roundPoints: 100, tierBonus: {}, bluffBonus: 0, repeatPenalty: 10 } } });
+    game.submit('Cheddar');
+    game.submit('Cheddar');
+    assert.equal(game.score, 0);
+  });
+});
+
+describe('Excuses in play', () => {
+  test('excuses never repeat across several rounds', () => {
+    const game = newGame({ config: { bluff: { chance: 0 } } }, 21);
+    const list = game.bundle.items.map((i) => i.name).filter((n) => !/Casu|Stinking/.test(n));
+    const texts = [];
+    let i = 0;
+    for (let round = 1; round <= 3; round++) {
+      for (let k = 0; k < round * 5; k++) {
+        const r = game.submit(list[i++]);
+        texts.push(...said(r, 'excuse').map((e) => e.text));
+      }
+      game.advance();
+    }
+    assert.equal(texts.length, 4 + 9 + 14);
+    assert.equal(new Set(texts).size, texts.length);
+  });
+
+  test('excuses escalate in level through a round', () => {
+    const game = newGame({ excuses: makeExcuses(80).filter((e) => !e.itemIds) }, 5);
+    const list = names(game);
+    const levels = list.slice(0, 4).map((n) => said(game.submit(n), 'excuse')[0].meta.level);
+    assert.deepEqual(levels, [1, 2, 2, 3]);
+  });
+
+  test('when the excuse bank and generator run dry the monger gives up and sells', () => {
+    const game = newGame({ excuses: [], excuseParts: null });
+    const r = game.submit('Cheddar');
+    assert.equal(said(r, 'sold').length, 1);
+    assert.equal(eventsOf(r, 'roundWon')[0].how, 'giveUp');
+    assert.equal(r.state.phase, Phase.ROUND_WON);
+    assert.equal(game.score, 100 + 300);
+  });
+});
+
+describe('Bluff challenges', () => {
+  const bluffy = { config: { bluff: { chance: 1, minGap: 0, maxPerRound: 1, minRequestIndex: 1 } } };
+
+  function reachBluff(seed = 3) {
+    const game = newGame(bluffy, seed);
+    const r = game.submit('Wensleydale');
+    assert.equal(r.state.phase, Phase.BLUFF);
+    return { game, r };
+  }
+
+  test('the monger interrupts with an offer and a prompt, without revealing the answer', () => {
+    const { r } = reachBluff();
+    const offer = eventsOf(r, 'offer')[0];
+    assert.ok(offer.name && offer.text);
+    assert.equal('real' in offer, false);
+    assert.ok(said(r, 'bluffIntro').length === 1);
+    assert.equal(eventsOf(r, 'prompt').at(-1).kind, 'bluff');
+  });
+
+  test('correct judgement wins the round, scores and reveals the explanation', () => {
+    const { game, r } = reachBluff();
+    const offer = game.bundle.offers.find((o) => o.id === r.state.offer.id);
+    const res = game.answerBluff(offer.real ? 'real' : 'invented');
+    const reveal = eventsOf(res, 'reveal')[0];
+    assert.equal(reveal.correct, true);
+    assert.equal(reveal.explanation, offer.explanation);
+    assert.equal(res.state.phase, Phase.ROUND_WON);
+    assert.equal(res.state.score, 100 + 150);
+    assert.equal(eventsOf(res, 'roundWon')[0].how, 'bluff');
+    assert.equal(game.roundsCleared, 1);
+    assert.equal(game.advance().state.round, 2);
+  });
+
+  test('incorrect judgement loses the game', () => {
+    const { game, r } = reachBluff();
+    const offer = game.bundle.offers.find((o) => o.id === r.state.offer.id);
+    const res = game.answerBluff(offer.real ? 'invented' : 'real');
+    assert.equal(eventsOf(res, 'reveal')[0].correct, false);
+    assert.equal(res.state.phase, Phase.GAME_OVER);
+    assert.equal(eventsOf(res, 'gameOver')[0].reason, 'bluff');
+    assert.equal(res.state.score, 0);
+  });
+
+  test('typed answers work and unknown text re-prompts', () => {
+    const { game, r } = reachBluff();
+    const offer = game.bundle.offers.find((o) => o.id === r.state.offer.id);
+    assert.equal(game.submit('banana').state.phase, Phase.BLUFF);
+    const res = game.submit(offer.real ? 'real' : 'invented');
+    assert.equal(res.state.phase, Phase.ROUND_WON);
+  });
+
+  test('buying a real cheese adds it to the requested list so it cannot be asked for again', () => {
+    // Search seeds until a real offer shows up, then buy it.
+    for (let seed = 1; seed < 60; seed++) {
+      const game = newGame(bluffy, seed);
+      const r = game.submit('Wensleydale');
+      const offer = game.bundle.offers.find((o) => o.id === r.state.offer.id);
+      if (!offer.real) continue;
+      const res = game.answerBluff('real');
+      const bought = res.state.requested.find((x) => x.bluff);
+      assert.equal(bought.id, offer.cheeseId);
+      game.advance();
+      const again = game.submit(bought.name);
+      assert.equal(said(again, 'repeat').length, 1);
+      return;
+    }
+    assert.fail('no real offer encountered');
+  });
+
+  test('calling out an invented cheese does not add it to the list', () => {
+    for (let seed = 1; seed < 60; seed++) {
+      const game = newGame(bluffy, seed);
+      const r = game.submit('Wensleydale');
+      const offer = game.bundle.offers.find((o) => o.id === r.state.offer.id);
+      if (offer.real) continue;
+      const res = game.answerBluff('invented');
+      assert.equal(res.state.requested.length, 1);
+      return;
+    }
+    assert.fail('no fictional offer encountered');
+  });
+
+  test('the same offer is never shown twice in a playthrough', () => {
+    const game = newGame({ config: { bluff: { chance: 1, minGap: 0, maxPerRound: 1, minRequestIndex: 1 } } }, 4);
+    const seen = new Set();
+    const list = names(game);
+    let idx = 0;
+    for (let round = 1; round <= 4; round++) {
+      const r = game.submit(list[idx++]);
+      if (r.state.phase !== Phase.BLUFF) break;
+      assert.ok(!seen.has(r.state.offer.id));
+      seen.add(r.state.offer.id);
+      const offer = game.bundle.offers.find((o) => o.id === r.state.offer.id);
+      game.answerBluff(offer.real ? 'real' : 'invented');
+      game.advance();
+    }
+    assert.equal(seen.size, 4);
+  });
+
+  test('no bluff is offered on the final request of a round', () => {
+    const game = newGame({ config: { bluff: { chance: 1, minGap: 0, maxPerRound: 5, minRequestIndex: 1 } } }, 8);
+    const list = names(game);
+    let r;
+    for (let i = 0; i < 5 && game.phase !== Phase.ROUND_WON; i++) {
+      r = game.submit(list[i]);
+      if (game.phase === Phase.BLUFF) {
+        const offer = game.bundle.offers.find((o) => o.id === r.state.offer.id);
+        game.phase = Phase.ASKING; // skip resolution; we only test scheduling
+        game.pendingOffer = null;
+        void offer;
+      }
+    }
+    assert.equal(game.phase, Phase.ROUND_WON, 'round still ends via a sale on request 5');
+  });
+});

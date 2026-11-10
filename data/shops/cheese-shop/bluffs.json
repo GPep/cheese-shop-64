@@ -1,0 +1,561 @@
+{
+  "version": 1,
+  "offers": [
+    {
+      "id": "casu-marzu",
+      "name": "Casu Marzu",
+      "real": true,
+      "cheeseId": "casu-marzu",
+      "pitch": "Casu Marzu: Sardinian sheep's-milk pecorino ripened with live cheese-fly larvae. Their digestion softens the paste, and a teardrop of liquid may seep out.",
+      "explanation": "Real! Casu martzu is a Sardinian sheep's-milk cheese containing live Piophila casei larvae, whose digestion softens it. Its sale is banned in Italy and the EU.",
+      "sources": [
+        "https://en.wikipedia.org/wiki/Casu_martzu",
+        "https://www.cheese.com/casu-marzu/"
+      ]
+    },
+    {
+      "id": "longmynd-blue",
+      "name": "Longmynd Blue",
+      "real": false,
+      "pitch": "Longmynd Blue: sheep's-milk blue from the Shropshire hills, pierced at ten days and matured eight weeks. Sweet, damp and crumbly, with a mineral finish.",
+      "explanation": "Invented! A 'place + Blue' name in the style of Beenleigh Blue or Shropshire Blue. No cheese is sold as Longmynd Blue.",
+      "verification": "Searched the web for \"Longmynd Blue\" cheese and checked Wikipedia lists of cheeses (general, British, French, Italian, Spanish, Swiss, Irish, Dutch, German, Norwegian, American) on 2026-11-10: no cheese of that name found."
+    },
+    {
+      "id": "llanfaredd-black",
+      "name": "Llanfaredd Black",
+      "real": false,
+      "pitch": "Llanfaredd Black: Welsh cow's-milk cheddar sealed in black wax and matured twelve months. Dense, savoury paste with a long, nutty finish.",
+      "explanation": "Invented! Borrows the Welsh 'Llan-' village-name pattern and the black-waxed cheddar look. No cheese of this name exists.",
+      "verification": "Searched the web for \"Llanfaredd Black\" cheese and checked Wikipedia lists of cheeses (general, British, French, Italian, Spanish, Swiss, Irish, Dutch, German, Norwegian, American) on 2026-11-10: no cheese of that name found."
+    },
+    {
+      "id": "stinking-bishop",
+      "name": "Stinking Bishop",
+      "real": true,
+      "cheeseId": "stinking-bishop",
+      "pitch": "Stinking Bishop: washed-rind cheese from Old Gloucester cow's milk, its rind bathed in perry made from Stinking Bishop pears. Made at Hunts Court Farm, Dymock.",
+      "explanation": "Real! Made since 1972 by Charles Martell & Son in Dymock, Gloucestershire, from Old Gloucester milk. The rind is washed in perry from Stinking Bishop pears.",
+      "sources": [
+        "https://en.wikipedia.org/wiki/Stinking_Bishop",
+        "https://www.cheese.com/stinking-bishop/"
+      ]
+    },
+    {
+      "id": "marrick-priory",
+      "name": "Marrick Priory",
+      "real": false,
+      "pitch": "Marrick Priory: raw cow's-milk cheese from the Yorkshire dales, pressed for a day and cave-ripened ten weeks. Firm, lemony and flaky, in the old dales manner.",
+      "explanation": "Invented! Follows the monastic naming of abbey-style cheeses. Marrick Priory is a historic Yorkshire priory, not a cheese.",
+      "verification": "Searched the web for \"Marrick Priory\" cheese and checked Wikipedia lists of cheeses (general, British, French, Italian, Spanish, Swiss, Irish, Dutch, German, Norwegian, American) on 2026-11-10: no cheese of that name found."
+    },
+    {
+      "id": "milbenkase",
+      "name": "Milbenkäse",
+      "real": true,
+      "cheeseId": "milbenkase",
+      "pitch": "Milbenkäse, the mite cheese of Würchwitz: quark balls spiced with caraway, matured about three months in a box of rye flour and cheese mites. Eat the rind, mites and all.",
+      "explanation": "Real! German mite cheese (Spinnenkäse), made today only at Würchwitz, Saxony-Anhalt. Quark balls ripen in a wooden box with rye flour and cheese mites, which are eaten with it.",
+      "sources": [
+        "https://en.wikipedia.org/wiki/Milbenk%C3%A4se",
+        "https://www.cheese.com/milbenkase/"
+      ]
+    },
+    {
+      "id": "vieux-boulogne",
+      "name": "Vieux-Boulogne",
+      "real": true,
+      "cheeseId": "vieux-boulogne",
+      "pitch": "Vieux-Boulogne: raw cow's-milk cheese from Boulogne-sur-Mer, unpressed, with its rind washed in beer. In a 2004 Cranfield University test it was the smelliest of 15.",
+      "explanation": "Real! Beer-washed, unpressed raw cow's-milk cheese from Boulogne-sur-Mer, developed in 1982. Cranfield University named it the smelliest of 15 French and British cheeses in 2004.",
+      "sources": [
+        "https://en.wikipedia.org/wiki/Vieux-Boulogne"
+      ]
+    },
+    {
+      "id": "st-aldwyns-reserve",
+      "name": "St Aldwyn's Reserve",
+      "real": false,
+      "pitch": "St Aldwyn's Reserve: washed-rind cow's-milk cheese, brushed with cider brandy every week for twelve weeks. Meaty and savoury, with a sticky orange rind.",
+      "explanation": "Invented! Uses a saint's-name-plus-'Reserve' pattern like real British washed-rinds such as Saint Oswald. No such cheese exists.",
+      "verification": "Searched the web for \"St Aldwyn's Reserve\" cheese and checked Wikipedia lists of cheeses (general, British, French, Italian, Spanish, Swiss, Irish, Dutch, German, Norwegian, American) on 2026-11-10: no cheese of that name found."
+    },
+    {
+      "id": "mimolette",
+      "name": "Mimolette",
+      "real": true,
+      "cheeseId": "mimolette",
+      "pitch": "Mimolette: a bright orange cannonball of cow's milk from the Lille area, coloured with annatto, its grey rind worked over by cheese mites. Aged two months to two years.",
+      "explanation": "Real! French cow's-milk cheese from the Lille area, orange from annatto; cheese mites create its grey rind. In 2013 the US FDA detained a ton of it over mite levels.",
+      "sources": [
+        "https://en.wikipedia.org/wiki/Mimolette",
+        "https://www.cheese.com/mimolette/"
+      ]
+    },
+    {
+      "id": "kilbrannock-farmhouse",
+      "name": "Kilbrannock Farmhouse",
+      "real": false,
+      "pitch": "Kilbrannock Farmhouse: Scottish cow's-milk cheese, clothbound and matured nine months. Firm and crumbly, with a buttery, grassy tang.",
+      "explanation": "Invented! Pairs a Gaelic 'Kil-' place name with 'Farmhouse', as in Scottish farmhouse cheddars. No such cheese exists.",
+      "verification": "Searched the web for \"Kilbrannock Farmhouse\" cheese and checked Wikipedia lists of cheeses (general, British, French, Italian, Spanish, Swiss, Irish, Dutch, German, Norwegian, American) on 2026-11-10: no cheese of that name found."
+    },
+    {
+      "id": "trevarrow-ash",
+      "name": "Trevarrow Ash",
+      "real": false,
+      "pitch": "Trevarrow Ash: Cornish goat's-milk cheese dusted with vine-ash and ripened three weeks to a blue-grey bloomy rind. Lemony curd, creamy at the edge.",
+      "explanation": "Invented! A Cornish 'Tre-' place name plus an ash-dusted goat's-cheese style, like Humboldt Fog's ash line. No such cheese exists.",
+      "verification": "Searched the web for \"Trevarrow Ash\" cheese and checked Wikipedia lists of cheeses (general, British, French, Italian, Spanish, Swiss, Irish, Dutch, German, Norwegian, American) on 2026-11-10: no cheese of that name found."
+    },
+    {
+      "id": "gammelost",
+      "name": "Gammelost",
+      "real": true,
+      "cheeseId": "gammelost",
+      "pitch": "Gammelost, Norway's 'old cheese': skimmed cow's milk, about 50% protein and 1% fat, ripened with moulds for four to five weeks. Firm, brownish-yellow and granular.",
+      "explanation": "Real! Norwegian gammelost (gamalost) means 'old cheese'. Skimmed cow's milk gives it about 1% fat and 50% protein. Vik in Sogn holds an annual Gamalostfestivalen.",
+      "sources": [
+        "https://en.wikipedia.org/wiki/Gamalost",
+        "https://www.cheese.com/gammelost/"
+      ]
+    },
+    {
+      "id": "brackenholme-smoked",
+      "name": "Brackenholme Smoked",
+      "real": false,
+      "pitch": "Brackenholme Smoked: pressed cow's-milk cheese cold-smoked over oak chips for ten days. Mahogany rind, gentle savoury sweetness.",
+      "explanation": "Invented! Imitates the English 'place + Smoked' naming of smoked cheddars. No cheese of this name exists.",
+      "verification": "Searched the web for \"Brackenholme Smoked\" cheese and checked Wikipedia lists of cheeses (general, British, French, Italian, Spanish, Swiss, Irish, Dutch, German, Norwegian, American) on 2026-11-10; Wikipedia search API: 0 hits. No cheese of that name found."
+    },
+    {
+      "id": "mish",
+      "name": "Mish",
+      "real": true,
+      "cheeseId": "mish",
+      "pitch": "Mish: Egyptian cheese layered with salt in an earthenware jar and fermented for months, even years, in a pickle of buttermilk, whey and red and green pepper.",
+      "explanation": "Real! Mish is an Egyptian cheese fermented for months or years in a jar with salt and a buttermilk, whey and pepper pickle. Yellowish-brown, sharp and pungent; usually home-made.",
+      "sources": [
+        "https://en.wikipedia.org/wiki/Mish"
+      ]
+    },
+    {
+      "id": "pule",
+      "name": "Pule",
+      "real": true,
+      "cheeseId": "pule",
+      "pitch": "Pule: Serbian cheese from the Zasavica Nature Reserve, 60% Balkan donkey's milk and 40% goat's milk. About 25 litres of milk go into every kilo.",
+      "explanation": "Real! Pule is made in Serbia's Zasavica reserve from Balkan donkey and goat milk. At about US$1,300 per kg it has been reported as the world's most expensive cheese.",
+      "sources": [
+        "https://en.wikipedia.org/wiki/Pule_cheese",
+        "https://www.cheese.com/pule/"
+      ]
+    },
+    {
+      "id": "glenaree-truckle",
+      "name": "Glenaree Truckle",
+      "real": false,
+      "pitch": "Glenaree Truckle: clothbound cheddar-style truckle from Irish cow's milk, matured fourteen months under lard-sealed muslin. Nutty, deep and savoury.",
+      "explanation": "Invented! A Gaelic 'Glen-' name plus 'Truckle', the cylindrical cheddar format. No cheese called Glenaree Truckle exists.",
+      "verification": "Searched the web for \"Glenaree Truckle\" cheese and checked Wikipedia lists of cheeses (general, British, French, Italian, Spanish, Swiss, Irish, Dutch, German, Norwegian, American) on 2026-11-10; Wikipedia search API: 0 hits. No cheese of that name found."
+    },
+    {
+      "id": "chhurpi",
+      "name": "Chhurpi",
+      "real": true,
+      "cheeseId": "chhurpi",
+      "pitch": "Chhurpi: buttermilk cheese of Nepal, Bhutan, Tibet and northeast India. The hard kind is chewed like gum, and one block can last from thirty minutes to five hours.",
+      "explanation": "Real! Chhurpi is a buttermilk cheese from Nepal, Bhutan, Tibet and northeast India. The hard version is among the hardest cheeses in the world and is chewed like gum.",
+      "sources": [
+        "https://en.wikipedia.org/wiki/Chhurpi",
+        "https://www.cheese.com/chhurpi/"
+      ]
+    },
+    {
+      "id": "abbaye-de-valmorin",
+      "name": "Abbaye de Valmorin",
+      "real": false,
+      "pitch": "Abbaye de Valmorin: pressed cow's-milk cheese ripened in a cellar for ten weeks, its rind washed weekly with white wine. Supple, with a hazelnut finish.",
+      "explanation": "Invented! Follows monastery-cheese names like Abbaye de Tamié or Abbaye de Belloc. No cheese by this name exists.",
+      "verification": "Searched the web for \"Abbaye de Valmorin\" fromage and checked Wikipedia lists of cheeses (general, British, French, Italian, Spanish, Swiss, Irish, Dutch, German, Norwegian, American) on 2026-11-10: no cheese of that name found."
+    },
+    {
+      "id": "tomme-de-marcheval",
+      "name": "Tomme de Marcheval",
+      "real": false,
+      "pitch": "Tomme de Marcheval: raw cow's-milk tomme from the Savoie pastures, pressed and aged four months. Grey, mottled rind; earthy, mushroomy paste.",
+      "explanation": "Invented! Copies the 'Tomme de + place' pattern of Savoie cheeses such as Tomme de Savoie. No cheese of this name exists.",
+      "verification": "Searched the web for \"Tomme de Marcheval\" fromage and checked Wikipedia lists of cheeses (general, British, French, Italian, Spanish, Swiss, Irish, Dutch, German, Norwegian, American) on 2026-11-10: no cheese of that name found."
+    },
+    {
+      "id": "cornish-yarg",
+      "name": "Cornish Yarg",
+      "real": true,
+      "cheeseId": "cornish-yarg",
+      "pitch": "Cornish Yarg: semi-hard cow's-milk cheese from Lynher Dairies, wrapped by hand in nettle leaves that become an edible mouldy rind. Yarg is Gray backwards.",
+      "explanation": "Real! Made at Lynher Dairies, Cornwall, and wrapped in nettles. 'Yarg' is 'Gray' backwards, after Alan and Jenny Gray, who found a 1615 recipe in their attic.",
+      "sources": [
+        "https://en.wikipedia.org/wiki/Cornish_Yarg",
+        "https://www.cheese.com/cornish-yarg/",
+        "https://lynherdairy.co.uk/"
+      ]
+    },
+    {
+      "id": "bleu-de-corvel",
+      "name": "Bleu de Corvel",
+      "real": false,
+      "pitch": "Bleu de Corvel: creamy cow's-milk blue from the Massif Central, cave-ripened ten weeks. Pale, moist paste with a peppery blue and a long, salty finish.",
+      "explanation": "Invented! Follows 'Bleu de + place' names such as Bleu d'Auvergne and Bleu des Causses. No cheese of this name exists.",
+      "verification": "Searched the web for \"Bleu de Corvel\" fromage and checked Wikipedia lists of cheeses (general, British, French, Italian, Spanish, Swiss, Irish, Dutch, German, Norwegian, American) on 2026-11-10: no cheese of that name found."
+    },
+    {
+      "id": "y-fenni",
+      "name": "Y Fenni",
+      "real": true,
+      "cheeseId": "y-fenni",
+      "pitch": "Y Fenni: Welsh cheddar blended with mustard seed and ale, named for the Welsh name of Abergavenny. The red-waxed version is known as Red Dragon.",
+      "explanation": "Real! Y Fenni is Welsh cheddar blended with mustard seed and ale, named after the Welsh name for Abergavenny. The red-wax-coated version is called Red Dragon.",
+      "sources": [
+        "https://en.wikipedia.org/wiki/Y_Fenni_cheese"
+      ]
+    },
+    {
+      "id": "olomoucke-tvarozky",
+      "name": "Olomoucké tvarůžky",
+      "real": true,
+      "cheeseId": "olomoucke-tvarozky",
+      "pitch": "Olomoucké tvarůžky: ripened soft cheese from Loštice, made from low-fat quark with about 0.5% fat. Famous for its smell, and a popular beer snack.",
+      "explanation": "Real! Czech ripened quark cheese from Loštice, first mentioned in writing in 1452 and EU-protected (PGI) since 2010. A. W. Company has made it since 1876.",
+      "sources": [
+        "https://en.wikipedia.org/wiki/Olomouck%C3%A9_tvar%C5%AF%C5%BEky"
+      ]
+    },
+    {
+      "id": "cendre-de-vaucelles",
+      "name": "Cendré de Vaucelles",
+      "real": false,
+      "pitch": "Cendré de Vaucelles: soft cow's-milk cheese ripened in a bed of vine-wood ash for six weeks. Chalky, mushroomy and savoury, with a dark grey rind.",
+      "explanation": "Invented! Echoes ash-ripened 'cendré' cheeses such as Cendré de Champagne, with a place name added. No such cheese exists.",
+      "verification": "Searched the web for \"Cendré de Vaucelles\" fromage and checked Wikipedia lists of cheeses (general, British, French, Italian, Spanish, Swiss, Irish, Dutch, German, Norwegian, American) on 2026-11-10: no cheese of that name found."
+    },
+    {
+      "id": "oscypek",
+      "name": "Oscypek",
+      "real": true,
+      "cheeseId": "oscypek",
+      "pitch": "Oscypek: smoked sheep's-milk cheese from the Polish Tatras, pressed in wooden moulds, brined, smoked up to two weeks in a hut. Best pan-fried with cranberry jam.",
+      "explanation": "Real! Smoked sheep's-milk cheese from Poland's Tatra Mountains, made by a 'baca' and EU-protected (PDO) since 2008. Pressed in spindle-shaped wooden moulds.",
+      "sources": [
+        "https://en.wikipedia.org/wiki/Oscypek",
+        "https://www.cheese.com/oscypek/"
+      ]
+    },
+    {
+      "id": "sainte-ysolde",
+      "name": "Sainte-Ysolde",
+      "real": false,
+      "pitch": "Sainte-Ysolde: soft washed-rind cow's-milk cheese bathed in plum brandy and matured five weeks. Glossy orange rind, creamy centre, pungent aroma.",
+      "explanation": "Invented! Imitates French saint's-name cheeses such as Sainte-Maure. No cheese called Sainte-Ysolde exists.",
+      "verification": "Searched the web for \"Sainte-Ysolde\" fromage and checked Wikipedia lists of cheeses (general, British, French, Italian, Spanish, Swiss, Irish, Dutch, German, Norwegian, American) on 2026-11-10: no cheese of that name found."
+    },
+    {
+      "id": "robiola-di-vallerosa",
+      "name": "Robiola di Vallerosa",
+      "real": false,
+      "pitch": "Robiola di Vallerosa: soft Piedmontese cheese of mixed cow's and goat's milk, ripened ten days to a thin, velvety rind. Tangy, lactic centre.",
+      "explanation": "Invented! Follows the 'Robiola di + place' pattern of Robiola di Roccaverano. No cheese of this name exists.",
+      "verification": "Searched the web for \"Robiola di Vallerosa\" formaggio and checked Wikipedia lists of cheeses (general, British, French, Italian, Spanish, Swiss, Irish, Dutch, German, Norwegian, American) on 2026-11-10: no cheese of that name found."
+    },
+    {
+      "id": "rogue-river-blue",
+      "name": "Rogue River Blue",
+      "real": true,
+      "cheeseId": "rogue-river-blue",
+      "pitch": "Rogue River Blue: Oregon blue aged nine to eleven months, each wheel wrapped by hand in Syrah grape leaves soaked in pear spirits. Released at the autumn equinox.",
+      "explanation": "Real! Rogue Creamery's seasonal Oregon blue, wrapped in pear-spirit-soaked Syrah leaves. It won World Champion at the 2019 World Cheese Awards, the first American cheese to do so.",
+      "sources": [
+        "https://roguecreamery.com/products/rogue-river-blue-cheese",
+        "https://www.cheese.com/rogue-river-blue/",
+        "https://en.wikipedia.org/wiki/Rogue_Creamery"
+      ]
+    },
+    {
+      "id": "caprino-della-valsorda",
+      "name": "Caprino della Valsorda",
+      "real": false,
+      "pitch": "Caprino della Valsorda: fresh goat's-milk cheese from the Alpine valleys, rolled in wild herbs and sold at one week old. Lemony, light and delicate.",
+      "explanation": "Invented! Uses 'caprino' (young goat's cheese) plus a valley name, as many Alpine cheeses do. No such cheese exists.",
+      "verification": "Searched the web for \"Caprino della Valsorda\" formaggio and checked Wikipedia lists of cheeses (general, British, French, Italian, Spanish, Swiss, Irish, Dutch, German, Norwegian, American) on 2026-11-10; Wikipedia search API: 0 hits. No cheese of that name found."
+    },
+    {
+      "id": "cabrales",
+      "name": "Cabrales",
+      "real": true,
+      "cheeseId": "cabrales",
+      "pitch": "Cabrales: Asturian blue from the Picos de Europa, matured two to five months in natural mountain caves. Cow's milk, sometimes blended with goat's and sheep's.",
+      "explanation": "Real! Cabrales is a blue cheese from Asturias, Spain, made from cow's milk, sometimes mixed with goat or sheep milk, and aged in natural caves in the Picos de Europa.",
+      "sources": [
+        "https://en.wikipedia.org/wiki/Cabrales_cheese",
+        "https://www.cheese.com/cabrales/"
+      ]
+    },
+    {
+      "id": "kopanisti",
+      "name": "Kopanisti",
+      "real": true,
+      "cheeseId": "kopanisti",
+      "pitch": "Kopanisti: salty, peppery cheese of the Cyclades, made on Mykonos for over three hundred years. The kick comes from repeated kneading while it ripens.",
+      "explanation": "Real! Kopanisti is a PDO cheese from the Cyclades islands of Greece, made on Mykonos for over 300 years. Its peppery bite comes from repeated kneading during ripening.",
+      "sources": [
+        "https://en.wikipedia.org/wiki/Kopanisti"
+      ]
+    },
+    {
+      "id": "formaggella-di-valcervo",
+      "name": "Formaggella di Valcervo",
+      "real": false,
+      "pitch": "Formaggella di Valcervo: semi-soft cow's-milk cheese from the Lombard Alps, pressed, brined and aged three months. Sweet and milky, with a faint hint of hay.",
+      "explanation": "Invented! Follows the 'Formaggella di + valley' naming of Lombard Alpine cheeses. No such cheese exists.",
+      "verification": "Searched the web for \"Formaggella di Valcervo\" formaggio and checked Wikipedia lists of cheeses (general, British, French, Italian, Spanish, Swiss, Irish, Dutch, German, Norwegian, American) on 2026-11-10; Wikipedia search API: 0 hits. No cheese of that name found."
+    },
+    {
+      "id": "torta-del-casar",
+      "name": "Torta del Casar",
+      "real": true,
+      "cheeseId": "torta-del-casar",
+      "pitch": "Torta del Casar: Extremadura sheep's-milk cheese set with cardoon thistle. Cut off the lid, scoop out the creamy centre. A 1 kg wheel takes milk from about 20 sheep.",
+      "explanation": "Real! Spanish PDO sheep's-milk cheese from Extremadura, curdled with cardoon thistle and aged at least 60 days. Traditionally eaten by cutting off the top and scooping out the creamy centre.",
+      "sources": [
+        "https://en.wikipedia.org/wiki/Torta_del_Casar",
+        "https://www.cheese.com/torta-del-casar/"
+      ]
+    },
+    {
+      "id": "queso-de-sierra-brava",
+      "name": "Queso de Sierra Brava",
+      "real": false,
+      "pitch": "Queso de Sierra Brava: raw sheep's-milk cheese from the Spanish uplands, rubbed with olive oil and paprika and aged six months. Firm, tangy and deeply savoury.",
+      "explanation": "Invented! Follows the Spanish 'Queso de + sierra' pattern, as in Queso de Valdeón. No such cheese exists.",
+      "verification": "Searched the web for \"Queso de Sierra Brava\" and checked Wikipedia lists of cheeses (general, British, French, Italian, Spanish, Swiss, Irish, Dutch, German, Norwegian, American) on 2026-11-10; Wikipedia search API: 0 hits. No cheese of that name found."
+    },
+    {
+      "id": "queijo-de-alvaredo",
+      "name": "Queijo de Alvaredo",
+      "real": false,
+      "pitch": "Queijo de Alvaredo: Portuguese sheep's-milk cheese set with cardoon thistle and matured two months. Soft, buttery interior that spreads like cream.",
+      "explanation": "Invented! Follows the Portuguese 'Queijo de + place' pattern, as in Queijo de Azeitão. The Brazilian cheese Alvorada is a different, real cheese.",
+      "verification": "Searched the web for \"Queijo de Alvaredo\" and checked Wikipedia lists of cheeses (general, British, French, Italian, Spanish, Swiss, Irish, Dutch, German, Norwegian, American) on 2026-11-10: no cheese of that name found. Alvorada is a different, real Brazilian cheese."
+    },
+    {
+      "id": "sage-derby",
+      "name": "Sage Derby",
+      "real": true,
+      "cheeseId": "sage-derby",
+      "pitch": "Sage Derby: a mottled green Derby cheese flavoured with sage and matured for one to three months.",
+      "explanation": "Real! Sage Derby is Derby cheese flavoured with sage, which gives it a mottled green look. It is aged one to three months.",
+      "sources": [
+        "https://en.wikipedia.org/wiki/Sage_Derby",
+        "https://www.cheese.com/sage-derby/"
+      ]
+    },
+    {
+      "id": "lindvik-gammel",
+      "name": "Lindvik Gammel",
+      "real": false,
+      "pitch": "Lindvik Gammel: aged Norwegian cow's-milk cheese, hard and caramel-coloured, matured two years in a mountain cellar. Sweet, nutty and a little salty.",
+      "explanation": "Invented! 'Gammel' is Norwegian for 'old', echoing Gammelost and other Nordic aged cheeses. There is no Lindvik Gammel.",
+      "verification": "Searched the web for \"Lindvik Gammel\" and \"Lindvik\" ost, and checked Wikipedia lists of cheeses (general, Norwegian and others) on 2026-11-10; Wikipedia search API: 0 hits. No cheese of that name found."
+    },
+    {
+      "id": "humboldt-fog",
+      "name": "Humboldt Fog",
+      "real": true,
+      "cheeseId": "humboldt-fog",
+      "pitch": "Humboldt Fog: goat's-milk cheese from Cypress Grove in Arcata, California, with a bloomy rind and a line of edible white ash through the middle.",
+      "explanation": "Real! Cypress Grove's Humboldt Fog is a Californian goat's-milk cheese named after the fog over Humboldt Bay, with a bloomy rind and an edible ash line through the centre.",
+      "sources": [
+        "https://en.wikipedia.org/wiki/Humboldt_Fog",
+        "https://www.cheese.com/humboldt-fog/"
+      ]
+    },
+    {
+      "id": "stichelton",
+      "name": "Stichelton",
+      "real": true,
+      "cheeseId": "stichelton",
+      "pitch": "Stichelton: raw-milk English blue made at Cuckney on the edge of Sherwood Forest. It can't legally be called Stilton, so it takes the early spelling of that name.",
+      "explanation": "Real! Raw-milk blue made by Joe Schneider with Neal's Yard Dairy's Randolph Hodgson. It cannot legally be called Stilton; its name comes from Stilton's early form, Stichiltone.",
+      "sources": [
+        "https://en.wikipedia.org/wiki/Stichelton",
+        "https://www.cheese.com/stichelton/",
+        "https://www.stichelton.co.uk/the_name.html"
+      ]
+    },
+    {
+      "id": "strandfjord-blue",
+      "name": "Strandfjord Blue",
+      "real": false,
+      "pitch": "Strandfjord Blue: creamy cow's-milk blue from Norway, pierced twice and ripened ten weeks. Mild and sweet, with a faint salty edge.",
+      "explanation": "Invented! A Scandinavian 'fjord + Blue' name in the style of Norzola or Danablu. No such cheese exists.",
+      "verification": "Searched the web for \"Strandfjord Blue\" cheese and checked Wikipedia lists of cheeses (general, British, French, Italian, Spanish, Swiss, Irish, Dutch, German, Norwegian, American) on 2026-11-10: no cheese of that name found."
+    },
+    {
+      "id": "banon",
+      "name": "Banon",
+      "real": true,
+      "cheeseId": "banon",
+      "pitch": "Banon: Provençal raw goat's-milk cheese of about 100 g, wrapped in chestnut leaves tied with raffia. AOC. Young Banon goes into fromage fort du Mont Ventoux.",
+      "explanation": "Real! Banon is an AOC unpasteurised goat's-milk cheese from Provence, wrapped in chestnut leaves tied with raffia. Young Banon is used to make fromage fort du Mont Ventoux.",
+      "sources": [
+        "https://en.wikipedia.org/wiki/Banon_cheese",
+        "https://www.cheese.com/banon/"
+      ]
+    },
+    {
+      "id": "svartvik-rok",
+      "name": "Svartvik Rök",
+      "real": false,
+      "pitch": "Svartvik Rök: Swedish hard cheese smoked over juniper for five days. Dark brown rind and a deep, savoury, almost bacon-like flavour.",
+      "explanation": "Invented! Swedish 'rök' means smoked, a naming style seen in Nordic smoked cheeses. No cheese called Svartvik Rök exists.",
+      "verification": "Searched the web for \"Svartvik Rök\" ost and checked Wikipedia lists of cheeses (general, British, French, Italian, Spanish, Swiss, Irish, Dutch, German, Norwegian, American) on 2026-11-10: no cheese of that name found."
+    },
+    {
+      "id": "weisshorn-alpkase",
+      "name": "Weisshorn Alpkäse",
+      "real": false,
+      "pitch": "Weisshorn Alpkäse: raw cow's-milk mountain cheese made over a wood fire in summer huts, then matured eighteen months. Hard, sweet and crystalline.",
+      "explanation": "Invented! Follows Swiss 'peak + Alpkäse' names. The Weisshorn is a real mountain, not a cheese.",
+      "verification": "Searched the web for \"Weisshorn Alpkäse\" and checked Wikipedia lists of cheeses (general, British, French, Italian, Spanish, Swiss, Irish, Dutch, German, Norwegian, American) on 2026-11-10: no cheese of that name found."
+    },
+    {
+      "id": "livarot",
+      "name": "Livarot",
+      "real": true,
+      "cheeseId": "livarot",
+      "pitch": "Livarot: Normandy washed-rind cow's-milk cheese, orange from annatto, bound in three to five rings of dried reedmace. Its nickname is le colonel.",
+      "explanation": "Real! Livarot is a Normandy washed-rind cow's-milk cheese with AOC status since 1975, bound in rings of dried reedmace that earn it the nickname 'le colonel'.",
+      "sources": [
+        "https://en.wikipedia.org/wiki/Livarot_cheese",
+        "https://www.cheese.com/livarot/"
+      ]
+    },
+    {
+      "id": "zuidwijk-oud",
+      "name": "Zuidwijk Oud",
+      "real": false,
+      "pitch": "Zuidwijk Oud: Dutch farmhouse cheese matured two years. Deep amber paste with crunchy crystals and a toffee-like sweetness.",
+      "explanation": "Invented! Mimics Dutch 'place + Oud' (old) labels used for aged cheeses. No such cheese exists.",
+      "verification": "Searched the web for \"Zuidwijk Oud\" kaas and checked Wikipedia lists of cheeses (general, British, French, Italian, Spanish, Swiss, Irish, Dutch, German, Norwegian, American) on 2026-11-10; Wikipedia search API: 0 hits. No cheese of that name found."
+    },
+    {
+      "id": "kalari",
+      "name": "Kalari",
+      "real": true,
+      "cheeseId": "kalari",
+      "pitch": "Kalari: very dense Jammu cheese from Ramnagar in Udhampur, sun-dried in small leaf bowls and pan-fried in its own fat.",
+      "explanation": "Real! Kalari is a very dense cheese of the Dogra region of Jammu, made at Ramnagar in Udhampur. It is sun-dried in leaf bowls called donas and fried in its own fat.",
+      "sources": [
+        "https://en.wikipedia.org/wiki/Kalari_cheese"
+      ]
+    },
+    {
+      "id": "queso-de-valdeon",
+      "name": "Queso de Valdeón",
+      "real": true,
+      "cheeseId": "queso-de-valdeon",
+      "pitch": "Queso de Valdeón: blue cheese from Posada de Valdeón in León, wrapped in sycamore maple or chestnut leaves. Milder than Cabrales.",
+      "explanation": "Real! Spanish blue from Posada de Valdeón, León, with PGI status, wrapped in sycamore maple or chestnut leaves. It is milder than Cabrales.",
+      "sources": [
+        "https://en.wikipedia.org/wiki/Valde%C3%B3n_cheese"
+      ]
+    },
+    {
+      "id": "kloosterhof-reserve",
+      "name": "Kloosterhof Reserve",
+      "real": false,
+      "pitch": "Kloosterhof Reserve: Dutch cow's-milk cheese brushed with beer through a year of ageing. Firm, nutty and spicy, with a dark, rustic rind.",
+      "explanation": "Invented! Combines the Dutch 'Kloosterhof' (cloister courtyard) with 'Reserve', like abbey-style cheeses. No such cheese exists.",
+      "verification": "Searched the web for \"Kloosterhof Reserve\" kaas and checked Wikipedia lists of cheeses (general, British, French, Italian, Spanish, Swiss, Irish, Dutch, German, Norwegian, American) on 2026-11-10; Wikipedia search API: 0 hits. No cheese of that name found."
+    },
+    {
+      "id": "bryndza",
+      "name": "Bryndza",
+      "real": true,
+      "cheeseId": "bryndza",
+      "pitch": "Bryndza: creamy white sheep's-milk cheese with a strong smell, used in bryndzové halušky. Slovak bryndza has PGI status. The leftover whey is called žinčica.",
+      "explanation": "Real! Bryndza is a creamy white sheep's-milk cheese with a strong smell. Slovak bryndza has PGI status (2008) and is used in bryndzové halušky.",
+      "sources": [
+        "https://en.wikipedia.org/wiki/Bryndza",
+        "https://www.cheese.com/bryndza/"
+      ]
+    },
+    {
+      "id": "caerdeg-blue",
+      "name": "Caerdeg Blue",
+      "real": false,
+      "pitch": "Caerdeg Blue: Welsh cow's-milk blue, rindless and foil-wrapped, ripened eight weeks. Creamy and mild, with a gentle blue tang and a hint of mushroom.",
+      "explanation": "Invented! Pairs a Welsh 'Caer-' place name with Blue, like real Welsh cheeses such as Caerphilly. No cheese called Caerdeg Blue exists.",
+      "verification": "Searched the web for \"Caerdeg Blue\" cheese and checked Wikipedia lists of cheeses (general, British, French, Italian, Spanish, Swiss, Irish, Dutch, German, Norwegian, American) on 2026-11-10: no cheese of that name found; results showed only Caerphilly cheeses."
+    },
+    {
+      "id": "schwarzhorn-bergkase",
+      "name": "Schwarzhorn Bergkäse",
+      "real": false,
+      "pitch": "Schwarzhorn Bergkäse: raw cow's-milk mountain cheese, pressed and brine-washed, aged twelve months in a rock cellar. Firm, fruity and faintly peppery.",
+      "explanation": "Invented! Follows the German 'peak + Bergkäse' (mountain cheese) naming of Alpine cheeses. No cheese by this name exists.",
+      "verification": "Searched the web for \"Schwarzhorn Bergkäse\" and checked Wikipedia lists of cheeses (general, British, French, Italian, Spanish, Swiss, Irish, Dutch, German, Norwegian, American) on 2026-11-10: no cheese of that name found; results were only a restaurant and the unrelated Schwarzsee Bergkäse."
+    },
+    {
+      "id": "tete-de-moine",
+      "name": "Tête de Moine",
+      "real": true,
+      "cheeseId": "tete-de-moine",
+      "pitch": "Tête de Moine: Swiss semi-hard AOP cheese from the canons of Bellelay abbey, shaved into rosettes with a girolle. The name means 'monk's head'.",
+      "explanation": "Real! Swiss AOP cheese invented over 800 years ago by the canons of Bellelay abbey, who paid land rent with it. Its name means 'monk's head'; a girolle shaves it into rosettes.",
+      "sources": [
+        "https://en.wikipedia.org/wiki/T%C3%AAte_de_Moine",
+        "https://www.cheese.com/tete-de-moine/",
+        "https://www.tetedemoine.ch/en"
+      ]
+    },
+    {
+      "id": "pecorino-di-montefosco",
+      "name": "Pecorino di Montefosco",
+      "real": false,
+      "pitch": "Pecorino di Montefosco: hard Italian sheep's-milk cheese aged ten months, rubbed with olive oil and black pepper. Sharp, piquant and built for grating.",
+      "explanation": "Invented! Follows the 'Pecorino di + town' pattern, as in Pecorino di Filiano. No such pecorino exists.",
+      "verification": "Searched the web for \"Pecorino di Montefosco\" and checked Wikipedia lists of cheeses (general, British, French, Italian, Spanish, Swiss, Irish, Dutch, German, Norwegian, American) on 2026-11-10: no cheese of that name found; results were only generic Montefiascone pecorino."
+    },
+    {
+      "id": "vacherin-mont-d-or",
+      "name": "Vacherin Mont d'Or",
+      "real": true,
+      "cheeseId": "vacherin-mont-d-or",
+      "pitch": "Vacherin Mont d'Or: soft Jura cow's-milk cheese with a washed rind, belted in spruce bark and sold in a spruce box. Made only mid-August to mid-March; often served warm.",
+      "explanation": "Real! Seasonal Jura cheese with a washed rind and a spruce-bark band, sold in a spruce box and often served warm like fondue. It has Swiss AOP status since 2013.",
+      "sources": [
+        "https://en.wikipedia.org/wiki/Vacherin_Mont_d%27Or"
+      ]
+    },
+    {
+      "id": "cashel-blue",
+      "name": "Cashel Blue",
+      "real": true,
+      "cheeseId": "cashel-blue",
+      "pitch": "Cashel Blue: semi-soft Irish blue from cow's milk, made by the Grubb family near Fethard in County Tipperary since 1984 and named for the Rock of Cashel.",
+      "explanation": "Real! Cashel Blue is a semi-soft Irish blue made from cow's milk by the Grubb family near Fethard, Co. Tipperary, since 1984. It is named after the Rock of Cashel.",
+      "sources": [
+        "https://en.wikipedia.org/wiki/J%26L_Grubb",
+        "https://www.cheese.com/cashel-blue/"
+      ]
+    },
+    {
+      "id": "hatherleigh-blue",
+      "name": "Hatherleigh Blue",
+      "real": false,
+      "pitch": "Hatherleigh Blue: Devon cow's-milk blue, pierced at two weeks and cellar-matured for twelve. Dense and moist, with a bold blue bite and a mineral finish.",
+      "explanation": "Invented! Follows Devon 'place + Blue' names like Beenleigh Blue. Hatherleigh is a Devon town, but no such cheese exists.",
+      "verification": "Searched the web for \"Hatherleigh Blue\" cheese and checked Wikipedia lists of cheeses (general, British, French, Italian, Spanish, Swiss, Irish, Dutch, German, Norwegian, American) on 2026-11-10: no cheese of that name found; results showed only the different, real Beenleigh Blue."
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+{
+  "version": 1,
+  "default": "cheese-shop",
+  "shops": [
+    { "id": "cheese-shop", "name": "Rindley's Cheese Emporium" }
+  ]
+}
