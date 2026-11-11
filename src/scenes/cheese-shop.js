@@ -8,12 +8,12 @@ export const SCENE_H = 100;
 
 const MOODS = Object.freeze(['calm', 'flustered', 'desperate', 'smug', 'defeated']);
 
-function offscreen() {
+export function offscreen() {
   const canvas = document.createElement('canvas');
   return new Screen(canvas, SCENE_W, SCENE_H);
 }
 
-function wheel(s, cx, cy, rx, h, kind) {
+export function wheel(s, cx, cy, rx, h, kind) {
   const looks = {
     emmental: { top: C.YELLOW, side: C.ORANGE, spots: C.ORANGE },
     cheddar: { top: C.YELLOW, side: C.ORANGE, spots: null },
@@ -39,7 +39,7 @@ function edam(s, cx, cy) {
   s.rect(cx - 4, cy - 2, 1, 1, C.PINK);
 }
 
-function wedge(s, x, y) {
+export function wedge(s, x, y) {
   for (let i = 0; i < 6; i++) s.rect(x, y + i, 14 - i * 2, 1, C.YELLOW);
   s.rect(x, y + 6, 14, 2, C.ORANGE);
   s.rect(x + 3, y + 3, 1, 1, C.ORANGE);
@@ -127,8 +127,12 @@ function drawForeground(s) {
   s.frame(176, 49, 20, 11, C.BLACK);
 }
 
-function drawMonger(s, t, { talking, mood }) {
-  const cx = 100;
+/**
+ * The cheesemonger. `costume` (vampire | hooded | wizard) dresses him up as a bonus-duel foe while the
+ * face, moustache and striped apron stay the same: he is, suspiciously, the same man. `dx` shakes him.
+ */
+export function drawMonger(s, t, { talking, mood, costume = null, dx = 0 }) {
+  const cx = 100 + dx;
   const bob = talking && Math.floor(t / 130) % 2 === 1 ? 1 : 0;
   const mouthOpen = talking && Math.floor(t / 110) % 3 !== 0;
   const blink = Math.floor(t / 90) % 36 === 0 && mood !== 'smug';
@@ -136,13 +140,20 @@ function drawMonger(s, t, { talking, mood }) {
   const flustered = mood === 'flustered' || desperate;
   const R = (x, y, w, h, c) => s.rect(cx + x, y, w, h, c);
   const headY = bob;
+  const sleeve = costume === 'vampire' ? C.BLACK : costume === 'hooded' ? C.DGREY : C.BLUE;
+
+  if (costume === 'vampire') {
+    R(-31, 44, 62, 18, C.BLACK);
+    R(-31, 44, 4, 18, C.RED);
+    R(27, 44, 4, 18, C.RED);
+  }
 
   // Torso, apron and arms
   R(-20, 46, 40, 16, C.WHITE);
   for (let x = -20; x < 20; x += 6) R(x, 46, 3, 16, C.LBLUE);
   R(-6, 46, 12, 16, C.WHITE);
-  R(-22, 47, 7, 15, C.BLUE);
-  R(15, 47, 7, 15, C.BLUE);
+  R(-22, 47, 7, 15, sleeve);
+  R(15, 47, 7, 15, sleeve);
   R(-3, 47 + headY, 6, 3, C.RED);
   R(-1, 48 + headY, 2, 1, C.BLACK);
 
@@ -159,6 +170,18 @@ function drawMonger(s, t, { talking, mood }) {
   }
 
   // Neck, head, ears
+  if (costume === 'vampire') {
+    R(-18, 30 + headY, 8, 16, C.BLACK);
+    R(10, 30 + headY, 8, 16, C.BLACK);
+    R(-18, 30 + headY, 2, 12, C.RED);
+    R(16, 30 + headY, 2, 12, C.RED);
+  } else if (costume === 'hooded') {
+    R(-20, 43, 40, 4, C.DGREY);
+    R(-15, 20 + headY, 30, 28, C.DGREY);
+    R(-11, 15 + headY, 22, 6, C.DGREY);
+    R(-15, 20 + headY, 2, 28, C.MGREY);
+    R(13, 20 + headY, 2, 28, C.MGREY);
+  }
   R(-4, 43 + headY, 8, 4, C.PINK);
   R(-10, 25 + headY, 20, 18, C.PINK);
   R(-12, 30 + headY, 2, 5, C.PINK);
@@ -170,13 +193,37 @@ function drawMonger(s, t, { talking, mood }) {
     R(6, 35 + headY, 3, 2, C.RED);
   }
 
-  // Hat: a straw boater with a stripey band
-  R(-14, 22 + headY, 28, 3, C.YELLOW);
-  R(-14, 24 + headY, 28, 1, C.ORANGE);
-  R(-9, 12 + headY, 18, 11, C.YELLOW);
-  R(-9, 18 + headY, 18, 3, C.RED);
-  R(-9, 19 + headY, 18, 1, C.WHITE);
-  R(-9, 12 + headY, 18, 1, C.WHITE);
+  // Hat: a straw boater with a stripey band (or the duel costume's headgear)
+  if (costume === 'vampire') {
+    R(-10, 22 + headY, 20, 5, C.BLACK);
+    R(-11, 24 + headY, 2, 8, C.BLACK);
+    R(9, 24 + headY, 2, 8, C.BLACK);
+    R(-3, 27 + headY, 6, 1, C.BLACK);
+    R(-1, 28 + headY, 2, 1, C.BLACK);
+    R(-6, 22 + headY, 5, 1, C.MGREY);
+  } else if (costume === 'hooded') {
+    R(-13, 20 + headY, 26, 6, C.DGREY);
+    R(-14, 20 + headY, 2, 24, C.DGREY);
+    R(12, 20 + headY, 2, 24, C.DGREY);
+  } else if (costume === 'wizard') {
+    R(-16, 22 + headY, 32, 3, C.BLUE);
+    R(-16, 22 + headY, 32, 1, C.LBLUE);
+    for (let i = 0; i < 11; i++) {
+      const w = 22 - i * 2 + (i > 7 ? 1 : 0);
+      R(-Math.floor(w / 2) + (i > 6 ? i - 6 : 0), 21 - i + headY, w, 1, C.BLUE);
+    }
+    R(-7, 17 + headY, 2, 2, C.YELLOW);
+    R(3, 14 + headY, 2, 2, C.YELLOW);
+    R(-2, 19 + headY, 1, 1, C.WHITE);
+    R(8, 20 + headY, 1, 1, C.WHITE);
+  } else {
+    R(-14, 22 + headY, 28, 3, C.YELLOW);
+    R(-14, 24 + headY, 28, 1, C.ORANGE);
+    R(-9, 12 + headY, 18, 11, C.YELLOW);
+    R(-9, 18 + headY, 18, 3, C.RED);
+    R(-9, 19 + headY, 18, 1, C.WHITE);
+    R(-9, 12 + headY, 18, 1, C.WHITE);
+  }
 
   // Brows and eyes
   const browLift = flustered ? 1 : 0;
@@ -226,6 +273,15 @@ function drawMonger(s, t, { talking, mood }) {
     R(3, my + 2, 1, 1, C.BLACK);
   } else {
     R(-3, my + 1, 6, 1, C.BLACK);
+  }
+  if (costume === 'vampire') {
+    const fy = mouthOpen ? my : my + 1;
+    R(-3, fy, 1, 2, C.WHITE);
+    R(2, fy, 1, 2, C.WHITE);
+  } else if (costume === 'wizard') {
+    R(-6, 43 + headY, 12, 3, C.WHITE);
+    R(-4, 46, 8, 3, C.WHITE);
+    R(-2, 49, 4, 2, C.WHITE);
   }
 
   // Sweat drops and a fly for the truly desperate

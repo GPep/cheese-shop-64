@@ -1,0 +1,994 @@
+{
+  "version": 1,
+  "riddles": [
+    {
+      "id": "ra-01",
+      "difficulty": 1,
+      "question": "The torch gutters. I am a hard English cow's milk cheese from Somerset, my curd slabs stacked and turned to squeeze out the whey.",
+      "answer": "Cheddar",
+      "distractors": [
+        "Wensleydale",
+        "Stilton",
+        "Roquefort"
+      ],
+      "explanation": "Cheddar's stack-and-turn curd step is so central that it is called cheddaring.",
+      "cheeseId": "cheddar",
+      "sources": [
+        "https://en.wikipedia.org/wiki/Cheddar_cheese",
+        "https://en.wikipedia.org/wiki/Cheddaring",
+        "https://www.tastelab.food/encyclopedia/glossary/cheddaring"
+      ]
+    },
+    {
+      "id": "ra-02",
+      "difficulty": 1,
+      "question": "Blue-veined and never pressed, I am an English cow's milk cheese. Only Derbyshire, Leicestershire and Nottinghamshire may make me.",
+      "answer": "Stilton",
+      "distractors": [
+        "Roquefort",
+        "Gorgonzola",
+        "Danish Blue"
+      ],
+      "explanation": "Stilton is pierced at about five to six weeks so that air can spread the blue veins.",
+      "cheeseId": "stilton",
+      "sources": [
+        "https://en.wikipedia.org/wiki/Stilton_cheese",
+        "https://academyofcheese.org/blue-stilton-pdo/",
+        "https://cheese.help/articles/stilton/"
+      ]
+    },
+    {
+      "id": "ra-03",
+      "difficulty": 1,
+      "question": "Soft and creamy in a white downy rind, I am a wide wheel of raw cow's milk. Legend says Talleyrand crowned me king of cheeses.",
+      "answer": "Brie",
+      "distractors": [
+        "Munster",
+        "Cantal",
+        "Beaufort"
+      ],
+      "explanation": "Brie de Meaux has been an AOC cheese since 1980 and is still moulded by hand with a brie shovel.",
+      "cheeseId": "brie",
+      "sources": [
+        "https://www.inao.gouv.fr/node/107",
+        "https://www.produits-laitiers-aop.fr/en/products/brie-de-meaux/",
+        "https://en.wikipedia.org/wiki/Brie_de_Meaux"
+      ]
+    },
+    {
+      "id": "ra-04",
+      "difficulty": 1,
+      "question": "Palm-sized, white-rinded and boxed in thin wood, I run when ripe. Legend credits a farmer named Marie Harel, around 1791.",
+      "answer": "Camembert",
+      "distractors": [
+        "Pont-l'Eveque",
+        "Livarot",
+        "Munster"
+      ],
+      "explanation": "Camembert de Normandie is ladled by hand into moulds in five layers, about 40 minutes apart.",
+      "cheeseId": "camembert",
+      "sources": [
+        "https://agriculture.gouv.fr/camembert-de-normandie-aop-le-gout-unique-du-lait-cru-et-des-paturages",
+        "https://www.produits-laitiers-aop.fr/produits/camembert-de-normandie/"
+      ]
+    },
+    {
+      "id": "ra-05",
+      "difficulty": 1,
+      "question": "Ewe's milk, blue veins and a cool limestone cave in southern France: I mature somewhere damp and dark, much like this dungeon.",
+      "answer": "Roquefort",
+      "distractors": [
+        "Stilton",
+        "Gorgonzola",
+        "Cambozola"
+      ],
+      "explanation": "Roquefort was the first French cheese to win an appellation d'origine, back in 1925.",
+      "cheeseId": "roquefort",
+      "sources": [
+        "https://en.wikipedia.org/wiki/Roquefort",
+        "https://roquefort.fr/en/pdo-guarantees"
+      ]
+    },
+    {
+      "id": "ra-06",
+      "difficulty": 1,
+      "question": "Crumbly, pale and faintly honeyed, I am said to have come to Yorkshire with French monks and go best with fruit cake.",
+      "answer": "Wensleydale",
+      "distractors": [
+        "Cheshire",
+        "Lancashire",
+        "Red Leicester"
+      ],
+      "explanation": "Wensleydale's fortunes lifted in the 1990s after Wallace and Gromit made it their favourite cheese.",
+      "cheeseId": "wensleydale",
+      "sources": [
+        "https://en.wikipedia.org/wiki/Wensleydale_cheese",
+        "https://www.examinerlive.co.uk/whats-on/food-drink-news/how-surprise-christmas-present-wallace-18921266.amp"
+      ]
+    },
+    {
+      "id": "ra-07",
+      "difficulty": 1,
+      "question": "Orange as a traffic cone thanks to annatto, I am flaky and crumbly with a dusty russet rind. I come from the English Midlands.",
+      "answer": "Red Leicester",
+      "distractors": [
+        "Wensleydale",
+        "Caerphilly",
+        "Stilton"
+      ],
+      "explanation": "Red Leicester owes its orange hue to annatto, a natural dye from the seeds of the achiote tree.",
+      "cheeseId": "red-leicester",
+      "sources": [
+        "https://en.wikipedia.org/wiki/Red_Leicester",
+        "https://www.cheeseprofessor.com/blog/sparkenhoe-red-leicester-cheese",
+        "https://www.cheese.com/red-leicester/"
+      ]
+    },
+    {
+      "id": "ra-08",
+      "difficulty": 2,
+      "question": "Each spring a wheel of me is chased down a steep hill by daredevils. I am firm, orange and cow's milk. Mind the bruises.",
+      "answer": "Double Gloucester",
+      "distractors": [
+        "Wensleydale",
+        "Caerphilly",
+        "Lancashire"
+      ],
+      "explanation": "Double Gloucester wheels of about 8 lb are chased down Cooper's Hill, a slope of 1 in 2.",
+      "cheeseId": "double-gloucester",
+      "sources": [
+        "https://www.guinnessworldrecords.com/world-records/755460-longest-running-cheese-rolling-race",
+        "https://en.wikipedia.org/wiki/Cooper%27s_Hill_Cheese-Rolling_and_Wake"
+      ]
+    },
+    {
+      "id": "ra-09",
+      "difficulty": 2,
+      "question": "Welsh, white and crumbly with a lemony tang, legend says coal miners ate me to replace the salt they sweated out.",
+      "answer": "Caerphilly",
+      "distractors": [
+        "Wensleydale",
+        "Cheshire",
+        "Double Gloucester"
+      ],
+      "explanation": "Caerphilly began in Wales, but much of it is now made in Somerset and Wiltshire.",
+      "cheeseId": "caerphilly",
+      "sources": [
+        "https://en.wikipedia.org/wiki/Caerphilly_cheese",
+        "https://knowthecheese.com/cheeses/caerphilly/",
+        "https://www.cheese.com/caerphilly/"
+      ]
+    },
+    {
+      "id": "ra-10",
+      "difficulty": 2,
+      "question": "My rind wears a coat of nettle leaves, and my name is my maker's surname spelt backwards. I am a semi-hard cow's milk cheese.",
+      "answer": "Cornish Yarg",
+      "distractors": [
+        "Sage Derby",
+        "Stinking Bishop",
+        "Lancashire"
+      ],
+      "explanation": "Cornish Yarg is wrapped in nettle leaves picked in spring, then frozen until needed.",
+      "cheeseId": "cornish-yarg",
+      "sources": [
+        "https://lynherdairy.co.uk/nettle-wrapped-cheese/",
+        "https://en.wikipedia.org/wiki/Cornish_Yarg",
+        "https://cheese.help/articles/cornish-yarg/"
+      ]
+    },
+    {
+      "id": "ra-11",
+      "difficulty": 2,
+      "question": "Hard, raw cow's milk and a 40 kg wheel from France's Jura: mostly Montbeliarde cows supply me, and inspectors score me out of 20.",
+      "answer": "Comte",
+      "distractors": [
+        "Beaufort",
+        "Cantal",
+        "Laguiole"
+      ],
+      "explanation": "Comte is made in village dairies called fruitieres and must age for at least four months.",
+      "cheeseId": "comte",
+      "sources": [
+        "https://en.wikipedia.org/wiki/Comt%C3%A9_cheese",
+        "https://comte-usa.com/about-comte/portrait-of-a-great-cheese/",
+        "https://www.produits-laitiers-aop.fr/en/products/comte/",
+        "https://cheese.help/articles/comte/"
+      ]
+    },
+    {
+      "id": "ra-12",
+      "difficulty": 2,
+      "question": "Farmers are said to have hidden my rich second milking from the tax man. I am a soft, washed-rind Alpine disc and the heart of tartiflette.",
+      "answer": "Reblochon",
+      "distractors": [
+        "Munster",
+        "Maroilles",
+        "Tomme de Savoie"
+      ],
+      "explanation": "Reblochon won AOC status in 1958 and is made from raw milk of mountain cows in the Savoie Alps.",
+      "cheeseId": "reblochon",
+      "sources": [
+        "https://agriculture.gouv.fr/le-reblochon-aop-le-fromage-onctueux-de-savoie",
+        "https://www.produits-laitiers-aop.fr/en/products/reblochon/",
+        "https://en.wikipedia.org/wiki/Reblochon"
+      ]
+    },
+    {
+      "id": "ra-13",
+      "difficulty": 2,
+      "question": "Washed in brine and grape-pomace brandy until my rind glows orange, I stink fit to stun a guard. I come in a round wooden box.",
+      "answer": "Epoisses",
+      "distractors": [
+        "Maroilles",
+        "Livarot",
+        "Pont-l'Eveque"
+      ],
+      "explanation": "Epoisses had almost vanished by the 1950s before Robert and Simone Berthaut revived it in 1956.",
+      "cheeseId": "epoisses",
+      "sources": [
+        "https://en.wikipedia.org/wiki/%C3%89poisses",
+        "https://agriculture.gouv.fr/lepoisses-aop-le-fromage-rouge-orange-de-bourgogne",
+        "https://www.quiveutdufromage.com/f-epoisses-berthaut",
+        "https://www.produits-laitiers-aop.fr/en/products/epoisses/"
+      ]
+    },
+    {
+      "id": "ra-14",
+      "difficulty": 2,
+      "question": "Born in a Tipperary farmhouse kitchen in 1984, I was Ireland's first farmhouse blue, made from my family's grass-fed cow's milk.",
+      "answer": "Cashel Blue",
+      "distractors": [
+        "Gorgonzola",
+        "Danish Blue",
+        "Stilton"
+      ],
+      "explanation": "Cashel Blue was created by Jane and Louis Grubb and is still made on their family farm.",
+      "cheeseId": "cashel-blue",
+      "sources": [
+        "https://www.cashelblue.com/our-story/",
+        "https://www.cashelblue.com/",
+        "https://en.wikipedia.org/wiki/J_%26_L_Grubb"
+      ]
+    },
+    {
+      "id": "ra-15",
+      "difficulty": 3,
+      "question": "Rennet-free and rich with double cream, I am a log rolled in toasted oatmeal, from a Highland recipe said to date from the 1400s.",
+      "answer": "Caboc",
+      "distractors": [
+        "Mascarpone",
+        "Brillat-Savarin",
+        "Neufchatel"
+      ],
+      "explanation": "Caboc is a rennet-free Scottish cream cheese, said to be one of the oldest cheeses in Scotland.",
+      "cheeseId": "caboc",
+      "sources": [
+        "https://en.wikipedia.org/wiki/Caboc",
+        "https://www.cambridgecheese.com/collections/cow-final/products/caboc",
+        "https://hf-cheeses.com/products/caboc",
+        "https://www.cheese.com/caboc/"
+      ]
+    },
+    {
+      "id": "ra-16",
+      "difficulty": 3,
+      "question": "A Welsh cheddar blended with mustard seed and ale, I carry the Welsh name of a Monmouthshire market town.",
+      "answer": "Y Fenni",
+      "distractors": [
+        "Caerphilly",
+        "Sage Derby",
+        "Double Gloucester"
+      ],
+      "explanation": "Y Fenni is Welsh cheddar with mustard seed and ale; in red wax it is sold as Red Dragon.",
+      "cheeseId": "y-fenni",
+      "sources": [
+        "https://en.wikipedia.org/wiki/Y_Fenni_cheese",
+        "https://www.cooksinfo.com/red-dragon-cheese",
+        "https://www.cheese.com/red-dragon/"
+      ]
+    },
+    {
+      "id": "ra-17",
+      "difficulty": 3,
+      "question": "Scottish, blue and semi-soft, I am made from the milk of Lacaune ewes, the same breed that gives Roquefort its milk.",
+      "answer": "Lanark Blue",
+      "distractors": [
+        "Stilton",
+        "Cashel Blue",
+        "Danish Blue"
+      ],
+      "explanation": "Lanark Blue was Humphrey Errington's first cheese, made from a small flock of ewes in the early 1980s.",
+      "cheeseId": "lanark-blue",
+      "sources": [
+        "https://www.erringtoncheese.co.uk/our-story",
+        "https://www.erringtoncheese.co.uk/",
+        "https://culturedcheese.app/cheesemakers/errington-cheese-ltd",
+        "https://en.wikipedia.org/wiki/Lanark_Blue"
+      ]
+    },
+    {
+      "id": "ra-18",
+      "difficulty": 3,
+      "question": "A cow's milk dome speckled with garlic and pepper, I once dried from the rafters. Folk say a bride's dowry was judged by my number.",
+      "answer": "Gaperon",
+      "distractors": [
+        "Saint-Nectaire",
+        "Cantal",
+        "Salers"
+      ],
+      "explanation": "Gaperon is named after gape, the Auvergne word for the buttermilk left after churning butter.",
+      "cheeseId": "gaperon",
+      "sources": [
+        "https://www.fondazioneslowfood.com/en/ark-of-taste-slow-food/gaperon-2/",
+        "https://www.produits-laitiers.com/gaperon-fermier/",
+        "https://fr.wikipedia.org/wiki/Gaperon",
+        "https://en.wikipedia.org/wiki/Gaperon"
+      ]
+    },
+    {
+      "id": "ra-19",
+      "difficulty": 3,
+      "question": "A cannonball in orange, I am cratered by cheese mites. Tradition says a French king wanted me to replace a Dutch cheese.",
+      "answer": "Mimolette",
+      "distractors": [
+        "Morbier",
+        "Abondance",
+        "Laguiole"
+      ],
+      "explanation": "Mimolette takes its name from mi-mou, French for semi-soft, and its colour from annatto.",
+      "cheeseId": "mimolette",
+      "sources": [
+        "https://en.wikipedia.org/wiki/Mimolette",
+        "https://fr.wikipedia.org/wiki/Mimolette",
+        "https://www.cheese.com/mimolette/",
+        "https://cheese.help/articles/mimolette/"
+      ]
+    },
+    {
+      "id": "ra-20",
+      "difficulty": 3,
+      "question": "Pink and white of rind, semi-soft and Irish, I am rind-washed on a West Cork coastal farm run by the Fergusons.",
+      "answer": "Gubbeen",
+      "distractors": [
+        "Taleggio",
+        "Port Salut",
+        "Limburger"
+      ],
+      "explanation": "Gubbeen has been made since the late 1970s; its name is Irish goibin, a small beak or mouth.",
+      "cheeseId": "gubbeen",
+      "sources": [
+        "https://en.wikipedia.org/wiki/Gubbeen_Farmhouse_Cheese",
+        "https://gubbeen.com/",
+        "https://gubbeen.com/cheese",
+        "https://www.teanglann.ie/en/fgb/goib%C3%ADn",
+        "https://www.cheese.com/gubbeen/"
+      ]
+    },
+    {
+      "id": "rb-01",
+      "difficulty": 1,
+      "question": "The torch gutters. I am a hard, grainy Italian cow's milk cheese, aged a year or more and tested by a tap of a hammer.",
+      "answer": "Parmesan",
+      "distractors": [
+        "Pecorino Romano",
+        "Comte",
+        "Cheddar"
+      ],
+      "explanation": "Parmesan wheels take about 550 litres of milk each and must age at least 12 months.",
+      "cheeseId": "parmesan",
+      "sources": [
+        "https://www.parmigianoreggiano.com/en-US/product-art-of-making",
+        "https://en.wikipedia.org/wiki/Parmigiano-Reggiano"
+      ]
+    },
+    {
+      "id": "rb-02",
+      "difficulty": 1,
+      "question": "Stretched by hand in hot water, I am fresh, white and milky. Buffalo milk makes the classic me, and pizza is my fate.",
+      "answer": "Mozzarella",
+      "distractors": [
+        "Ricotta",
+        "Mascarpone",
+        "Cream Cheese"
+      ],
+      "explanation": "Mozzarella is named for Italian mozzare, to cut off, as stretched curd is pinched into balls.",
+      "cheeseId": "mozzarella",
+      "sources": [
+        "https://en.wikipedia.org/wiki/Mozzarella",
+        "https://www.alimentarium.org/en/fact-sheet/mozzarella"
+      ]
+    },
+    {
+      "id": "rb-03",
+      "difficulty": 1,
+      "question": "Dungeon brine suits me. I am white, salty and crumbly, made in Greece from sheep's milk, plus up to 30% goat's.",
+      "answer": "Feta",
+      "distractors": [
+        "Cotija",
+        "Caerphilly",
+        "Wensleydale"
+      ],
+      "explanation": "Feta ripens in brine in barrels or tins, and the EU reserves the name for Greek cheese.",
+      "cheeseId": "feta",
+      "sources": [
+        "https://agriculture.ec.europa.eu/farming/geographical-indications-and-quality-schemes/geographical-indications-food-and-drink/feta-pdo_en",
+        "https://en.wikipedia.org/wiki/Feta"
+      ]
+    },
+    {
+      "id": "rb-04",
+      "difficulty": 1,
+      "question": "Wax coats my flat Dutch wheel. Young, I am ivory and creamy; left in the cellar for years, I turn dark, hard and salty.",
+      "answer": "Gouda",
+      "distractors": [
+        "Havarti",
+        "Colby",
+        "Fontina"
+      ],
+      "explanation": "Gouda is among the oldest cheeses in Europe, probably dating from the 12th century.",
+      "cheeseId": "gouda",
+      "sources": [
+        "https://www.britannica.com/topic/Gouda-cheese",
+        "https://cheesescientist.com/trivia/gouda/"
+      ]
+    },
+    {
+      "id": "rb-05",
+      "difficulty": 1,
+      "question": "From Switzerland, I am mild and nutty. A single wheel can top 75 kilos, and holes as big as cherries or walnuts riddle me.",
+      "answer": "Emmental",
+      "distractors": [
+        "Appenzeller",
+        "Jarlsberg",
+        "Edam"
+      ],
+      "explanation": "Emmental is named for the Emme valley in canton Bern, where cheesemaking goes back to the 13th century.",
+      "cheeseId": "emmental",
+      "sources": [
+        "https://www.emmentaler.ch/en/the-wonder-of-the-wheel",
+        "https://www.myswitzerland.com/en-nz/experiences/food-wine/emmentaler-aop/",
+        "https://www.cheeseprofessor.com/blog/emmentaler-aop-swiss-cheese"
+      ]
+    },
+    {
+      "id": "rb-06",
+      "difficulty": 1,
+      "question": "Grill me and I refuse to melt. Folded around mint and soaked in brine, I squeak against your teeth. Cyprus is my home.",
+      "answer": "Halloumi",
+      "distractors": [
+        "Feta",
+        "Kasseri",
+        "Cottage Cheese"
+      ],
+      "explanation": "Halloumi gained EU protected status in April 2021, registered under the names Halloumi and Hellim.",
+      "cheeseId": "halloumi",
+      "sources": [
+        "https://eur-lex.europa.eu/eli/reg_impl/2021/591/oj?eliuri=eli:reg_impl:2021:591:oj",
+        "https://halloumi.cy/ingredients"
+      ]
+    },
+    {
+      "id": "rb-07",
+      "difficulty": 1,
+      "question": "Needles prick my creamy Italian blue body so my veins can spread. Cow's milk made me, mild or sharp as you dare.",
+      "answer": "Gorgonzola",
+      "distractors": [
+        "Roquefort",
+        "Stilton",
+        "Danish Blue"
+      ],
+      "explanation": "Gorgonzola legend says a lovestruck cheesemaker mixed evening and morning curds, and blue veins appeared.",
+      "cheeseId": "gorgonzola",
+      "sources": [
+        "https://www.piemonteagri.it/qualita/en/products/cheese/370-gorgonzola-dop",
+        "https://www.qualigeo.eu/en/product/gorgonzola-pdo/"
+      ]
+    },
+    {
+      "id": "rb-08",
+      "difficulty": 2,
+      "question": "One Spanish sheep breed's milk alone will do for me, and my rind bears a woven zigzag, a ghost of the grass moulds that pressed me.",
+      "answer": "Manchego",
+      "distractors": [
+        "Mahon",
+        "Tetilla",
+        "Garrotxa"
+      ],
+      "explanation": "Manchego ages 30 to 60 days minimum by size, up to two years, turning buttery to sharp.",
+      "cheeseId": "manchego",
+      "sources": [
+        "https://apliagri.castillalamancha.es/sites/default/files/2026-07/Pliego_Condiciones_DOP_Queso_Manchego_2025_0.pdf",
+        "https://en.wikipedia.org/wiki/Manchego"
+      ]
+    },
+    {
+      "id": "rb-09",
+      "difficulty": 2,
+      "question": "Cut open my stretched-curd pouch from Puglia and cream and shredded curds spill out. Eat me fresh, and soon.",
+      "answer": "Burrata",
+      "distractors": [
+        "Mozzarella",
+        "Scamorza",
+        "Ricotta"
+      ],
+      "explanation": "Burrata di Andria won EU PGI status in 2016, and burrata is best eaten very fresh.",
+      "cheeseId": "burrata",
+      "sources": [
+        "https://eur-lex.europa.eu/eli/reg_impl/2016/2103/oj/eng",
+        "https://en.wikipedia.org/wiki/Burrata"
+      ]
+    },
+    {
+      "id": "rb-10",
+      "difficulty": 2,
+      "question": "From a copper vat in Switzerland, raw cow's milk becomes me: dense, with few or no holes, and a favourite in the fondue pot.",
+      "answer": "Gruyere",
+      "distractors": [
+        "Emmental",
+        "Cheddar",
+        "Edam"
+      ],
+      "explanation": "Gruyere must mature at least five months, and the wheels rest on spruce shelves.",
+      "cheeseId": "gruyere",
+      "sources": [
+        "https://www.gruyere.com/en/le-gruyere-aop/protected-designation-of-origin-aop",
+        "https://en.wikipedia.org/wiki/Gruy%C3%A8re_cheese"
+      ]
+    },
+    {
+      "id": "rb-11",
+      "difficulty": 2,
+      "question": "Boffins at a Norwegian university devised me in 1956. I am mild, sweet and nutty, with big round holes, from cow's milk.",
+      "answer": "Jarlsberg",
+      "distractors": [
+        "Havarti",
+        "Maasdam",
+        "Edam"
+      ],
+      "explanation": "Jarlsberg is named after a Norwegian manor and is now also made in Ireland and Ohio.",
+      "cheeseId": "jarlsberg",
+      "sources": [
+        "https://en.wikipedia.org/wiki/Jarlsberg_cheese",
+        "https://www.jarlsberg.com/articles/qa?global=true"
+      ]
+    },
+    {
+      "id": "rb-12",
+      "difficulty": 2,
+      "question": "Boil whey for hours until its sugars caramelise and you get me, a Norwegian fudge. Shave me thin onto waffles.",
+      "answer": "Brunost",
+      "distractors": [
+        "Ricotta",
+        "Mizithra",
+        "Gammelost"
+      ],
+      "explanation": "Brunost in its modern form is credited to a milkmaid, Anne Hov, in the Gudbrandsdalen valley in 1863.",
+      "cheeseId": "brunost",
+      "sources": [
+        "https://en.wikipedia.org/wiki/Brunost",
+        "https://www.tine.com/article-archive/the-history-of-tine-brunost"
+      ]
+    },
+    {
+      "id": "rb-13",
+      "difficulty": 2,
+      "question": "Lemon juice, not rennet, sets me. Fresh and Indian, I am pressed in muslin and hold my shape in the curry.",
+      "answer": "Paneer",
+      "distractors": [
+        "Halloumi",
+        "Feta",
+        "Mozzarella"
+      ],
+      "explanation": "Paneer comes from the Persian word panir, meaning cheese, and it keeps its shape when cooked.",
+      "cheeseId": "paneer",
+      "sources": [
+        "https://en.wikipedia.org/wiki/Paneer",
+        "https://foodcolumn.com/glossary/paneer"
+      ]
+    },
+    {
+      "id": "rb-14",
+      "difficulty": 2,
+      "question": "Friars in California are said to have first made me; then a businessman sold me under his name. Pale, mild and semi-hard.",
+      "answer": "Monterey Jack",
+      "distractors": [
+        "Cheddar",
+        "Brick Cheese",
+        "Havarti"
+      ],
+      "explanation": "Monterey Jack is marbled with Colby in Colby-Jack and spiked with chilli in Pepper Jack.",
+      "cheeseId": "monterey-jack",
+      "sources": [
+        "https://en.wikipedia.org/wiki/Monterey_Jack",
+        "https://www.cheeseprofessor.com/blog/monterey-jack-history"
+      ]
+    },
+    {
+      "id": "rb-15",
+      "difficulty": 3,
+      "question": "In Sardinia, flies lay eggs in my sheep's milk paste and live larvae soften me. Selling me breaks Italian law. Do chew carefully.",
+      "answer": "Casu Marzu",
+      "distractors": [
+        "Milbenkase",
+        "Ragusano",
+        "Caciocavallo"
+      ],
+      "explanation": "Casu Marzu weeps a drip called lagrima, a teardrop, and is thought unsafe once the larvae die.",
+      "cheeseId": "casu-marzu",
+      "sources": [
+        "https://en.wikipedia.org/wiki/Casu_martzu",
+        "https://cheese.help/articles/casu-marzu/"
+      ]
+    },
+    {
+      "id": "rb-16",
+      "difficulty": 3,
+      "question": "A girolle shaves me into frilly rosettes, never slices. I am a small, semi-hard cheese of the Swiss Jura, from raw cow's milk.",
+      "answer": "Tete de Moine",
+      "distractors": [
+        "Appenzeller",
+        "Schabziger",
+        "Emmental"
+      ],
+      "explanation": "Tete de Moine traces to Bellelay abbey, whose monks paid their rent in cheese by 1192.",
+      "cheeseId": "tete-de-moine",
+      "sources": [
+        "https://www.tetedemoine.ch/en/infos/history",
+        "https://www.aop-igp.ch/en/about-pdo-pgi/swiss-map-1/index.php?id=292&L=1"
+      ]
+    },
+    {
+      "id": "rb-17",
+      "difficulty": 3,
+      "question": "Wild thistle flowers curdle the ewes' milk that makes me in Portugal's highlands. Ripe, I am so soft you need a spoon.",
+      "answer": "Serra da Estrela",
+      "distractors": [
+        "Sao Jorge",
+        "Zamorano",
+        "Saint-Marcellin"
+      ],
+      "explanation": "Serra da Estrela aged 120 days or more is called velho, and it turns hard and brownish-orange.",
+      "cheeseId": "serra-da-estrela",
+      "sources": [
+        "https://tradicional.dgadr.gov.pt/en/categories/cheese-and-other-dairy-products/377-queijo-da-serra-da-estrela-en",
+        "https://www.ptpt.pt/pt/produtos/queijo-serra-da-estrela"
+      ]
+    },
+    {
+      "id": "rb-18",
+      "difficulty": 3,
+      "question": "A flat Finnish disc baked until freckled with char, I squeak on the teeth. Serve me warm with cloudberry jam, or sink me in coffee.",
+      "answer": "Leipajuusto",
+      "distractors": [
+        "Aura",
+        "Queso Fresco",
+        "Vasterbotten"
+      ],
+      "explanation": "Leipajuusto was traditionally often made with colostrum, a cow's first milk, then baked to brown spots.",
+      "cheeseId": "leipajuusto",
+      "sources": [
+        "https://en.wikipedia.org/wiki/Bread_cheese",
+        "https://cheesescientist.com/trivia/finnish-bread-cheese/"
+      ]
+    },
+    {
+      "id": "rb-19",
+      "difficulty": 3,
+      "question": "Austria made me from soured skimmed cow's milk without rennet. Mould mottles me. Dress me with vinegar, oil and onions.",
+      "answer": "Tiroler Graukase",
+      "distractors": [
+        "Weisslacker",
+        "Romadur",
+        "Limburger"
+      ],
+      "explanation": "Tiroler Graukase is said to be medieval, and an 1879 text by Trientl records farm production.",
+      "cheeseId": "tiroler-graukase",
+      "sources": [
+        "https://www.bmluk.gv.at/themen/lebensmittel/trad-lebensmittel/kaese/tiroler_graukaese.html",
+        "https://www.qualigeo.eu/en/product/tiroler-graukase-pdo/",
+        "https://www.kaesewelten.info/kasesorten/kuhmilch/tiroler-graukase/"
+      ]
+    },
+    {
+      "id": "rb-20",
+      "difficulty": 3,
+      "question": "Soft, washed-rind and Belgian, I am sold as small cubes of cow's milk cheese. My smell arrives before I do and lingers.",
+      "answer": "Herve",
+      "distractors": [
+        "Epoisses",
+        "Munster",
+        "Taleggio"
+      ],
+      "explanation": "Herve has held EU protected status since 1996, and its creamier cousin is called Remoudou.",
+      "cheeseId": "herve",
+      "sources": [
+        "https://www.gov.uk/protected-food-drink-names/fromage-de-herve",
+        "https://www.tmdn.org/giview/gi/EUGI00000013133",
+        "https://www.terredefromages.be/en/range/lexquis-herve-remoudou/"
+      ]
+    },
+    {
+      "id": "rc-01",
+      "difficulty": 1,
+      "question": "Deep in the cellar, a calf's stomach lends me its enzymes to curdle milk. I am no potion. What am I?",
+      "answer": "Rennet",
+      "distractors": [
+        "Annatto",
+        "Brine",
+        "Whey"
+      ],
+      "explanation": "Rennet is a set of enzymes, mainly chymosin, traditionally from calves' stomachs, that curdles milk.",
+      "sources": [
+        "https://en.wikipedia.org/wiki/Rennet",
+        "https://en.wikipedia.org/wiki/Cheese",
+        "https://www.sciencedirect.com/topics/agricultural-and-biological-sciences/rennet"
+      ]
+    },
+    {
+      "id": "rc-02",
+      "difficulty": 1,
+      "question": "Miss Muffet ate her curds with me. I drain from the vat as a thin, pale liquid. What am I?",
+      "answer": "Whey",
+      "distractors": [
+        "Cream",
+        "Brine",
+        "Ghee"
+      ],
+      "explanation": "Whey is the thin liquid that drains away from the curds once milk has been curdled and cut.",
+      "sources": [
+        "https://en.wikipedia.org/wiki/Whey",
+        "https://en.wikipedia.org/wiki/Little_Miss_Muffet",
+        "https://en.wikipedia.org/wiki/Lactose"
+      ]
+    },
+    {
+      "id": "rc-03",
+      "difficulty": 1,
+      "question": "Down in the damp vault, bacteria devour me, the sugar in milk, and leave sourness behind. What am I?",
+      "answer": "Lactose",
+      "distractors": [
+        "Sucrose",
+        "Fructose",
+        "Maltose"
+      ],
+      "explanation": "Lactose is the sugar in milk, and starter bacteria ferment it into lactic acid.",
+      "sources": [
+        "https://en.wikipedia.org/wiki/Lactose",
+        "https://en.wikipedia.org/wiki/Cheese"
+      ]
+    },
+    {
+      "id": "rc-04",
+      "difficulty": 1,
+      "question": "Roquefort's blue veins creep through caves, but the law fixes the milk: raw, from one animal only. Which?",
+      "answer": "Sheep",
+      "distractors": [
+        "Goat",
+        "Cow",
+        "Camel"
+      ],
+      "explanation": "Sheep's milk is the only milk allowed for Roquefort, which uses raw milk from Lacaune ewes.",
+      "sources": [
+        "https://en.wikipedia.org/wiki/Roquefort",
+        "https://roquefort.fr/en/pdo-guarantees"
+      ]
+    },
+    {
+      "id": "rc-05",
+      "difficulty": 1,
+      "question": "I am loose-woven cotton gauze that strains curds and drapes wet wheels in the dark. What am I?",
+      "answer": "Cheesecloth",
+      "distractors": [
+        "Velvet",
+        "Tweed",
+        "Satin"
+      ],
+      "explanation": "Cheesecloth is loosely woven cotton gauze used to strain curds and wrap cheese while it matures.",
+      "sources": [
+        "https://en.wikipedia.org/wiki/Cheesecloth",
+        "https://www.tastelab.food/kitchen-supplies/cheese-bandage-cloth",
+        "https://cheese.help/articles/rind-types/"
+      ]
+    },
+    {
+      "id": "rc-06",
+      "difficulty": 1,
+      "question": "Most wheels wear me like armour in the cave: natural, washed or bloomy. I am the outer skin. What am I?",
+      "answer": "Rind",
+      "distractors": [
+        "Paste",
+        "Eye",
+        "Core"
+      ],
+      "explanation": "Rind is the outer skin of a cheese, which may be natural, washed or covered in bloomy mould.",
+      "sources": [
+        "https://cheese.help/articles/rind-types/",
+        "https://www.ice.edu/blog/cheese-rind",
+        "https://en.wikipedia.org/wiki/Cheese"
+      ]
+    },
+    {
+      "id": "rc-08",
+      "difficulty": 2,
+      "question": "In the damp vault, blue-green veins thread through Stilton and Danish blue. Which mould species draws them?",
+      "answer": "P. roqueforti",
+      "distractors": [
+        "P. camemberti",
+        "G. candidum",
+        "A. oryzae"
+      ],
+      "explanation": "P. roqueforti, short for Penicillium roqueforti, is the mould behind Stilton, Danish blue and Roquefort.",
+      "sources": [
+        "https://en.wikipedia.org/wiki/Penicillium_roqueforti",
+        "https://en.wikipedia.org/wiki/Danish_Blue",
+        "https://cheese.help/articles/stilton/"
+      ]
+    },
+    {
+      "id": "rc-09",
+      "difficulty": 2,
+      "question": "Hot water and elbow grease turn curd into stretchy ribbons, the trick behind mozzarella and provolone. Name the process.",
+      "answer": "Pasta filata",
+      "distractors": [
+        "Brine washing",
+        "Smoking",
+        "Pressing"
+      ],
+      "explanation": "Pasta filata means 'spun paste': curd is kneaded and stretched in hot water until it turns elastic.",
+      "sources": [
+        "https://en.wikipedia.org/wiki/Pasta_filata",
+        "https://en.wikipedia.org/wiki/Provolone",
+        "https://www.tastelab.food/techniques/pasta-filata",
+        "https://www.cheeselab.net/learn/cheese-styles/pasta-filata-and-stretched-curd-cheeses"
+      ]
+    },
+    {
+      "id": "rc-10",
+      "difficulty": 2,
+      "question": "The ghostly white mozzarella of Campania, by decree, takes milk from one horned wallower of the marsh. Which beast?",
+      "answer": "Buffalo",
+      "distractors": [
+        "Goat",
+        "Yak",
+        "Reindeer"
+      ],
+      "explanation": "Buffalo milk is the only milk allowed in Mozzarella di Bufala Campana, a PDO cheese.",
+      "sources": [
+        "https://www.mozzarelladop.it/bufala-campana?_lang=en",
+        "https://www.mozzarelladop.it/",
+        "https://en.wikipedia.org/wiki/Buffalo_mozzarella"
+      ]
+    },
+    {
+      "id": "rc-11",
+      "difficulty": 2,
+      "question": "A sealed decree: every step from milk to ripening must happen in the named region. Which EU label is this?",
+      "answer": "PDO",
+      "distractors": [
+        "PGI",
+        "TSG",
+        "Organic"
+      ],
+      "explanation": "PDO means Protected Designation of Origin: every production step must happen in the named region.",
+      "sources": [
+        "https://www.legislation.gov.uk/eur/2012/1151/article/5/adopted",
+        "https://agriculture.ec.europa.eu/farming/geographical-indications-and-quality-schemes/geographical-indications-and-quality-schemes-explained_en"
+      ]
+    },
+    {
+      "id": "rc-12",
+      "difficulty": 2,
+      "question": "In Somerset, a limestone chasm in the Mendips shelters caves where wheels were once left to mature. Name the place.",
+      "answer": "Cheddar Gorge",
+      "distractors": [
+        "Lydford Gorge",
+        "Gordale Scar",
+        "Ironbridge Gorge"
+      ],
+      "explanation": "Cheddar Gorge, in the Mendip Hills, has caves with steady cool, damp air used to mature cheese.",
+      "sources": [
+        "https://www.cheddargorgecheese.com/cheddar-gorge-about-us/",
+        "https://en.wikipedia.org/wiki/Cheddar_cheese"
+      ]
+    },
+    {
+      "id": "rc-13",
+      "difficulty": 2,
+      "question": "In the cold crypt, a master tends each wheel with salt, brush and patience. What is this art of ripening called?",
+      "answer": "Affinage",
+      "distractors": [
+        "Terroir",
+        "Caillage",
+        "Egouttage"
+      ],
+      "explanation": "Affinage is the French art of maturing cheese, from the verb affiner, meaning to refine.",
+      "sources": [
+        "https://www.ice.edu/blog/what-is-affinage",
+        "https://www.le-bougnat.fr/savoir-faire-et-labels/affinage-des-fromages/"
+      ]
+    },
+    {
+      "id": "rc-15",
+      "difficulty": 3,
+      "question": "Slabs of curd are stacked, turned and piled to squeeze out whey and grow acid, a Somerset village's trick. Name it.",
+      "answer": "Cheddaring",
+      "distractors": [
+        "Washing",
+        "Smoking",
+        "Brining"
+      ],
+      "explanation": "Cheddaring is the stacking and turning of curd slabs to expel whey and raise acidity.",
+      "sources": [
+        "https://en.wikipedia.org/wiki/Cheddar_cheese",
+        "https://biologyinsights.com/what-makes-cheddar-cheese-cheddar-cheddaring-explained/",
+        "https://www.britannica.com/topic/cheddar-cheese"
+      ]
+    },
+    {
+      "id": "rc-16",
+      "difficulty": 3,
+      "question": "In the warm room, these microbes belch carbon dioxide and pock Swiss-style wheels with eyes. Who are they?",
+      "answer": "Propionibacteria",
+      "distractors": [
+        "Acetobacter",
+        "Micrococcus",
+        "Corynebacterium"
+      ],
+      "explanation": "Propionibacteria ferment lactate in the warm room, and the carbon dioxide they release forms the eyes.",
+      "sources": [
+        "https://en.wikipedia.org/wiki/Eyes_(cheese)",
+        "https://en.wikipedia.org/wiki/Propionibacterium_freudenreichii",
+        "https://www.emmentaler.ch/en/the-wonder-of-the-wheel"
+      ]
+    },
+    {
+      "id": "rc-17",
+      "difficulty": 3,
+      "question": "In the dark beneath the scree of a limestone mount, Roquefort sleeps in natural caves. Name that mount.",
+      "answer": "Combalou",
+      "distractors": [
+        "Mont Ventoux",
+        "Puy de Dome",
+        "Montagne Noire"
+      ],
+      "explanation": "Combalou is the limestone mount whose scree hides the natural caves where Roquefort ripens.",
+      "sources": [
+        "https://www.roquefort.fr/en/natural-ripening/",
+        "https://roquefort-carles.fr/fr/fleurines-caves-naturelles"
+      ]
+    },
+    {
+      "id": "rc-18",
+      "difficulty": 3,
+      "question": "I burrow into a wheel, steal a slim plug for the taster, then put it back to hide the crime. What tool am I?",
+      "answer": "Cheese trier",
+      "distractors": [
+        "Cheese harp",
+        "Cheese wire",
+        "Curd knife"
+      ],
+      "explanation": "Cheese trier is a tool that pulls a slim plug from a wheel so the paste can be tasted.",
+      "sources": [
+        "https://docs.legis.wisconsin.gov/code/admin_code/atcp/055/81/III/30",
+        "https://help.cheesemaking.com/article/193-trier"
+      ]
+    },
+    {
+      "id": "rc-20",
+      "difficulty": 3,
+      "question": "Washed rinds glow orange and reek in the crypt thanks to my genus, whose skin-dwelling kin help make feet smell.",
+      "answer": "Brevibacterium",
+      "distractors": [
+        "Lactococcus",
+        "Bifidobacterium",
+        "Leuconostoc"
+      ],
+      "explanation": "Brevibacterium helps colour washed rinds orange; skin-dwelling species also add to foot odour.",
+      "sources": [
+        "https://en.wikipedia.org/wiki/Brevibacterium_linens",
+        "https://europepmc.org/article/MED/31244798"
+      ]
+    }
+  ]
+}

@@ -6,6 +6,7 @@ export const MatchStatus = Object.freeze({
   CONFIRM: 'confirm', // close spelling; ask the player "did you mean X?"
   REPEAT: 'repeat', // recognised but already requested
   CATEGORY: 'category', // a whole family ("blue cheese"), not a specific item
+  PET_HATE: 'petHate', // a word the shopkeeper cannot bear to hear (the "blue cheese" joke)
   UNKNOWN: 'unknown',
   EMPTY: 'empty',
 });
@@ -21,8 +22,9 @@ export class Matcher {
   /**
    * @param {{id:string,name:string,aliases?:string[],tier:number}[]} items
    * @param {string[]} categories generic family words that are not specific items
+   * @param {string[]} petHateWords words that provoke the shopkeeper's rant (checked after exact item matches)
    */
-  constructor(items, categories = []) {
+  constructor(items, categories = [], petHateWords = []) {
     this.items = items;
     this.byId = new Map(items.map((i) => [i.id, i]));
     this.exact = new Map();
@@ -44,6 +46,7 @@ export class Matcher {
       }
     }
     this.categories = new Set(categories.map((c) => squash(normalise(c))).filter(Boolean));
+    this.petHateWords = new Set(petHateWords.map((w) => squash(normalise(w))).filter(Boolean));
   }
 
   /** Looks up an exact (alias-aware) hit for a bare name, ignoring filler words and typos. */
@@ -82,6 +85,10 @@ export class Matcher {
     return candidates(input).some((c) => this.categories.has(squash(c)));
   }
 
+  isPetHate(input) {
+    return this.petHateWords.size > 0 && candidates(input).some((c) => this.petHateWords.has(squash(c)));
+  }
+
   /**
    * @param {string} input what the player typed
    * @param {Set<string>|string[]} requested ids already requested
@@ -96,6 +103,7 @@ export class Matcher {
         ? { status: MatchStatus.REPEAT, item: exact, fuzzy: false }
         : { status: MatchStatus.MATCH, item: exact };
     }
+    if (this.isPetHate(input)) return { status: MatchStatus.PET_HATE };
     if (this.isCategory(input)) return { status: MatchStatus.CATEGORY };
 
     const close = this.findClose(input);

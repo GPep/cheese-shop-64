@@ -15,6 +15,13 @@ export function scoreRoundComplete({ round, tier }, scoring) {
   return { base, bonus, total: base + bonus };
 }
 
+/** Beating the lookalike shopkeeper wins the round, with a bonus for every heart left. */
+export function scoreBonusWin({ round, hearts }, scoring) {
+  const base = roundPoints(round, scoring);
+  const bonus = (scoring.bonusWin ?? 0) + Math.max(0, hearts) * (scoring.heartBonus ?? 0);
+  return { base, bonus, total: base + bonus };
+}
+
 /** A correct bluff call wins the round outright. */
 export function scoreBluffWin({ round }, scoring) {
   const base = roundPoints(round, scoring);

@@ -49,4 +49,22 @@ describe('LinePicker', () => {
     assert.equal(picker.line('nope'), '');
     assert.equal(picker.line('soldDark.3', { item: 'x' }), '');
   });
+
+  test('sequence returns every line of the nearest tier, in order, every time', () => {
+    const picker = new LinePicker(lines(), seeded(1));
+    assert.deepEqual(picker.sequence('tiered', {}, 2), ['sour a', 'sour b']);
+    assert.deepEqual(picker.sequence('tiered', {}, 2), ['sour a', 'sour b']);
+    assert.deepEqual(picker.sequence('tiered', {}, 3), ['sour a', 'sour b']);
+    assert.deepEqual(picker.sequence('tiered', {}, 9), ['bleak a', 'bleak b']);
+    assert.deepEqual(picker.sequence('plain'), ['p1', 'p2', 'p3']);
+    assert.deepEqual(picker.sequence('sold.1', { item: 'Brie' }), ['s1 Brie', 's1b Brie']);
+    assert.deepEqual(picker.sequence('nope'), []);
+  });
+
+  test('sequence does not disturb the shuffled bags', () => {
+    const picker = new LinePicker(lines(), seeded(4));
+    picker.sequence('plain');
+    const seen = new Set([picker.line('plain'), picker.line('plain'), picker.line('plain')]);
+    assert.equal(seen.size, 3);
+  });
 });

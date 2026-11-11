@@ -9,6 +9,7 @@ const TONES = {
   good: { border: C.LGREEN, text: C.LGREEN, title: C.WHITE },
   bad: { border: C.PINK, text: C.PINK, title: C.WHITE },
   offer: { border: C.YELLOW, text: C.WHITE, title: C.YELLOW },
+  foe: { border: C.PURPLE, text: C.WHITE, title: C.PINK },
 };
 
 export class Dialogue {

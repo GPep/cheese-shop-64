@@ -43,6 +43,12 @@ export class LinePicker {
     return format(text, vars);
   }
 
+  /** Every line of a group's nearest tier, in authored order and with no bag (for set pieces such as a rant). */
+  sequence(key, vars = {}, level = 1) {
+    const { list } = this.#resolve(key, level);
+    return list.map((text) => format(text, vars));
+  }
+
   reset() {
     this.bags.clear();
     this.last.clear();

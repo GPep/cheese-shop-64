@@ -165,6 +165,70 @@
       "A whole type. How ambitious. I haven't the strength to refuse a type. Give me one cheese and a reason to continue."
     ]
   },
+  "petHate": {
+    "1": [
+      "Blue cheese. I'm so glad you asked. I've been waiting all day for someone to request an entire colour. Please sit. This will take a while.",
+      "England first. Stilton may only be made in Derbyshire, Leicestershire and Nottinghamshire, never in the village of Stilton. Stichelton is raw-milk Stilton with a legal problem. Shropshire Blue is orange.",
+      "France. Roquefort is sheep's milk, aged in the Combalou caves, and it will mention this. Then Bleu d'Auvergne, Fourme d'Ambert, Bleu des Causses and Bleu de Gex, who are cousins and don't speak at Christmas.",
+      "Italy. Gorgonzola comes as dolce, soft and sweet, and piccante, firm and sharp. They're the same cheese at different ages, like a vicar and the man he used to be.",
+      "Denmark. Danablu is a cows'-milk answer to Roquefort, the cheese equivalent of a tribute band. Germany. Cambozola is Camembert and Gorgonzola, introduced at a party and unable to leave.",
+      "Spain: Cabrales, aged in mountain caves in Asturias. Ireland: Cashel Blue, from Tipperary. America: Maytag, from Iowa, made by the washing-machine family. They had to put the mould somewhere.",
+      "That's the tour. I hope you're satisfied. Now name a different cheese. If you say 'blue cheese' again, you're out of this shop for good, and I'll have the door repainted."
+    ],
+    "2": [
+      "Blue cheese. An entire colour, and you picked the one with the mould. Very well. I've saved this rant since the wallpaper last wept. Don't interrupt. The last person did, and I still have his hat.",
+      "England. Stilton is limited to three counties, and the village of Stilton is in none of them. Stichelton, the raw-milk rebel, borrows the village's Domesday spelling. Shropshire Blue is orange. A cry for help.",
+      "France. Roquefort: sheep's milk, Combalou caves, and in 1925 the first French cheese with a legal name. Then Bleu d'Auvergne, Fourme d'Ambert, Bleu des Causses, Bleu de Gex. All blue. All smug.",
+      "Italy. Gorgonzola, dolce or piccante. Sweet or sharp. Young or old. It's the only cheese that comes with a choice of regrets, and you made yours without reading the label.",
+      "Denmark gave us Danablu, a cows'-milk copy of Roquefort. Germany gave us Cambozola, Camembert and Gorgonzola stitched together like a nervous patchwork. Both are blue. Both were somebody's idea.",
+      "Spain: Cabrales, matured in caves in Asturias, where it hears things. Ireland: Cashel Blue, Tipperary. America: Maytag, Iowa, from the washing-machine family. The mould was rinsed and came back anyway.",
+      "That concludes the tour. Name a different cheese. And if you say 'blue cheese' a second time, I'll have you thrown out of the shop, and I won't even look up from the ledger."
+    ],
+    "3": [
+      "Blue cheese. Of course. Everyone arrives at it eventually, like damp or a diagnosis. I've rehearsed this in the stockroom for years, with the lights off. Sit, and let me enjoy my one big moment.",
+      "England. Stilton: three counties, a protected name, and a village that can't make its own. Stichelton: raw milk, named in the Domesday clerk's spelling. Shropshire Blue: orange. Nobody asked.",
+      "France. Roquefort: sheep's milk, the Combalou caves, and a legal name since 1925, which is more than I've ever had. Bleu d'Auvergne, Fourme d'Ambert, Bleu des Causses, Bleu de Gex. A whole republic of mould.",
+      "Italy. Gorgonzola dolce is soft and sweet. Piccante is firm and sharp. Every shop has both, the way every family has a sweet uncle and a sharp one, and nobody mentions the cellar.",
+      "Danablu, Denmark's cows'-milk answer to Roquefort. Cambozola, Germany's marriage of Camembert and Gorgonzola, arranged by a committee. I've read the minutes. They're mostly apologies.",
+      "Cabrales, from caves in Asturias. Cashel Blue, from Tipperary. Maytag, from Iowa, by the washing-machine family. Even the appliances are involved. Everything goes blue eventually. It starts with cheese.",
+      "I'm done. Name a different cheese. If you say 'blue cheese' again, you'll be removed from this shop, permanently, and I'll record it in my diary as the best day of the week."
+    ],
+    "4": [
+      "Blue cheese. There it is. The mould that follows us all. I've waited decades to say this to an empty shop, and now I have an audience of one. You'll do. Hold still. It's long and it won't improve.",
+      "England. Stilton: three counties, one protected name, and a village that may not use it. Stichelton: raw milk, named with the old Domesday spelling. Shropshire Blue: orange, with a county it can't prove it knows.",
+      "France. Roquefort: sheep's milk, Combalou caves, protected since 1925. Bleu d'Auvergne, Fourme d'Ambert, Bleu des Causses, Bleu de Gex. They aged in the dark and came out admired. I came out here.",
+      "Italy. Gorgonzola, dolce and piccante. The sweet one for the young and the sharp one for the old. Everyone starts sweet. It's the dark that does the rest.",
+      "Danablu, which copies Roquefort using cows. Cambozola, which is two cheeses married off by someone who had given up. Neither is a person, but I've never needed them to be.",
+      "Cabrales, in its caves in Asturias. Cashel Blue, in Tipperary. Maytag, in Iowa, from the washing-machine family, because even the stains have a brand. Everything blue is somewhere cold and dark, waiting. I take notes.",
+      "That's every blue I know, and I know them as a man knows his creditors. Name another cheese. Say 'blue cheese' again and you're out of this shop, out of this game, and out of my records. I won't look back."
+    ]
+  },
+  "petHateEject": {
+    "1": [
+      "'{input}' AGAIN? That's it. Out. The door is behind you, and so is any hope of cheese.",
+      "I warned you. '{input}', a second time. You're out of this shop, with immediate effect and a small ceremony.",
+      "No. Out. I explained it all very clearly, and you said '{input}' regardless. Goodbye.",
+      "'{input}' twice. I have a policy, and the policy has a door. Please use it."
+    ],
+    "2": [
+      "'{input}' a second time. I gave you the full lecture and you went straight back to the mould. Out.",
+      "Out. You've said '{input}' twice, which is once more than my nerves allow and exactly once more than the sign.",
+      "I told you. '{input}' again, and the door gets you. It's already warm. Off you go.",
+      "That's twice. '{input}'. The first time was a lesson. The second is a resignation, and I'll accept it on your behalf."
+    ],
+    "3": [
+      "'{input}' again. I recited the whole map to you and you came back to the start, like a tourist in a fog. Out.",
+      "Twice. '{input}'. You've been struck from the shop, the ledger and the guest book, in that order.",
+      "I said I'd throw you out, and I do keep promises, mostly the ones that hurt. Out.",
+      "'{input}' a second time. The door has stood open since your first, in anticipation. Don't make it wait."
+    ],
+    "4": [
+      "'{input}' again. I gave you everything I had and you wore it like a coat. Out. Out. Out, before I remember what I'm for.",
+      "Twice. '{input}'. There's no appeal, no ledger, no shop. Only a door and a draught, and the draught agrees with me.",
+      "You said it again. I warned you. I've warned so many people and they all say it again. Leave. Take the noise with you.",
+      "'{input}'. Again. Well. It's a relief, for one of us. Go. The door knows the way."
+    ]
+  },
   "repeat": {
     "1": [
       "You've already asked for {item}. We've been through this.",
@@ -357,6 +421,14 @@
     "Be honest. Is it REAL or INVENTED?",
     "Your verdict: REAL or INVENTED? A wrong one ends the game.",
     "REAL or INVENTED? I shall be watching your face."
+  ],
+  "riddlePrompt": [
+    "Pick A, B, C or D. Choose wisely.",
+    "Which answer? A, B, C or D.",
+    "Press A, B, C or D. Or the number.",
+    "Answer him: A, B, C or D.",
+    "One of these is right. Pick a letter.",
+    "A, B, C or D. He's tapping his foot."
   ],
   "bluffWin": {
     "1": [

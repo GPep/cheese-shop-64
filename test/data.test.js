@@ -16,6 +16,16 @@ for (const shop of index.shops) {
   });
 }
 
+/** The riddle the player is looking at, answered right (or deliberately wrong). */
+function answerRiddle(game, bundle, { right = true } = {}) {
+  const view = game.snapshot().bonus;
+  const riddle = bundle.riddles.find((r) => r.question === view.question);
+  assert.ok(riddle, `unknown riddle: ${view.question}`);
+  const correct = view.choices.indexOf(riddle.answer);
+  assert.ok(correct >= 0, `answer missing from the choices of ${riddle.id}`);
+  return game.answerRiddle(right ? correct : (correct + 1) % view.choices.length);
+}
+
 test('data: the cheese shop ends with a kill screen after round 10 (275 cheeses)', async () => {
   const { bundle } = await validateShop('cheese-shop');
   assert.equal(bundle.config.rounds.killScreen, 10);
@@ -23,9 +33,9 @@ test('data: the cheese shop ends with a kill screen after round 10 (275 cheeses)
   assert.ok(bundle.items.length >= 275, `only ${bundle.items.length} cheeses`);
 });
 
-test('data: a full 10-round playthrough never repeats an excuse and ends in the kill screen', async () => {
+test('data: with duels off, a full 10-round playthrough never repeats an excuse and ends in the kill screen', async () => {
   const { bundle } = await validateShop('cheese-shop');
-  const noBluffs = { ...bundle, config: { ...bundle.config, bluff: { ...bundle.config.bluff, chance: 0 } } };
+  const noBluffs = { ...bundle, config: { ...bundle.config, bonus: undefined, bluff: { ...bundle.config.bluff, chance: 0 } } };
   const game = new Game(noBluffs, { rng: mulberry32(11) });
   game.start();
   const texts = new Set();
@@ -50,7 +60,72 @@ test('data: a full 10-round playthrough never repeats an excuse and ends in the 
   assert.equal(texts.size, 265, 'every request but the last of each round got a different excuse');
 });
 
-test('data: excuses never repeat in any playthrough (many seeds, shuffled requests, bluffs on)', async () => {
+test('data: winning the duels in rounds 3, 6 and 9 still reaches the kill screen, with fewer cheeses and no repeated excuse or riddle', async () => {
+  const { bundle } = await validateShop('cheese-shop');
+  const noBluffs = { ...bundle, config: { ...bundle.config, bluff: { ...bundle.config.bluff, chance: 0 } } };
+  for (const seed of [11, 12, 13]) {
+    const game = new Game(noBluffs, { rng: mulberry32(seed) });
+    game.start();
+    const texts = new Set();
+    const riddles = new Set();
+    const duelRounds = [];
+    const prizes = [];
+    let named = 0;
+    let guard = 0;
+    while (game.phase !== 'gameOver' && guard++ < 4000) {
+      let result;
+      if (game.phase === 'roundWon') result = game.advance();
+      else if (game.phase === 'bonus') {
+        riddles.add(game.snapshot().bonus.question);
+        result = answerRiddle(game, bundle);
+      } else {
+        const asked = new Set(game.requested.map((r) => r.id));
+        const item = bundle.items.find((i) => !asked.has(i.id));
+        named += 1;
+        result = game.submit(item.name);
+      }
+      for (const e of result.events) {
+        if (e.type === 'say' && e.kind === 'excuse') {
+          assert.ok(!texts.has(e.text), `seed ${seed}: repeated excuse: ${e.text}`);
+          texts.add(e.text);
+        }
+        if (e.type === 'bonusStart') duelRounds.push(e.round);
+        if (e.type === 'bonusEnd' && e.treasure) prizes.push(e.treasure.id ?? e.treasure);
+      }
+    }
+    assert.equal(game.phase, 'gameOver', `seed ${seed}: the playthrough should end`);
+    assert.equal(game.roundsCleared, 10);
+    assert.deepEqual(duelRounds, [3, 6, 9]);
+    assert.equal(prizes.length, 3);
+    assert.equal(new Set(prizes).size, 3, 'three different prizes');
+    for (const id of prizes) assert.equal(bundle.items.find((i) => i.id === id).tier, 3, `seed ${seed}: prize ${id} should be a rare cheese`);
+    assert.equal(game.basket.length, 10, `seed ${seed}: one purchase per cleared round`);
+    assert.equal(new Set(game.basket.map((b) => b.id)).size, 10, 'nothing is bought twice');
+    assert.deepEqual(game.basket.map((b) => b.round), [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
+    assert.deepEqual(game.basket.filter((b) => b.how === 'bonus').map((b) => b.id), prizes);
+    assert.ok(named < 275, `seed ${seed}: duels replace the rest of their rounds, so fewer than 275 cheeses (named ${named})`);
+    assert.equal(game.requested.length, named + 3, 'the three prizes join the list');
+    assert.ok(riddles.size >= 12, `seed ${seed}: only ${riddles.size} different riddles were asked`);
+  }
+});
+
+test('data: losing a duel ends the game with the bonus reason', async () => {
+  const { bundle } = await validateShop('cheese-shop');
+  const noBluffs = { ...bundle, config: { ...bundle.config, bluff: { ...bundle.config.bluff, chance: 0 } } };
+  const game = new Game(noBluffs, { rng: mulberry32(4) });
+  game.start();
+  let next = 0;
+  let last;
+  while (game.phase !== 'gameOver') {
+    if (game.phase === 'roundWon') last = game.advance();
+    else if (game.phase === 'bonus') last = answerRiddle(game, bundle, { right: false });
+    else last = game.submit(bundle.items[next++].name);
+  }
+  assert.equal(game.roundsCleared, 2, 'thrown out during round 3');
+  assert.equal(last.events.find((e) => e.type === 'gameOver')?.reason, 'bonus');
+});
+
+test('data: excuses never repeat in any playthrough (many seeds, shuffled requests, bluffs and duels on)', async () => {
   const { bundle } = await validateShop('cheese-shop');
   const key = (t) => t.toLowerCase().replace(/\s+/g, ' ').trim();
   for (const seed of [1, 2, 3, 5, 8, 13, 21, 34]) {
@@ -72,6 +147,7 @@ test('data: excuses never repeat in any playthrough (many seeds, shuffled reques
     while (game.phase !== 'gameOver' && next < order.length && guard++ < 2000) {
       let result;
       if (game.phase === 'roundWon') result = game.advance();
+      else if (game.phase === 'bonus') result = answerRiddle(game, bundle);
       else if (game.phase === 'bluff') {
         const offer = bundle.offers.find((o) => o.id === game.snapshot().offer.id);
         result = game.answerBluff(offer.real ? 'real' : 'invented');
@@ -101,4 +177,85 @@ test('data: validation rejects a kill-screen round the item list cannot fill', a
   assert.ok(noText.errors.some((e) => /"killScreen" text block is missing/.test(e)), noText.errors.join('\n'));
   const tooLong = validateBundle({ ...bundle, config: { ...bundle.config, killScreen: { ...bundle.config.killScreen, error: '?OUT OF {product} ERROR IN {total} AND VERY MUCH MORE' } } }, 'cheese-shop');
   assert.ok(tooLong.errors.some((e) => /max 38/.test(e)), tooLong.errors.join('\n'));
+});
+
+test('data: validation rejects broken duel data', async () => {
+  const { bundle } = await validateShop('cheese-shop');
+  const errorsFor = (patch) => validateBundle({ ...bundle, ...patch }, 'cheese-shop').errors.join('\n');
+  const withRiddle = (change) => ({ riddles: bundle.riddles.map((r, i) => (i === 0 ? { ...r, ...change } : r)) });
+  const first = bundle.riddles[0];
+  const withBonus = (change) => ({ config: { ...bundle.config, bonus: { ...bundle.config.bonus, ...change } } });
+  const withTheme = (change) => ({ bonus: { ...bundle.bonus, themes: bundle.bonus.themes.map((t, i) => (i === 0 ? { ...t, ...change } : t)) } });
+
+  assert.match(errorsFor(withRiddle({ distractors: [first.answer, ...first.distractors.slice(1)] })), /two choices that read the same/);
+  assert.match(errorsFor(withRiddle({ question: `${first.question} Hint: ${first.answer}.` })), /contains its own answer/);
+  assert.match(errorsFor(withRiddle({ answer: 'A very long answer indeed' })), /max 17/);
+  assert.match(errorsFor(withRiddle({ question: 'Which caf\u00e9 cheese is this, the one with the long name and the dark rind?' })), /plain ASCII/);
+  assert.match(errorsFor(withRiddle({ explanation: 'Something else entirely, with no mention of the answer at the start.' })), /must start with the answer/);
+  assert.match(errorsFor(withRiddle({ sources: ['https://example.org/only-one'] })), /2\+ https source/);
+  assert.match(errorsFor(withRiddle({ cheeseId: 'no-such-cheese' })), /is not an item/);
+  assert.match(errorsFor({ riddles: bundle.riddles.slice(0, 10) }), /so every duel in a game gets fresh ones/);
+  assert.match(errorsFor(withBonus({ schedule: [{ round: 10, theme: 'crypt' }] })), /final round/);
+  assert.match(errorsFor(withBonus({ schedule: [{ round: 3, theme: 'nowhere' }] })), /unknown theme "nowhere"/);
+  assert.match(errorsFor(withBonus({ schedule: [{ round: 3, theme: 'crypt' }, { round: 3, theme: 'tower' }] })), /round 3 twice/);
+  assert.match(errorsFor(withTheme({ treasure: ['no-such-cheese', 'cheddar', 'brie', 'edam'] })), /not an item/);
+  assert.match(errorsFor(withTheme({ treasure: ['cheddar', 'brie', 'edam', 'stilton'] })), /prizes must be rare/);
+  assert.match(errorsFor(withTheme({ place: 'A PLACE WITH A VERY LONG NAME' })), /max 22/);
+
+  const lines = bundle.bonus.themes[0].lines;
+  const tweak = (key, tier, text) => withTheme({ lines: { ...lines, [key]: { ...lines[key], [tier]: [text, ...lines[key][tier].slice(1)] } } });
+  assert.match(errorsFor(tweak('win', 1, 'You win, and get nothing at all.')), /lacks \{item\}/);
+  assert.match(errorsFor(tweak('hit', 2, 'Correct, it was {answer} and {colour}.')), /unknown placeholder \{colour\}/);
+  assert.match(errorsFor(tweak('hit', 2, 'Right. {pick}')), /unknown placeholder \{pick\}/);
+  assert.match(errorsFor(tweak('arrive', 3, 'word '.repeat(40))), /rows/);
+});
+
+test('data: the first "blue cheese" gets the rant, the second ends the game, whatever the level', async () => {
+  const { bundle } = await validateShop('cheese-shop');
+  assert.ok(bundle.config.petHate.words.includes('blue'));
+  for (const seed of [1, 2, 3]) {
+    const game = new Game(bundle, { rng: mulberry32(seed) });
+    game.start();
+    const first = game.submit('blue cheese');
+    const rant = first.events.filter((e) => e.type === 'say' && e.kind === 'petHate');
+    assert.ok(rant.length >= 6, `seed ${seed}: the rant has only ${rant.length} parts`);
+    assert.equal(first.state.phase, 'asking');
+    assert.equal(first.state.count, 0);
+    const second = game.submit('a Blue Cheese please');
+    assert.equal(second.state.phase, 'gameOver');
+    assert.equal(second.events.find((e) => e.type === 'gameOver').reason, 'ejected');
+    assert.ok(second.events.some((e) => e.type === 'say' && e.kind === 'petHateEject'));
+  }
+});
+
+test('data: no real cheese name or alias is mistaken for a pet-hate word', async () => {
+  const { bundle } = await validateShop('cheese-shop');
+  const game = new Game(bundle, { rng: mulberry32(5) });
+  for (const item of bundle.items) {
+    for (const label of [item.name, ...(item.aliases ?? [])]) {
+      assert.equal(game.matcher.match(label).status === 'petHate', false, `"${label}" would start the rant`);
+    }
+  }
+  assert.equal(game.matcher.match('Danish Blue').item.id, 'danish-blue');
+});
+
+test('data: validation rejects a broken pet-hate block', async () => {
+  const { bundle } = await validateShop('cheese-shop');
+  const errorsFor = (patch) => validateBundle({ ...bundle, ...patch }, 'cheese-shop').errors.join('\n');
+  const withHate = (change) => ({ config: { ...bundle.config, petHate: { ...bundle.config.petHate, ...change } } });
+  const lines = bundle.lines;
+  const withLines = (key, tier, list) => ({ lines: { ...lines, [key]: { ...lines[key], [tier]: list } } });
+
+  assert.match(errorsFor(withHate({ words: [] })), /petHate\.words/);
+  assert.match(errorsFor(withHate({ words: ['blue', 'cheddar'] })), /name\/alias of item cheddar/);
+  assert.match(errorsFor(withHate({ subtitle: 'X'.repeat(41) })), /max 40/);
+  assert.match(errorsFor(withHate({ subtitle: '' })), /subtitle is missing/);
+  assert.match(errorsFor(withLines('petHate', 2, lines.petHate[2].slice(0, 3))), /petHate\.2 has 3 entries/);
+  assert.match(errorsFor(withLines('petHate', 1, ['word '.repeat(60), ...lines.petHate[1].slice(1)])), /rows/);
+  assert.match(errorsFor(withLines('petHate', 1, ['Hello {who}.', ...lines.petHate[1].slice(1)])), /unknown placeholder \{who\}/);
+  assert.match(errorsFor(withLines('petHateEject', 3, ['Out {item}.', ...lines.petHateEject[3].slice(1)])), /unknown placeholder \{item\}/);
+  const { petHateEject, ...withoutEject } = lines;
+  assert.ok(petHateEject);
+  assert.match(errorsFor({ lines: withoutEject }), /"petHateEject" must be written in tiers/);
+  assert.match(errorsFor(withLines('petHate', 4, [...lines.petHate[4].slice(1), 'Nobody expects the dead parrot.'])), /banned phrase "dead parrot"/);
 });

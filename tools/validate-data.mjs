@@ -5,6 +5,7 @@ import { Matcher } from '../src/core/matcher.js';
 import { normalise, squash } from '../src/core/text.js';
 import { buildScript } from '../src/ui/killscreen.js';
 import { toDrawable } from '../src/render/font.js';
+import { wrapText } from '../src/render/screen.js';
 import { nodeReader, shopsDir } from './node-reader.mjs';
 
 export const BANNED_PHRASES = [
@@ -93,7 +94,7 @@ export function validateBundle(bundle, shopId) {
   }
 
   // ---- items
-  const matcher = new Matcher(items, categories);
+  const matcher = new Matcher(items, categories, config.petHate?.words ?? []);
   const itemIds = new Set();
   for (const item of items) {
     if (!ID_RE.test(item.id ?? '')) err(`items: bad id "${item.id}"`);
@@ -304,6 +305,12 @@ export function validateBundle(bundle, shopId) {
   const names = offers.map((o) => squash(normalise(o.name)));
   if (new Set(names).size !== names.length) err('bluffs: two offers share a name');
 
+  // ---- bonus levels and riddles (optional: only shops with a "bonus" block in shop.json hold duels)
+  const bonusStats = { themes: 0, riddles: 0, scheduled: 0 };
+  if (config.bonus) validateBonus({ bundle, itemIds, err, warn, stats: bonusStats });
+
+  // ---- pet hate (optional: a word that makes the shopkeeper rant once, then throw the player out)
+  if (config.petHate) validatePetHate({ config, lines, matcher, err });
   // ---- banned (recognisably borrowed) phrases anywhere in player-facing text
   const allText = [
     ...excuses.map((e) => [`excuse ${e.id}`, e.text]),
@@ -311,6 +318,8 @@ export function validateBundle(bundle, shopId) {
     ...(excuseParts ? [...excuseParts.leads, ...excuseParts.clauses, ...excuseParts.closers].map((s) => ['excuse part', s]) : []),
     ...Object.entries(lines).flatMap(([k, v]) => (Array.isArray(v) ? v : Object.values(v)).flat().map((s) => [`line ${k}`, s])),
     ...Object.entries(config.killScreen ?? {}).map(([k, v]) => [`shop.json killScreen.${k}`, v]),
+    ...(bundle.riddles ?? []).flatMap((r) => [[`riddle ${r.id} question`, r.question], [`riddle ${r.id} explanation`, r.explanation]]),
+    ...(bundle.bonus?.themes ?? []).flatMap((t) => Object.entries(t.lines ?? {}).flatMap(([k, v]) => Object.values(v).flat().map((s) => [`theme ${t.id} ${k}`, s]))),
   ];
   for (const [where, text] of allText) {
     const lower = String(text ?? '').toLowerCase();
@@ -323,8 +332,217 @@ export function validateBundle(bundle, shopId) {
   return {
     errors,
     warnings,
-    stats: { items: items.length, tierCounts, categories: categories.length, excuses: excuses.length, perLevel, cheeseSpecific, combos, offers: offers.length, real, fictional },
+    stats: { items: items.length, tierCounts, categories: categories.length, excuses: excuses.length, perLevel, cheeseSpecific, combos, offers: offers.length, real, fictional, bonus: bonusStats },
   };
+}
+
+// Dialogue for each duel line. `rows` is how many text rows the box offers where the line is spoken.
+const BONUS_LINE_RULES = {
+  send: { vars: [], tierMin: 4, rows: 6 },
+  arrive: { vars: [], tierMin: 3, rows: 4 },
+  intro: { vars: [], tierMin: 3, rows: 4 },
+  hit: { vars: ['answer'], tierMin: 4, rows: 4 },
+  miss: { vars: ['answer', 'pick'], tierMin: 4, rows: 4 },
+  win: { vars: ['item', 'round', 'points', 'hearts'], tierMin: 3, rows: 4, mustHave: ['item'] },
+  lose: { vars: [], tierMin: 3, rows: 4 },
+};
+const ASCII_RE = /^[\x20-\x7e]*$/;
+const DIALOGUE_COLS = 37;
+
+function validateBonus({ bundle, itemIds, err, warn, stats }) {
+  const { config, items } = bundle;
+  const riddles = bundle.riddles ?? [];
+  const themes = bundle.bonus?.themes ?? [];
+  const cfg = config.bonus;
+  stats.themes = themes.length;
+  stats.riddles = riddles.length;
+
+  if (!Number.isInteger(cfg.hearts) || cfg.hearts < 1 || cfg.hearts > 6) err('shop.json: bonus.hearts must be a whole number from 1 to 6');
+  if (!Number.isInteger(cfg.riddlesToWin) || cfg.riddlesToWin < 1) err('shop.json: bonus.riddlesToWin must be a positive whole number');
+  if (!Array.isArray(cfg.schedule) || cfg.schedule.length === 0) err('shop.json: bonus.schedule must list at least one round');
+  if (!config.files?.bonus) err('shop.json: bonus is configured but files.bonus is missing');
+  if (!config.files?.riddles) err('shop.json: bonus is configured but files.riddles is missing');
+  if (!Number.isFinite(config.scoring?.bonusWin)) err('shop.json: scoring.bonusWin is missing');
+  if (!Number.isFinite(config.scoring?.heartBonus)) err('shop.json: scoring.heartBonus is missing');
+
+  // ---- themes
+  const themeIds = new Set();
+  for (const t of themes) {
+    if (!ID_RE.test(t.id ?? '')) err(`bonus: bad theme id "${t.id}"`);
+    if (themeIds.has(t.id)) err(`bonus: duplicate theme id "${t.id}"`);
+    themeIds.add(t.id);
+    for (const [key, max] of [['name', 40], ['place', 22], ['foe', 18], ['door', 14]]) {
+      const v = t[key];
+      if (typeof v !== 'string' || !v.trim()) err(`bonus: ${t.id} has no ${key}`);
+      else if (v.length > max) err(`bonus: ${t.id}.${key} is ${v.length} chars (max ${max})`);
+      else if (!ASCII_RE.test(v)) err(`bonus: ${t.id}.${key} must be plain ASCII`);
+      else if (key === 'foe' && wrapText(v, 12).length > 2) err(`bonus: ${t.id}.foe does not fit two 12-character lines in the side panel`);
+    }
+    if (!Array.isArray(t.treasure) || t.treasure.length < 4) err(`bonus: ${t.id} needs 4+ treasure items`);
+    for (const id of t.treasure ?? []) if (!itemIds.has(id)) err(`bonus: ${t.id} treasure "${id}" is not an item`);
+    const rarest = Math.max(0, ...items.map((i) => i.tier ?? 0));
+    for (const id of t.treasure ?? []) {
+      const tier = items.find((i) => i.id === id)?.tier;
+      if (tier !== undefined && tier !== rarest) err(`bonus: ${t.id} treasure "${id}" is tier ${tier}; prizes must be rare (tier ${rarest}) cheeses`);
+    }
+    if (new Set(t.treasure ?? []).size !== (t.treasure ?? []).length) err(`bonus: ${t.id} lists a treasure twice`);
+    validateThemeLines(t, { items, riddles, err });
+  }
+
+  // ---- schedule
+  const killRound = config.rounds?.killScreen;
+  const rounds = new Set();
+  for (const e of cfg.schedule ?? []) {
+    if (!Number.isInteger(e.round) || e.round < 1) err(`shop.json: bonus.schedule has a bad round "${e.round}"`);
+    else if (rounds.has(e.round)) err(`shop.json: bonus.schedule lists round ${e.round} twice`);
+    else if (killRound !== undefined && e.round >= killRound) err(`shop.json: bonus.schedule round ${e.round} is the final round (duels never run there)`);
+    rounds.add(e.round);
+    if (!themeIds.has(e.theme)) err(`shop.json: bonus.schedule round ${e.round} uses unknown theme "${e.theme}"`);
+    if (e.difficulty !== undefined && ![1, 2, 3].includes(e.difficulty)) err(`shop.json: bonus.schedule round ${e.round} has difficulty ${e.difficulty} (1-3)`);
+  }
+  stats.scheduled = rounds.size;
+
+  // ---- riddles
+  const ids = new Set();
+  const questions = new Set();
+  for (const r of riddles) {
+    const at = `riddles: ${r.id}`;
+    if (!ID_RE.test(r.id ?? '')) err(`riddles: bad id "${r.id}"`);
+    if (ids.has(r.id)) err(`riddles: duplicate id "${r.id}"`);
+    ids.add(r.id);
+    if (![1, 2, 3].includes(r.difficulty)) err(`${at} has difficulty ${r.difficulty} (1-3)`);
+    const choices = [r.answer, ...(r.distractors ?? [])];
+    if (!Array.isArray(r.distractors) || r.distractors.length !== 3) err(`${at} needs exactly 3 distractors`);
+    if (choices.some((c) => typeof c !== 'string' || !c.trim())) {
+      err(`${at} has an empty choice`);
+      continue;
+    }
+    for (const c of choices) {
+      if (c.length > 17) err(`${at} choice "${c}" is ${c.length} chars (max 17, the button width)`);
+      if (!ASCII_RE.test(c)) err(`${at} choice "${c}" must be plain ASCII`);
+    }
+    const keys = choices.map((c) => squash(normalise(c)));
+    if (new Set(keys).size !== keys.length) err(`${at} has two choices that read the same`);
+    for (const key of ['question', 'explanation']) {
+      if (typeof r[key] !== 'string' || !ASCII_RE.test(r[key])) err(`${at} ${key} is missing or not plain ASCII`);
+    }
+    if (typeof r.question === 'string') {
+      if (r.question.length < 40 || r.question.length > 140) err(`${at} question is ${r.question.length} chars (40-140)`);
+      if (squash(normalise(r.question)).includes(keys[0])) err(`${at} question contains its own answer`);
+      const q = squash(normalise(r.question));
+      if (questions.has(q)) err(`${at} repeats another riddle's question`);
+      questions.add(q);
+    }
+    if (typeof r.explanation === 'string') {
+      if (r.explanation.length < 30 || r.explanation.length > 110) err(`${at} explanation is ${r.explanation.length} chars (30-110)`);
+      if (!r.explanation.startsWith(r.answer)) err(`${at} explanation must start with the answer`);
+    }
+    if (r.cheeseId !== undefined && !itemIds.has(r.cheeseId)) err(`${at} cheeseId "${r.cheeseId}" is not an item`);
+    if (!Array.isArray(r.sources) || r.sources.length < 2 || !r.sources.every((s) => /^https:\/\//.test(s))) err(`${at} needs 2+ https source URLs`);
+  }
+  const perFight = (cfg.hearts ?? 3) + (cfg.riddlesToWin ?? 4) - 1;
+  const need = perFight * Math.max(1, rounds.size);
+  if (riddles.length < need) err(`riddles: only ${riddles.length}, need ${need} so every duel in a game gets fresh ones`);
+  for (const level of [1, 2, 3]) {
+    const n = riddles.filter((r) => r.difficulty === level).length;
+    if (n < perFight) warn(`riddles: only ${n} at difficulty ${level} (a duel can ask up to ${perFight})`);
+  }
+}
+
+function validateThemeLines(theme, { items, riddles, err }) {
+  const lines = theme.lines ?? {};
+  const itemNames = (theme.treasure ?? []).map((id) => items.find((i) => i.id === id)?.name ?? '');
+  const longestItem = itemNames.reduce((a, b) => (b.length > a.length ? b : a), '');
+  const choices = riddles.flatMap((r) => [r.answer, ...(r.distractors ?? [])]).filter((c) => typeof c === 'string');
+  const longestChoice = choices.reduce((a, b) => (b.length > a.length ? b : a), '');
+  for (const [key, rule] of Object.entries(BONUS_LINE_RULES)) {
+    const value = lines[key];
+    if (!value || Array.isArray(value) || typeof value !== 'object') {
+      err(`bonus: ${theme.id}.${key} must be written in tiers ${LEVELS.join('-')}`);
+      continue;
+    }
+    const everything = [];
+    for (const tier of LEVELS) {
+      const list = value[tier];
+      const name = `bonus: ${theme.id}.${key}.${tier}`;
+      if (!Array.isArray(list)) {
+        err(`${name} is missing`);
+        continue;
+      }
+      if (list.length < rule.tierMin) err(`${name} has ${list.length} entries (need ${rule.tierMin}+)`);
+      everything.push(...list);
+      for (const text of list) {
+        if (typeof text !== 'string' || !text.trim()) {
+          err(`${name} has an empty entry`);
+          continue;
+        }
+        if (!ASCII_RE.test(text)) err(`${name} entry must be plain ASCII: "${text.slice(0, 40)}..."`);
+        for (const p of placeholders(text)) if (!rule.vars.includes(p)) err(`${name} uses unknown placeholder {${p}}`);
+        for (const need of rule.mustHave ?? []) if (!placeholders(text).includes(need)) err(`${name} entry lacks {${need}}: "${text}"`);
+        const worst = text
+          .replace(/\{(answer|pick)\}/g, longestChoice)
+          .replace(/\{item\}/g, longestItem)
+          .replace(/\{round\}/g, '10')
+          .replace(/\{points\}/g, '99999')
+          .replace(/\{hearts\}/g, '3');
+        const rows = wrapText(worst, DIALOGUE_COLS).length;
+        if (rows > rule.rows) err(`${name} entry needs ${rows} rows (the box holds ${rule.rows}): "${text.slice(0, 40)}..."`);
+      }
+    }
+    if (new Set(everything).size !== everything.length) err(`bonus: ${theme.id}.${key} contains duplicates`);
+  }
+}
+
+// The pet-hate rant is spoken in the normal dialogue box; each paragraph must fit on one page.
+const PET_HATE_LINE_RULES = {
+  petHate: { vars: [], tierMin: 6, rows: 6 },
+  petHateEject: { vars: ['input'], tierMin: 3, rows: 6 },
+};
+
+function validatePetHate({ config, lines, matcher, err }) {
+  const { words, subtitle } = config.petHate;
+  if (!Array.isArray(words) || words.length === 0 || words.some((w) => typeof w !== 'string' || !normalise(w))) {
+    err('shop.json: petHate.words must be a non-empty list of words');
+  } else {
+    for (const word of words) {
+      const hit = matcher.findExact(word);
+      if (hit) err(`shop.json: petHate word "${word}" is also the name/alias of item ${hit.id}`);
+    }
+  }
+  if (typeof subtitle !== 'string' || !subtitle.trim()) err('shop.json: petHate.subtitle is missing');
+  else {
+    if (subtitle.length > 40) err(`shop.json: petHate.subtitle is ${subtitle.length} chars (max 40)`);
+    if (toDrawable(subtitle) !== subtitle) err(`shop.json: petHate.subtitle has characters the font cannot draw: "${subtitle}"`);
+  }
+  for (const [key, rule] of Object.entries(PET_HATE_LINE_RULES)) {
+    const value = lines[key];
+    if (!value || Array.isArray(value) || typeof value !== 'object') {
+      err(`lines: "${key}" must be written in tiers ${LEVELS.join('-')}`);
+      continue;
+    }
+    const everything = [];
+    for (const tier of LEVELS) {
+      const list = value[tier];
+      const name = `lines: ${key}.${tier}`;
+      if (!Array.isArray(list)) {
+        err(`${name} is missing`);
+        continue;
+      }
+      if (list.length < rule.tierMin) err(`${name} has ${list.length} entries (need ${rule.tierMin}+)`);
+      everything.push(...list);
+      for (const text of list) {
+        if (typeof text !== 'string' || !text.trim()) {
+          err(`${name} has an empty entry`);
+          continue;
+        }
+        if (!ASCII_RE.test(text)) err(`${name} entry must be plain ASCII: "${text.slice(0, 40)}..."`);
+        for (const p of placeholders(text)) if (!rule.vars.includes(p)) err(`${name} uses unknown placeholder {${p}}`);
+        const rows = wrapText(text.replace(/\{input\}/g, 'X'.repeat(24)), DIALOGUE_COLS).length;
+        if (rows > rule.rows) err(`${name} entry needs ${rows} rows (the box holds ${rule.rows}): "${text.slice(0, 40)}..."`);
+      }
+    }
+    if (new Set(everything).size !== everything.length) err(`lines: "${key}" contains duplicates`);
+  }
 }
 
 export async function validateShop(shopId, base = shopsDir) {

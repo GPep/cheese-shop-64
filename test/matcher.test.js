@@ -111,3 +111,30 @@ describe('Matcher', () => {
     assert.equal(m.collisions.length, 1);
   });
 });
+
+describe('Matcher pet-hate words', () => {
+  const hate = new Matcher(makeItems(), ['cheese', 'blue cheese', 'goat cheese'], ['blue', 'bleu', 'blue cheeses']);
+
+  test('"blue cheese" in any of its spellings or wrappers is a pet hate', () => {
+    for (const text of ['blue cheese', 'Blue Cheese', 'BLUE', 'bleu cheese', 'a blue cheese please', 'do you have any blue cheeses', 'blue-cheese!']) {
+      assert.equal(hate.match(text).status, MatchStatus.PET_HATE, text);
+    }
+  });
+
+  test('named blues and anything with more words still match the catalogue', () => {
+    assert.equal(hate.match('Blue Stilton').item.id, 'stilton');
+    assert.equal(hate.match('stilton').status, MatchStatus.MATCH);
+    assert.equal(hate.match('Goat cheese').status, MatchStatus.CATEGORY);
+    assert.equal(hate.match('Spreadable Moonlight').status, MatchStatus.UNKNOWN);
+  });
+
+  test('an item that is itself a pet-hate word is still matched as that item', () => {
+    const m = new Matcher([{ id: 'blue', name: 'Blue', aliases: [], tier: 1 }], [], ['blue']);
+    assert.equal(m.match('blue').status, MatchStatus.MATCH);
+  });
+
+  test('with no pet-hate words the same input is only a category', () => {
+    assert.equal(matcher.match('blue cheese').status, MatchStatus.CATEGORY);
+    assert.equal(matcher.match('blue').status, MatchStatus.UNKNOWN);
+  });
+});

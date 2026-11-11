@@ -2,8 +2,9 @@
 import { Matcher, MatchStatus } from './matcher.js';
 import { ExcusePicker, ExcuseKind, levelForProgress } from './excuses.js';
 import { BluffDirector, BluffChoice } from './bluff.js';
+import { BonusDirector, CHOICE_LETTERS } from './bonus.js';
 import { LinePicker } from './lines.js';
-import { scoreRoundComplete, scoreBluffWin } from './scoring.js';
+import { scoreRoundComplete, scoreBluffWin, scoreBonusWin } from './scoring.js';
 import { defaultRng } from './rng.js';
 import { normalise } from './text.js';
 
@@ -11,6 +12,7 @@ export const Phase = Object.freeze({
   ASKING: 'asking',
   CONFIRM: 'confirm',
   BLUFF: 'bluff',
+  BONUS: 'bonus',
   ROUND_WON: 'roundWon',
   GAME_OVER: 'gameOver',
 });
@@ -32,11 +34,13 @@ export class Game {
     this.config = bundle.config;
     this.rng = rng;
     this.bundle = bundle;
-    this.matcher = new Matcher(bundle.items, bundle.categories ?? []);
+    this.petHate = bundle.config.petHate ?? null;
+    this.matcher = new Matcher(bundle.items, bundle.categories ?? [], this.petHate?.words ?? []);
     this.excuses = new ExcusePicker(bundle.excuses, bundle.excuseParts, rng, {
       itemSpecificChance: bundle.config.excuses?.itemSpecificChance,
     });
     this.bluffs = new BluffDirector(bundle.offers ?? [], bundle.config.bluff, rng);
+    this.bonus = new BonusDirector(bundle.config.bonus, bundle.bonus?.themes, bundle.riddles, rng);
     this.lines = new LinePicker(bundle.lines, rng);
     this.reset();
   }
@@ -44,6 +48,8 @@ export class Game {
   reset() {
     this.excuses.reset();
     this.bluffs.reset();
+    this.bonus.reset();
+    this.fight = null;
     this.lines.reset();
     this.round = 1;
     this.count = 0;
@@ -51,6 +57,8 @@ export class Game {
     this.roundsCleared = 0;
     this.requested = [];
     this.requestedIds = new Set();
+    this.basket = [];
+    this.petHateStrikes = 0;
     this.phase = Phase.ASKING;
     this.pendingItem = null;
     this.pendingOffer = null;
@@ -102,9 +110,17 @@ export class Game {
       score: this.score,
       roundsCleared: this.roundsCleared,
       requested: this.requested.map((r) => ({ ...r })),
+      basket: this.basket.map((b) => ({ ...b })),
       pendingSuggestion: this.pendingItem ? this.pendingItem.name : null,
       offer: this.pendingOffer ? { id: this.pendingOffer.id, name: this.pendingOffer.name, pitch: this.pendingOffer.pitch } : null,
+      bonus: this.phase === Phase.BONUS && this.fight ? this.fight.view : null,
     };
+  }
+
+  /** Per-round setup shared by the first round and every later one. */
+  #beginRound() {
+    this.bluffs.startRound();
+    this.bonus.startRound(this.round, { required: this.required, final: this.isFinalRound });
   }
 
   #result(events) {
@@ -126,7 +142,7 @@ export class Game {
   start() {
     this.reset();
     this.started = true;
-    this.bluffs.startRound();
+    this.#beginRound();
     const vars = { shop: this.config.name, monger: this.config.monger.name };
     return this.#result([
       this.#say('greeting', vars),
@@ -147,6 +163,8 @@ export class Game {
         return this.#result(this.#handleConfirm(raw));
       case Phase.BLUFF:
         return this.#result(this.#handleBluffText(raw));
+      case Phase.BONUS:
+        return this.#result(this.#handleRiddleText(raw));
       case Phase.ROUND_WON:
         return this.advance();
       default:
@@ -164,6 +182,8 @@ export class Game {
         return [this.#say('unknown', { input: echo }), this.#askPrompt()];
       case MatchStatus.CATEGORY:
         return [this.#say('category', { input: echo }), this.#askPrompt()];
+      case MatchStatus.PET_HATE:
+        return this.#petHate(echo);
       case MatchStatus.REPEAT: {
         const penalty = this.config.scoring.repeatPenalty ?? 0;
         if (penalty > 0) this.score = Math.max(0, this.score - penalty);
@@ -178,6 +198,16 @@ export class Game {
       default:
         return [];
     }
+  }
+
+  /** First offence: one long rant, nothing counted. Second offence, anywhere in the playthrough: thrown out. */
+  #petHate(echo) {
+    this.petHateStrikes += 1;
+    if (this.petHateStrikes === 1) {
+      const rant = this.lines.sequence('petHate', {}, this.level).map((text) => ({ type: 'say', who: 'monger', kind: 'petHate', text }));
+      return [{ type: 'petHate', strike: 1 }, ...rant, this.#askPrompt()];
+    }
+    return [{ type: 'petHate', strike: 2 }, this.#say('petHateEject', { input: echo }), ...this.#finish('ejected')];
   }
 
   #handleConfirm(raw) {
@@ -209,6 +239,12 @@ export class Game {
     return this.#result(this.#resolveBluff(choice));
   }
 
+  /** For UIs with buttons: answer the current riddle with the index (0-3) of the chosen answer. */
+  answerRiddle(index) {
+    if (this.phase !== Phase.BONUS) return this.#result([]);
+    return this.#result(this.#resolveRiddle(index));
+  }
+
   /** For UIs with buttons: answer a "did you mean...?" prompt. */
   answerConfirm(yes) {
     if (this.phase !== Phase.CONFIRM) return this.#result([]);
@@ -222,7 +258,7 @@ export class Game {
     this.round += 1;
     this.count = 0;
     this.phase = Phase.ASKING;
-    this.bluffs.startRound();
+    this.#beginRound();
     return this.#result([this.#say('roundIntro', { round: this.round, required: this.required }), this.#askPrompt()]);
   }
 
@@ -239,6 +275,7 @@ export class Game {
     if (this.count >= this.required) return this.#completeRound(item, 'sold');
 
     this.bluffs.noteRequest();
+    if (this.bonus.shouldTrigger(this.count)) return this.#startBonus();
     const level = this.level;
     const excuse = this.excuses.next({ item, level });
     if (excuse.kind === ExcuseKind.GIVE_UP) return this.#completeRound(item, 'giveUp');
@@ -253,7 +290,7 @@ export class Game {
       },
     ];
     const offerState = { requestIndex: this.count, required: this.required, requestedIds: this.requestedIds };
-    if (this.bluffs.shouldOffer(offerState)) {
+    if (!this.bonus.planned && this.bluffs.shouldOffer(offerState)) {
       const offer = this.bluffs.takeOffer(this.requestedIds);
       if (offer) {
         this.pendingOffer = offer;
@@ -268,6 +305,97 @@ export class Game {
     return events;
   }
 
+  /**
+   * Puts a cheese the shop has actually handed over into the basket: the one sold at the end of a round,
+   * a real special offer the player bought, or a duel prize. Each cleared round buys at most one.
+   * @param {'sold'|'bluff'|'bonus'} how
+   */
+  #buy(item, how) {
+    this.basket.push({ id: item.id, name: item.name, tier: item.tier, round: this.round, how });
+    return { type: 'bought', id: item.id, name: item.name, tier: item.tier, how, count: this.basket.length };
+  }
+
+  #bonusLine(key, vars = {}) {
+    return this.bonus.line(this.fight.theme.id, key, vars, this.level);
+  }
+
+  #foeSay(key, vars = {}) {
+    return { type: 'say', who: 'foe', title: this.fight.theme.foe, kind: key, text: this.#bonusLine(key, vars) };
+  }
+
+  #riddleEvent() {
+    return { type: 'riddle', ...this.fight.view };
+  }
+
+  #riddlePrompt() {
+    return this.#prompt('riddle', this.lines.line('riddlePrompt'));
+  }
+
+  /** Mr Rindley sends the player through the door to the other counter, where a lookalike waits. */
+  #startBonus() {
+    const { theme, fight } = this.bonus.begin();
+    this.fight = fight;
+    this.phase = Phase.BONUS;
+    return [
+      { type: 'say', who: 'monger', kind: 'bonusSend', text: this.#bonusLine('send') },
+      { type: 'bonusStart', round: this.round, theme: { id: theme.id, name: theme.name, place: theme.place, foe: theme.foe, door: theme.door } },
+      { type: 'say', who: 'narrator', kind: 'bonusArrive', text: this.#bonusLine('arrive') },
+      this.#foeSay('intro'),
+      this.#riddleEvent(),
+      this.#riddlePrompt(),
+    ];
+  }
+
+  #handleRiddleText(raw) {
+    const word = normalise(raw);
+    const letter = CHOICE_LETTERS.findIndex((l, i) => word === l.toLowerCase() || word === String(i + 1));
+    const index = letter >= 0 ? letter : this.fight.view.choices.findIndex((c) => normalise(c) === word);
+    if (index < 0) return [this.#riddlePrompt()];
+    return this.#resolveRiddle(index);
+  }
+
+  #resolveRiddle(index) {
+    const fight = this.fight;
+    const pick = fight.view.choices[index];
+    const r = fight.answer(index);
+    if (!r) return [this.#riddlePrompt()];
+    const events = [
+      { type: 'riddleResult', correct: r.correct, choiceIndex: r.choiceIndex, correctIndex: r.correctIndex, answer: r.answer, explanation: r.explanation, hearts: r.hearts, foeHp: r.foeHp },
+      this.#foeSay(r.correct ? 'hit' : 'miss', { answer: r.answer, pick }),
+    ];
+    if (r.result === 'won') return [...events, ...this.#winBonus()];
+    if (r.result === 'lost') return [...events, ...this.#loseBonus()];
+    events.push(this.#riddleEvent(), this.#riddlePrompt());
+    return events;
+  }
+
+  #winBonus() {
+    const fight = this.fight;
+    const treasure = this.bonus.pickTreasure(fight.theme, this.bundle.items, this.requestedIds);
+    const s = scoreBonusWin({ round: this.round, hearts: fight.hearts }, this.config.scoring);
+    this.score += s.total;
+    this.roundsCleared += 1;
+    this.phase = Phase.ROUND_WON;
+    if (treasure) {
+      this.requested.push({ id: treasure.id, name: treasure.name, tier: treasure.tier, round: this.round, bonus: true });
+      this.requestedIds.add(treasure.id);
+    }
+    const item = treasure?.name ?? 'nothing at all';
+    return [
+      this.#foeSay('win', { item, round: this.round, points: s.total, hearts: fight.hearts }),
+      { type: 'bonusEnd', won: true, hearts: fight.hearts, treasure: treasure ? { id: treasure.id, name: treasure.name, tier: treasure.tier } : null },
+      ...(treasure ? [this.#buy(treasure, 'bonus')] : []),
+      { type: 'roundWon', how: 'bonus', round: this.round, item, tier: treasure?.tier ?? null, base: s.base, bonus: s.bonus, points: s.total, final: this.isFinalRound },
+      this.#say('roundWon', { round: this.round, item, points: s.total }, 'narrator'),
+      this.#prompt('continue'),
+    ];
+  }
+
+  #loseBonus() {
+    const events = [this.#foeSay('lose'), { type: 'bonusEnd', won: false, hearts: 0, treasure: null }];
+    return [...events, ...this.#finish('bonus')];
+  }
+
   #completeRound(item, how) {
     const s = scoreRoundComplete({ round: this.round, tier: item.tier }, this.config.scoring);
     this.score += s.total;
@@ -278,6 +406,7 @@ export class Game {
     const saleKey = how === 'giveUp' ? 'giveUp' : `${bleak ? 'soldDark' : 'sold'}.${item.tier}`;
     return [
       this.#say(saleKey, { item: item.name }, 'monger', 'sold'),
+      this.#buy(item, 'sold'),
       { type: 'roundWon', how, round: this.round, item: item.name, tier: item.tier, base: s.base, bonus: s.bonus, points: s.total, final: this.isFinalRound },
       this.#say('roundWon', { round: this.round, item: item.name, points: s.total }, 'narrator'),
       this.#prompt('continue'),
@@ -304,14 +433,19 @@ export class Game {
     this.score += s.total;
     this.roundsCleared += 1;
     this.phase = Phase.ROUND_WON;
-    if (real && offer.cheeseId && !this.requestedIds.has(offer.cheeseId)) {
-      const item = this.matcher.byId.get(offer.cheeseId);
-      this.requested.push({ id: offer.cheeseId, name: item?.name ?? offer.name, tier: item?.tier ?? 3, round: this.round, bluff: true });
-      this.requestedIds.add(offer.cheeseId);
+    let bought = null;
+    if (real && offer.cheeseId) {
+      const item = this.matcher.byId.get(offer.cheeseId) ?? { id: offer.cheeseId, name: offer.name, tier: 3 };
+      if (!this.requestedIds.has(item.id)) {
+        this.requested.push({ id: item.id, name: item.name, tier: item.tier, round: this.round, bluff: true });
+        this.requestedIds.add(item.id);
+      }
+      bought = this.#buy(item, 'bluff');
     }
     return [
       reveal,
       this.#say('bluffWin', { name: offer.name }),
+      ...(bought ? [bought] : []),
       { type: 'roundWon', how: 'bluff', round: this.round, item: offer.name, tier: null, base: s.base, bonus: s.bonus, points: s.total, final: this.isFinalRound },
       this.#say('roundWon', { round: this.round, item: offer.name, points: s.total }, 'narrator'),
       this.#prompt('continue'),
@@ -320,10 +454,11 @@ export class Game {
 
   #finish(reason) {
     this.phase = Phase.GAME_OVER;
+    this.fight = null;
     this.pendingItem = null;
     this.pendingOffer = null;
     return [
-      { type: 'gameOver', reason, score: this.score, roundsCleared: this.roundsCleared, named: this.requested.length },
+      { type: 'gameOver', reason, score: this.score, roundsCleared: this.roundsCleared, named: this.requested.length, bought: this.basket.length },
       this.#say('gameOver', { score: this.score, rounds: this.roundsCleared }),
       this.#prompt('gameOver'),
     ];
@@ -334,7 +469,7 @@ export class Game {
     this.phase = Phase.GAME_OVER;
     this.pendingItem = null;
     this.pendingOffer = null;
-    const summary = { score: this.score, roundsCleared: this.roundsCleared, named: this.requested.length };
+    const summary = { score: this.score, roundsCleared: this.roundsCleared, named: this.requested.length, bought: this.basket.length };
     return [
       { type: 'killScreen', round: this.round, total: this.cumulativeRequired(this.round), ...summary },
       { type: 'gameOver', reason: 'killscreen', ...summary },

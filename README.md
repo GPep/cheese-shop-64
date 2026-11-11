@@ -18,10 +18,13 @@ Then open <http://localhost:8080>. (Set `PORT` to use another port. Any static s
 
 - **Rounds.** Round 1 needs 5 different cheeses, round 2 needs 10, round 3 needs 15, and so on (+5 each time) up to round 10, which needs 50. Name the last one and the cheesemonger gives up and sells it to you. Clearing all 10 rounds takes 275 different cheeses, and the database holds 310.
 - **The kill screen.** Like the famous Donkey Kong level 22, the game cannot be beaten: win round 10 (by naming the 50th cheese, or by judging a special offer correctly) and you have run the shop out of cheese. The picture glitches and tears, fills with garbage characters, then drops to a fake C64 BASIC prompt reporting `?OUT OF CHEESE ERROR IN 275`. `Enter` or a tap skips ahead a stage (ignored for the first moment, so a held key cannot skip it); the game-over screen then says KILL SCREEN, and your score goes on the high-score table as usual. Players who set "reduce motion" skip the flashing glitch and start at the BASIC screen.
-- **No repeats.** A cheese you have asked for is gone for the whole playthrough, across rounds too. Aliases count as the same cheese (Emmental / Emmenthal / Swiss cheese). A near-miss spelling gets a "did you mean...?" question, answered with Y or N, instead of being silently counted or rejected. Names the shop does not recognise, repeats and whole families ("blue cheese") cost you nothing, so you can try again.
+- **No repeats.** A cheese you have asked for is gone for the whole playthrough, across rounds too. Aliases count as the same cheese (Emmental / Emmenthal / Swiss cheese). A near-miss spelling gets a "did you mean...?" question, answered with Y or N, instead of being silently counted or rejected. Names the shop does not recognise, repeats and whole families ("goat cheese") cost you nothing, so you can try again.
 - **Scoring.** 100 points per round number for finishing it, plus a bonus for the cheese that gets sold: 300 for a popular tier-1 cheese (Cheddar, Stilton, Mozzarella...), 150 for a well-known one, 50 for an obscure one. Save a popular cheese for last.
 - **Special offers.** Now and then the cheesemonger interrupts with a special: is the cheese REAL, or INVENTED? Judge it correctly and you win the round (plus a bonus); get it wrong and the game is over. Every offer is explained afterwards. There are 60 real (and obscure) cheeses and 60 carefully checked invented ones in the pool.
+- **Your basket.** Every cheese the shop actually hands over goes in your basket as a purchase: the one Mr Rindley sells (or gives up and hands over) at the end of a round, a real cheese you correctly bought from a special offer, and the rare cheese you win from a bonus duel. That is at most one per round, so a full game fills the basket with up to 10 cheeses. Spotting an invented cheese wins the round but buys nothing, and a cheese you were only refused never goes in. The side panel shows a running `BASKET` count, `+` marks bought cheeses in the list, and the basket is on the game-over screen as `BOUGHT`.
+- **Bonus duels.** On rounds 3, 6 and 9, at a random moment, Mr Rindley loses patience and sends you "through another door" to the other counter. A stick figure walks across the screen, a C64 tape loader loads the next shop, and you arrive in an 80s text-adventure dungeon (Castle Camembert, the Doom Curd Dungeon, the Whey Wizard Tower) where a cheesemonger who looks suspiciously like Mr Rindley challenges you to cheese riddles. Each riddle has four multiple-choice answers: get 4 right before you lose all 3 hearts. Win and he gives you a **rare or obscure cheese to keep** (always one of the tier-3 cheeses, marked `+` in your list and shown in your basket), the rest of that round is skipped, and you advance to the next round, with a score bonus for the win and for every heart you have left. Lose and you are thrown out of the shop and the game is over. Each duel gets harder and the riddles never repeat within a playthrough. A duel replaces the rest of its round (and any special offer in it), so a player who wins all three needs fewer than 275 named cheeses to reach the kill screen. The schedule, hearts, and win target are plain data in `shop.json` (see "Adding another shop").
 - **Excuses.** Mr Rindley's humour is dry, surreal, satirical, dark and sarcastic, and it gets steadily worse as the game goes on. Every refusal is an original excuse that is never repeated, and the same comic premise is never reused, within a playthrough. Excuses come in four levels (dry, sour, grim, abyss) and the level climbs across the whole game, not just within a round, so round 1 is mild irritation and round 10 is existential dread. His other lines (greetings, "I don't know that cheese", the sales, the give-ups, the game-over) escalate the same way, and at the deepest level the sales themselves turn bleak. If the authored bank were ever exhausted, a generator takes over; if that dries up too, the cheesemonger gives in.
+- **Mr Rindley's pet hate (spoiler, and deliberately left out of the in-game help).** Ask for plain "blue cheese" (or "bleu cheese", or just "blue") and he launches into a long rant about the blues of England, France, Italy, Denmark, Germany, Spain, Ireland and America, in the dry-to-dark voice of whichever level he has reached, before telling you to name a different cheese. The rant counts as nothing: no cheese, no points, no excuse used. Ask for "blue cheese" a **second** time anywhere in the same game, in any round, and you are thrown out of the shop and the game is over (the game-over screen says `YOU SAID BLUE CHEESE ONCE TOO OFTEN.`). Named blues such as Stilton, Danish Blue or Roquefort are ordinary requests and never earn a strike. The strike counter resets with every new game. The trigger words, the ejection subtitle and the wording are plain data (see "Adding another shop").
 
 ### Controls
 
@@ -30,7 +33,10 @@ Then open <http://localhost:8080>. (Set `PORT` to use another port. Any static s
 | Type + `Enter` | Ask for a cheese / skip the typing animation / continue |
 | `Y` / `N` | Answer "did you mean...?" (when the entry line is empty) |
 | `R` / `I` | Answer a special offer: REAL / INVENTED (when the entry line is empty) |
-| `Tab` | Show every cheese you have asked for |
+| `A`-`D` or `1`-`4` | Answer a riddle in a bonus duel (when the entry line is empty), or tap an answer button |
+| `Enter` / tap | Skip the walk to the other counter |
+| `Tab` | Show every cheese you have asked for (`+` = in your basket) |
+| `B` (in the `Tab` list) or tap `B=BASKET` | Switch between the asked-for list and your basket |
 | `F1` | Help |
 | `F2` | Sound on/off |
 | `F3` | High scores (title screen, game-over screen or mid-game) |
@@ -56,10 +62,11 @@ Uses Node's built-in test runner (`node --test`), so there is nothing to install
 
 | File | Covers |
 |---|---|
-| `test/matcher.test.js` | aliases, accents, filler words, typos, confirm-vs-match, categories |
+| `test/matcher.test.js` | aliases, accents, filler words, typos, confirm-vs-match, categories, pet-hate words |
 | `test/excuses.test.js` | excuses never repeat (id, text or premise), escalation levels, generator fallback, exhaustion |
 | `test/bluff-scoring.test.js` | bluff scheduling and outcomes, round and tier scoring |
-| `test/game.test.js` | full state machine: rounds, no-repeat across rounds, confirm flow, bluff win/lose, walk-out, determinism |
+| `test/game.test.js` | full state machine: rounds, no-repeat across rounds, confirm flow, bluff win/lose, the purchase basket, the blue-cheese rant and ejection (strikes, tiers, persistence, reset), walk-out, determinism |
+| `test/bonus.test.js` | bonus duels: scheduling (never on the final round), riddle selection and no-repeat, hearts and win target, rare-prize choice, scoring, win and lose outcomes, the prize going in the basket, determinism |
 | `test/killscreen.test.js` | the round-10 kill screen: when it triggers (and when not), the 275 total, the glitch/BASIC timeline, skipping, sound cues |
 | `test/highscores.test.js` | top-10 ranking, tie-breaks, name sanitising, zero scores, corrupt or unavailable storage, persistence |
 | `test/data.test.js` | the shipped JSON satisfies the content contract |
@@ -70,21 +77,21 @@ Uses Node's built-in test runner (`node --test`), so there is nothing to install
 npm run validate
 ```
 
-Checks every shop's data (also run by `npm test`): unique ids, 150+ cheeses (and enough of them to fill every round up to the kill screen) with no alias collisions, category words that are not cheeses, bluff facts and sources, fictional bluff names that do not match any real cheese, excuse length and placeholders, no duplicate excuses or comic premises across files, and a deny-list of recognisable lines from existing comedy so the excuses stay original.
+Checks every shop's data (also run by `npm test`): unique ids, 150+ cheeses (and enough of them to fill every round up to the kill screen) with no alias collisions, category words that are not cheeses, bluff facts and sources, fictional bluff names that do not match any real cheese, bonus duel themes (names that fit the side panel, treasure that exists in the item list and is rare, i.e. tier 3) and riddles (four distinct answers, an explanation that starts with the answer, an answer that does not leak into the question, sources), excuse length and placeholders, the optional pet-hate block (trigger words that are not cheese names or aliases, a drawable subtitle, rant and ejection lines written in all four tiers that fit the dialogue box), no duplicate excuses or comic premises across files, and a deny-list of recognisable lines from existing comedy so the excuses stay original.
 
 ## Project layout
 
 ```
 index.html, css/style.css       page shell: one canvas plus a hidden text input
 src/main.js                     browser app: input, game flow, drawing
-src/core/                       DOM-free game logic (matcher, excuses, bluffs, scoring, state machine, high scores)
+src/core/                       DOM-free game logic (matcher, excuses, bluffs, bonus duels, scoring, state machine, high scores)
 src/data/loader.js              loads a shop folder into a data bundle
 src/render/                     canvas screen, palette, bitmap font
-src/scenes/                     pixel-art scenes (one per shop; see index.js)
-src/ui/                         dialogue box, HUD, title, game-over and kill screens
+src/scenes/                     pixel-art scenes (one per shop; see index.js), the walk and tape-loader scene (walk.js) and the duel scenes (bonus-scenes.js)
+src/ui/                         dialogue box, HUD, duel panel and answer buttons, title, game-over and kill screens
 src/audio/sfx.js                Web Audio chiptune blips with a mute toggle
 data/shops/index.json           list of shops
-data/shops/<shop>/              shop.json, items.json, bluffs.json, excuses-*.json, excuse-parts.json, lines.json
+data/shops/<shop>/              shop.json, items.json, bluffs.json, excuses-*.json, excuse-parts.json, lines.json, bonus.json, riddles.json
 tools/serve.mjs                 tiny zero-dependency static server (npm start)
 tools/validate-data.mjs         content validator (npm run validate)
 test/                           unit and data tests
@@ -99,9 +106,12 @@ The core never mentions cheese: it deals in "items", "excuses" and "offers", and
    - `items.json`: `{ id, name, aliases, tier, country }` per product, plus `categories` (family words that are not products).
    - `bluffs.json`: real and invented offers (real ones with a researched explanation and sources).
    - `excuses-*.json`, `excuse-parts.json`, `lines.json`: the shopkeeper's words (`{item}` is replaced by the product name). Each excuse has a `level` from 1 (mild) to 4 (the bleakest); the `excuses` block in `shop.json` sets how quickly the level climbs (`levelThresholds`, `withinRoundWeight`). In `lines.json`, a line group can be an array or tiers keyed by level (`{"1": [...], "4": [...]}`, falling back to the nearest tier); `soldDark` replaces `sold` for the sale at the deepest level.
+   - A pet hate is optional (omit the `petHate` block in `shop.json` and the `petHate` and `petHateEject` line groups for a shop without one). In `shop.json`, `petHate` has `words` (the whole request, once filler such as "a ... please" and a trailing "cheese" are stripped, that triggers it; it must not be the name or alias of any item, so real products still match first) and `subtitle` (at most 40 characters, shown on the game-over screen). In `lines.json`, `petHate` is the rant: tiers 1-4, each an ordered list of paragraphs that play one after another and end by telling the player to name something else (no placeholders), and `petHateEject` is the line he says when it happens again: tiers 1-4, `{input}` is the player's own words. Every paragraph has to fit the dialogue box (the validator checks it).
+   - Bonus duels are optional (leave out `files.bonus`, `files.riddles` and the `bonus` block in `shop.json` for a shop without them). In `shop.json`, `bonus` sets `hearts` (1-6), `riddlesToWin`, `minRequestIndex` (the earliest request in a round that a duel can interrupt) and a `schedule` of `{ round, theme, difficulty }` entries; rounds not listed have no duel, and a duel is never scheduled on the final round. `bonus.json` holds the `themes`: each has an `id`, `name`, `place` (shown on the loader), `foe` (at most 18 characters, wrapping to two lines of 12 in the side panel), `door` (at most 14), `treasure` (at least 4 item ids, all rare tier-3 cheeses; the prize is picked at random from those you have not already asked for, falling back to the rarest unused cheese) and `lines` (`send`, `arrive`, `intro`, `hit`, `miss`, `win`, `lose`, each an array or level tiers; `{answer}`, `{pick}`, `{item}`, `{round}`, `{points}` and `{hearts}` are filled in where the validator allows). `riddles.json` holds the shared riddle bank: `{ id, difficulty (1-3), question, answer, distractors (3), explanation, cheeseId?, sources }`.
 2. Add it to `data/shops/index.json`.
-3. Add scene artwork in `src/scenes/` and register it in `src/scenes/index.js` under the `"scene"` key used in `shop.json` (an unknown key falls back to the cheese shop scene).
-4. Add an entry to `EXPECTATIONS` in `tools/validate-data.mjs` if you want shop-specific coverage rules, then run `npm run validate`.
+3. To add another duel theme, add an entry to `bonus.json`, then draw its dungeon art as a new entry in `THEMES` in `src/scenes/bonus-scenes.js` under the same `id` (an unknown id falls back to the dungeon, so it never crashes), and add it to the `schedule`.
+4. Add scene artwork in `src/scenes/` and register it in `src/scenes/index.js` under the `"scene"` key used in `shop.json` (an unknown key falls back to the cheese shop scene).
+5. Add an entry to `EXPECTATIONS` in `tools/validate-data.mjs` if you want shop-specific coverage rules, then run `npm run validate`.
 
 Pick a shop with `?shop=<id>` (the default is set in `data/shops/index.json`).
 
@@ -119,6 +129,7 @@ The game data is fetched with `fetch()`, so serve it over HTTP(S). It will not r
 ## Data and verification notes
 
 - Cheese names, aliases, origin countries and the "real" bluff explanations were checked against published sources (Wikipedia's cheese lists, EU PDO/PGI registers, dairy boards and producers). The real offers list their sources in `bluffs.json`.
+- The 57 duel riddles were each fact-checked by a second pass against producer, protected-designation and reference sources, and each carries its sources in `riddles.json`. About half were corrected in that pass: weakly sourced details (exact dates, folklore, "best of" claims) were reworded as "said to" / "tradition says" or removed. Some mainstream references block automated readers, so a few riddles rest on a producer site plus Wikipedia; treat the folklore ones (Caerphilly's miners, Gaperon's dowries, Mimolette's king) as legend, which is how the game words them.
 - Invented offers carry a `verification` note, and the validator rejects any whose name matches or nearly matches a real item in the database. Even so, the world is full of obscure cheeses: if you find an invented cheese that turns out to be real, please report it.
 - All excuses, lines and pitches are original and written for this game. The tone is deliberately darker than a family show: gallows humour, bureaucratic cruelty and existential dread, but no gore, no swearing and no real people, brands or groups.
 

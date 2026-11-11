@@ -5,10 +5,13 @@ import { browserReader, loadShop, loadShopIndex } from './data/loader.js';
 import { Screen } from './render/screen.js';
 import { C, SCREEN_W, SCREEN_H } from './render/palette.js';
 import { createScene } from './scenes/index.js';
+import { createBonusScene } from './scenes/bonus-scenes.js';
+import { createWalk, drawLoading, walkCues, skipTarget, T as WALK_T } from './scenes/walk.js';
 import { Sfx } from './audio/sfx.js';
 import { Dialogue } from './ui/dialogue.js';
 import { LAYOUT } from './ui/layout.js';
-import { drawPanel, drawPopups, drawEntry, drawHints, drawHelp, drawList, drawScores, listPageCount } from './ui/hud.js';
+import { drawPanel, drawPopups, drawEntry, drawHints, drawHelp, drawList, drawScores, listPageCount, LIST_TOGGLE_HIT } from './ui/hud.js';
+import { DUEL_LAYOUT, drawDuelPanel, drawRiddleChoices } from './ui/bonus-hud.js';
 import { drawTitle, drawGameOver } from './ui/screens.js';
 import { buildScript, drawKillScreen, cuesCrossed, skipAction, errorText, T as KILL_T } from './ui/killscreen.js';
 import { HighScoreStore, MAX_NAME } from './core/highscores.js';
@@ -16,11 +19,14 @@ import { HighScoreStore, MAX_NAME } from './core/highscores.js';
 const SCORES_KEY = 'cheeseShop64.scores';
 const QUIT_ARM_MS = 3000;
 
-const HELP_EXTRAS = [
-  'Yellow = popular. TAB = your list.',
-  'F2 = sound. F3 = high scores.',
-  'Tap the bottom row to type.',
-];
+const HELP_BASE_EXTRAS = ['Yellow = popular. TAB = list/basket.', 'F2 = sound. F3 = high scores.'];
+
+/** The duel line names the scheduled rounds from the shop data, so it never goes stale. */
+function helpExtras(config) {
+  const rounds = (config.bonus?.schedule ?? []).map((s) => s.round).join(', ');
+  const line = rounds ? `Duel rounds ${rounds}: A-D or tap.` : '';
+  return [...HELP_BASE_EXTRAS, line.length <= 36 && line ? line : 'Duels: press A-D, 1-4 or tap.'];
+}
 
 function safeStorage() {
   try {
@@ -45,15 +51,20 @@ class App {
     this.scores = new HighScoreStore(safeStorage(), { key: `${SCORES_KEY}.${bundle.config.id}` });
     this.entryMaxLength = entry.maxLength;
 
-    this.mode = 'title'; // title | play | killscreen | gameover
+    this.mode = 'title'; // title | play | walk | killscreen | gameover
     this.overlay = null; // null | help | list | scores
     this.listPage = 0;
+    this.listView = 'asked'; // asked | basket, the two pages of the TAB overlay
     this.scoreHighlight = null;
     this.game = null;
     this.state = null;
     this.promptKind = 'ask';
     this.finalResult = null;
     this.kill = null; // { t0, last, script } while the kill screen plays
+    this.pendingBonus = null; // { theme, beats, prompt } held back while the player walks to the other counter
+    this.walk = null; // { t0, last, theme, scene, reduced } during the walk and loading screen
+    this.duel = null; // { theme, scene } while a riddle duel is on screen
+    this.hurt = null; // { who: 'foe' | 'player', at } for the hit flash after a riddle
     this.rank = null; // table position earned by the game that just ended
     this.nameEntry = null; // { score, rounds, named } while the player types their name
     this.popups = [];
@@ -62,6 +73,9 @@ class App {
     this.lastTs = 0;
     this.quitArmedUntil = 0;
     this.justAddedUntil = 0;
+    this.justBoughtUntil = 0;
+    this.boughtPending = false; // a duel prize waits for the shop panel to come back before it flashes
+    this.ranting = false; // Mr Rindley is mid-rant about blue cheese
     this.mood = 'calm';
   }
 
@@ -81,6 +95,11 @@ class App {
     this.popups = [];
     this.finalResult = null;
     this.kill = null;
+    this.endDuel();
+    this.boughtPending = false;
+    this.justBoughtUntil = 0;
+    this.pendingBonus = null;
+    this.walk = null;
     this.rank = null;
     this.nameEntry = null;
     this.entry.maxLength = this.entryMaxLength;
@@ -96,7 +115,9 @@ class App {
     const { events, state } = result;
     const previousCount = this.state?.requested.length ?? 0;
     this.state = state;
+    if (this.duel && state.bonus) this.duel.fight = state.bonus;
     if (state.requested.length > previousCount) this.justAddedUntil = this.time + 1200;
+    this.ranting = events.some((e) => e.type === 'petHate' && e.strike === 1);
     this.updateMood();
     if (!events.length) return;
 
@@ -104,21 +125,48 @@ class App {
     let prompt = null;
     let nextCue = null;
     let killEvent = null;
+    let bonusStart = null;
+    let splitAt = 0;
     for (const e of events) {
       switch (e.type) {
         case 'say': {
           const beat = {
-            title: e.who === 'monger' ? this.mongerTitle : null,
-            tone: e.who === 'narrator' ? 'narrator' : 'monger',
+            title: e.who === 'monger' ? this.mongerTitle : e.who === 'foe' ? e.title : null,
+            tone: e.who === 'narrator' ? 'narrator' : e.who === 'foe' ? 'foe' : 'monger',
             text: e.text,
             cue: nextCue,
           };
           nextCue = null;
-          if (!beat.cue) beat.cue = { excuse: 'refuse', unknown: 'error', category: 'error', repeat: 'error', confirm: 'question', bluffIntro: 'alert' }[e.kind] ?? null;
+          if (!beat.cue) {
+            beat.cue = { excuse: 'refuse', unknown: 'error', category: 'error', repeat: 'error', confirm: 'question', bluffIntro: 'alert', bonusSend: 'question', bonusArrive: 'door', intro: 'alert', petHateEject: 'wrong' }[e.kind] ?? null;
+          }
           if (e.kind === 'gameOver') beat.cue = 'gameOver';
           beats.push(beat);
           break;
         }
+        case 'bonusStart':
+          bonusStart = e;
+          splitAt = beats.length;
+          break;
+        case 'riddle':
+          beats.push({
+            title: `RIDDLE ${e.number}`,
+            tone: 'offer',
+            text: e.question,
+            sr: `${e.question} ${e.choices.map((c, i) => `${'ABCD'[i]}: ${c}.`).join(' ')}`,
+            cue: 'question',
+          });
+          break;
+        case 'riddleResult':
+          this.hurt = { who: e.correct ? 'foe' : 'player', at: this.time };
+          if (this.duel) this.duel.fight = { ...this.duel.fight, hearts: e.hearts, foeHp: e.foeHp };
+          beats.push({
+            title: e.correct ? 'CORRECT!' : 'WRONG!',
+            tone: e.correct ? 'good' : 'bad',
+            text: e.explanation,
+            cue: e.correct ? 'correct' : 'wrong',
+          });
+          break;
         case 'offer':
           beats.push({ title: 'SPECIAL OFFER', tone: 'offer', text: e.text, cue: null });
           break;
@@ -136,6 +184,14 @@ class App {
           nextCue = 'roundWon';
           this.popups.push({ text: `+${e.points}`, x: LAYOUT.panel.x + 58, y: LAYOUT.panel.y + 22, born: this.time, color: C.LGREEN });
           break;
+        case 'bought':
+          this.announce(`${e.name} added to your basket. ${e.count} in the basket.`);
+          if (this.duel) this.boughtPending = true;
+          else this.noteBought();
+          break;
+        case 'petHate':
+          if (e.strike === 1) nextCue = 'alert';
+          break;
         case 'gameOver':
           this.finalResult = e;
           break;
@@ -151,14 +207,84 @@ class App {
     }
     if (prompt) this.promptKind = prompt.kind;
     if (killEvent) return this.enterKillScreen(killEvent);
+    if (bonusStart) {
+      this.pendingBonus = { theme: bonusStart.theme, beats: beats.splice(splitAt), prompt };
+      this.promptKind = 'walk';
+      this.dialogue.show(beats, '');
+      this.beatStarted();
+      return undefined;
+    }
     let promptText = '';
-    if (prompt && (prompt.kind === 'ask' || prompt.kind === 'bluff')) promptText = prompt.text;
+    if (prompt && ['ask', 'bluff', 'riddle'].includes(prompt.kind)) promptText = prompt.text;
     if (!beats.length && prompt?.text) {
       beats.push({ title: this.mongerTitle, tone: 'monger', text: prompt.text, cue: null });
       promptText = '';
     }
     this.dialogue.show(beats, promptText);
     this.beatStarted();
+    this.refocusEntry();
+    return undefined;
+  }
+
+  /** Puts the cursor back in the hidden text input, except where it is not wanted (riddles, the walk). */
+  refocusEntry() {
+    if (this.mode !== 'play' || this.entry.disabled) return;
+    if (['riddle', 'walk'].includes(this.promptKind)) this.entry.blur();
+    else if (['ask', 'bluff', 'confirm'].includes(this.promptKind)) this.entry.focus({ preventScroll: true });
+  }
+
+  /** The player has been sent through the door: the walk starts, and the duel appears when it ends. */
+  startWalk() {
+    const { theme } = this.pendingBonus;
+    const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    const start = reduced ? WALK_T.load : 0;
+    this.walk = { t0: this.time - start, last: start - 1, theme, scene: createWalk(theme), reduced: !!reduced };
+    this.mode = 'walk';
+    this.overlay = null;
+    this.entry.value = '';
+    this.entry.blur();
+    this.entry.disabled = true;
+    this.announce(`You walk through the door marked ${theme.door} and arrive at ${theme.name}.`);
+  }
+
+  skipWalk() {
+    const step = skipTarget(this.time - this.walk.t0);
+    if (step.action === 'jump') {
+      this.walk.t0 = this.time - step.to;
+      this.walk.last = step.to - 1;
+    } else {
+      this.finishWalk();
+    }
+  }
+
+  finishWalk() {
+    const { theme, beats, prompt } = this.pendingBonus;
+    this.pendingBonus = null;
+    this.walk = null;
+    this.mode = 'play';
+    this.entry.disabled = false;
+    this.duel = { theme, scene: createBonusScene(theme), fight: this.state.bonus };
+    this.dialogue.rows = DUEL_LAYOUT.rows;
+    this.promptKind = prompt?.kind ?? 'riddle';
+    this.updateMood();
+    this.dialogue.show(beats, prompt?.text ?? '');
+    this.beatStarted();
+    this.refocusEntry();
+  }
+
+  endDuel() {
+    this.duel = null;
+    this.hurt = null;
+    this.dialogue.rows = 6;
+    if (this.boughtPending) this.noteBought();
+  }
+
+  /** Flashes the BASKET row in the side panel and floats a +1 over it. */
+  noteBought() {
+    this.boughtPending = false;
+    this.justBoughtUntil = this.time + 2500;
+    const { x, y, h } = LAYOUT.panel;
+    this.popups.push({ text: '+1', x: x + 82, y: y + h - 20, born: this.time, color: C.ORANGE });
   }
 
   updateMood() {
@@ -166,6 +292,11 @@ class App {
     if (s.phase === Phase.GAME_OVER) this.mood = 'smug';
     else if (s.phase === Phase.ROUND_WON) this.mood = 'defeated';
     else if (s.phase === Phase.BLUFF) this.mood = 'smug';
+    else if (s.phase === Phase.BONUS) {
+      const f = s.bonus ?? this.duel?.fight;
+      const ratio = f ? f.foeHp / Math.max(1, f.foeMax) : 1;
+      this.mood = ratio >= 1 ? 'smug' : ratio > 0.6 ? 'calm' : ratio > 0.3 ? 'flustered' : 'desperate';
+    } else if (this.ranting) this.mood = 'desperate';
     else {
       const level = s.level ?? 1;
       this.mood = level >= 3 ? 'desperate' : level === 2 ? 'flustered' : 'calm';
@@ -177,7 +308,7 @@ class App {
     const beat = this.dialogue.beat;
     if (!beat) return;
     if (beat.cue) this.sfx[beat.cue]?.();
-    this.announce([beat.title, beat.header, beat.text].filter(Boolean).join(': '));
+    this.announce(beat.sr ?? [beat.title, beat.header, beat.text].filter(Boolean).join(': '));
   }
 
   announce(line) {
@@ -206,15 +337,21 @@ class App {
   handleEnter() {
     if (this.overlay) return this.closeOverlay();
     if (this.mode === 'killscreen') return this.advanceKillScreen();
+    if (this.mode === 'walk') return this.skipWalk();
     if (this.nameEntry) return this.saveName();
     if (this.mode === 'title') return this.newGame();
     if (this.mode === 'gameover') return this.newGame();
     if (!this.dialogue.idle) return void this.advanceDialogue();
     switch (this.promptKind) {
       case 'continue':
+        this.endDuel();
         return this.apply(this.game.advance());
       case 'gameOver':
         return this.showGameOver();
+      case 'walk':
+        return this.startWalk();
+      case 'riddle':
+        return undefined;
       default:
         return this.submitText(this.entry.value);
     }
@@ -249,7 +386,7 @@ class App {
   }
 
   showGameOver() {
-    const r = this.finalResult ?? { reason: 'walkout', score: this.state.score, roundsCleared: this.state.roundsCleared, named: this.state.requested.length };
+    const r = this.finalResult ?? { reason: 'walkout', score: this.state.score, roundsCleared: this.state.roundsCleared, named: this.state.requested.length, bought: this.state.basket.length };
     const entry = { score: r.score, rounds: r.roundsCleared, named: r.named };
     this.rank = this.scores.rankFor(entry);
     this.mode = 'gameover';
@@ -308,12 +445,14 @@ class App {
   quit() {
     if (this.mode !== 'play' || this.state.phase === Phase.GAME_OVER) return;
     this.overlay = null;
+    this.pendingBonus = null;
     this.apply(this.game.quit());
   }
 
   closeOverlay() {
     this.overlay = null;
-    if (this.typing) this.entry.focus({ preventScroll: true });
+    if (this.nameEntry) this.entry.focus({ preventScroll: true });
+    else this.refocusEntry();
   }
 
   toggleOverlay(kind) {
@@ -322,6 +461,7 @@ class App {
     if (kind === 'list' && this.mode !== 'play') return;
     this.overlay = kind;
     this.listPage = 0;
+    this.listView = 'asked';
     this.scoreHighlight = null;
   }
 
@@ -353,7 +493,11 @@ class App {
       case 'enter':
         return this.handleEnter();
       case 'focus':
-        return void this.entry.focus({ preventScroll: true });
+        return this.refocusEntry();
+      case 'riddle':
+        if (this.promptKind !== 'riddle' || !this.dialogue.idle) return undefined;
+        this.sfx.submit();
+        return this.apply(this.game.answerRiddle(action.index));
       case 'confirm':
         return this.apply(this.game.answerConfirm(action.yes));
       case 'bluff':
@@ -374,7 +518,7 @@ class App {
     this.entry.addEventListener('input', () => this.sfx.key());
     // Clicking outside the canvas (the border) should still let you type.
     document.body.addEventListener('click', (e) => {
-      if (e.target !== this.canvas && this.mode === 'play' && !this.overlay) this.entry.focus({ preventScroll: true });
+      if (e.target !== this.canvas && this.mode === 'play' && !this.overlay) this.refocusEntry();
     });
   }
 
@@ -400,8 +544,9 @@ class App {
     }
     if (this.overlay === 'list') {
       const pages = listPageCount(this.state?.requested.length ?? 0);
-      if (e.key === 'ArrowRight' || e.key === 'PageDown') this.listPage = Math.min(pages - 1, this.listPage + 1);
-      else if (e.key === 'ArrowLeft' || e.key === 'PageUp') this.listPage = Math.max(0, this.listPage - 1);
+      if (e.key.toLowerCase() === 'b') this.listView = this.listView === 'basket' ? 'asked' : 'basket';
+      else if (this.listView === 'asked' && (e.key === 'ArrowRight' || e.key === 'PageDown')) this.listPage = Math.min(pages - 1, this.listPage + 1);
+      else if (this.listView === 'asked' && (e.key === 'ArrowLeft' || e.key === 'PageUp')) this.listPage = Math.max(0, this.listPage - 1);
       else if (!['Shift', 'Control', 'Alt', 'Meta'].includes(e.key)) this.closeOverlay();
       e.preventDefault();
       return undefined;
@@ -421,6 +566,17 @@ class App {
       return this.handleEnter();
     }
     if (!this.typing) return undefined;
+
+    if (this.mode === 'play' && this.promptKind === 'riddle') {
+      if (e.key.length === 1) {
+        e.preventDefault();
+        const index = 'abcd'.indexOf(e.key.toLowerCase());
+        const number = '1234'.indexOf(e.key);
+        const pick = index >= 0 ? index : number;
+        if (pick >= 0) return this.perform({ type: 'riddle', index: pick });
+      }
+      return undefined;
+    }
 
     if (document.activeElement !== this.entry && !this.entry.disabled) this.entry.focus({ preventScroll: true });
 
@@ -448,7 +604,12 @@ class App {
     if (this.overlay) {
       if (this.overlay === 'list') {
         const pages = listPageCount(this.state?.requested.length ?? 0);
-        if (pages > 1 && y > 150 && y < 172) {
+        const t = LIST_TOGGLE_HIT;
+        if (x >= t.x && x < t.x + t.w && y >= t.y && y < t.y + t.h) {
+          this.listView = this.listView === 'basket' ? 'asked' : 'basket';
+          return;
+        }
+        if (this.listView === 'asked' && pages > 1 && y > 150 && y < 168) {
           this.listPage = x > 160 ? Math.min(pages - 1, this.listPage + 1) : Math.max(0, this.listPage - 1);
           return;
         }
@@ -461,14 +622,15 @@ class App {
       this.perform(hit.action);
       return;
     }
+    if (this.mode === 'walk') return void this.skipWalk();
     if (this.mode === 'title' || this.mode === 'gameover') {
       if (this.nameEntry) this.entry.focus({ preventScroll: true });
       else this.newGame();
       return;
     }
     if (!this.dialogue.idle) return void this.advanceDialogue();
-    if (this.promptKind === 'continue' || this.promptKind === 'gameOver') return void this.handleEnter();
-    this.entry.focus({ preventScroll: true });
+    if (['continue', 'gameOver', 'walk'].includes(this.promptKind)) return void this.handleEnter();
+    this.refocusEntry();
   }
 
   fit() {
@@ -501,6 +663,12 @@ class App {
       for (const cue of cuesCrossed(this.kill.last, elapsed)) this.sfx[cue]?.();
       this.kill.last = elapsed;
     }
+    if (this.mode === 'walk') {
+      const elapsed = this.time - this.walk.t0;
+      for (const cue of walkCues(this.walk.last, elapsed)) this.sfx[cue]?.();
+      this.walk.last = elapsed;
+      if (elapsed >= WALK_T.end) this.finishWalk();
+    }
     this.popups = this.popups.filter((p) => this.time - p.born < 1400);
   }
 
@@ -514,11 +682,13 @@ class App {
     } else if (this.mode === 'killscreen') {
       drawKillScreen(s, this.time - this.kill.t0, { drawBase: () => this.drawPlay(), script: this.kill.script });
       this.hits = [];
+    } else if (this.mode === 'walk') {
+      this.drawWalk();
     } else if (this.mode === 'gameover') {
       this.hits = drawGameOver(s, this.scene, {
         time: this.time,
         result: this.finalResult ?? { reason: 'walkout', score: 0, roundsCleared: 0, named: 0 },
-        subtitle: this.finalResult?.reason === 'killscreen' ? this.bundle.config.killScreen?.subtitle : null,
+        subtitle: this.gameOverSubtitle(),
         best: this.scores.best(),
         rank: this.rank,
         nameEntry: this.nameEntry ? { text: this.entry.value, selected: this.nameSelected } : null,
@@ -527,24 +697,71 @@ class App {
     } else {
       this.drawPlay();
     }
-    if (this.overlay === 'help') drawHelp(s, this.bundle.lines.help, HELP_EXTRAS);
-    if (this.overlay === 'list') drawList(s, this.state?.requested ?? [], this.listPage);
+    if (this.overlay === 'help') drawHelp(s, this.bundle.lines.help, helpExtras(this.bundle.config));
+    if (this.overlay === 'list') drawList(s, this.state?.requested ?? [], this.listPage, { view: this.listView, basket: this.state?.basket ?? [] });
     if (this.overlay === 'scores') drawScores(s, this.scores.entries(), { highlight: this.scoreHighlight, time: this.time });
+  }
+
+  gameOverSubtitle() {
+    const reason = this.finalResult?.reason;
+    if (reason === 'killscreen') return this.bundle.config.killScreen?.subtitle ?? null;
+    if (reason === 'ejected') return this.bundle.config.petHate?.subtitle ?? null;
+    return null;
+  }
+
+  drawWalk() {
+    const s = this.screen;
+    const elapsed = this.time - this.walk.t0;
+    if (elapsed >= WALK_T.load) {
+      drawLoading(s, elapsed - WALK_T.load, this.walk.theme.place, { reduced: this.walk.reduced });
+      return;
+    }
+    const { scene, dialogue } = LAYOUT;
+    s.clear(C.BLUE);
+    s.frame(scene.x - 1, scene.y - 1, scene.w + 2, scene.h + 2, C.LBLUE);
+    this.walk.scene.draw(s, scene.x, scene.y, elapsed);
+    drawPanel(s, this.state, this.scores.best(), this.time);
+    if (!this.walk.caption) {
+      this.walk.caption = new Dialogue();
+      this.walk.caption.show([{ title: null, tone: 'narrator', text: `HEADING FOR ${this.walk.theme.place}...` }]);
+      this.walk.caption.skip();
+    }
+    this.walk.caption.draw(s, dialogue.x, dialogue.y, dialogue.w, dialogue.h, { time: this.time });
+    this.hits.push(...drawEntry(s, { mode: 'walking', text: '', time: this.time, enabled: false }));
+    this.hits.push(...drawHints(s, { muted: this.sfx.muted, quitArmed: false }));
   }
 
   drawPlay() {
     const s = this.screen;
     const { scene, dialogue } = LAYOUT;
+    const duel = this.duel;
+    const age = (who) => (this.hurt?.who === who ? this.time - this.hurt.at : Infinity);
+    const playerHurt = age('player') < 420;
+    const foeAge = age('foe');
     s.clear(C.BLUE);
-    s.frame(scene.x - 1, scene.y - 1, scene.w + 2, scene.h + 2, C.LBLUE);
-    const speaking = this.dialogue.typing && ['monger', 'offer'].includes(this.dialogue.beat?.tone);
-    this.scene.draw(s, scene.x, scene.y, { t: this.time, talking: speaking, mood: this.mood });
-    drawPanel(s, { ...this.state, justAdded: this.time < this.justAddedUntil }, this.scores.best(), this.time);
+    const flash = playerHurt && Math.floor(age('player') / 70) % 2 === 0;
+    s.frame(scene.x - 1, scene.y - 1, scene.w + 2, scene.h + 2, flash ? C.PINK : duel ? C.PURPLE : C.LBLUE);
+    const speaking = this.dialogue.typing && ['monger', 'offer', 'foe'].includes(this.dialogue.beat?.tone);
+    const view = { t: this.time, talking: speaking, mood: this.mood, foeHitAge: foeAge };
+    if (duel) {
+      const shake = playerHurt ? (Math.floor(age('player') / 45) % 2 ? 2 : -2) : 0;
+      s.clipped(scene.x, scene.y, scene.w, scene.h, () => duel.scene.draw(s, scene.x + shake, scene.y, view));
+      drawDuelPanel(s, this.state, duel.fight, duel.theme, this.scores.best(), this.time, { hurtAge: age('player') === Infinity ? null : age('player') });
+    } else {
+      this.scene.draw(s, scene.x, scene.y, view);
+      drawPanel(s, { ...this.state, justAdded: this.time < this.justAddedUntil, justBought: this.time < this.justBoughtUntil }, this.scores.best(), this.time);
+    }
     drawPopups(s, this.popups, this.time);
-    this.dialogue.draw(s, dialogue.x, dialogue.y, dialogue.w, dialogue.h, { time: this.time });
+    const box = duel ? DUEL_LAYOUT.dialogue : dialogue;
+    this.dialogue.draw(s, box.x, box.y, box.w, box.h, { time: this.time });
 
-    const entryMode = this.dialogue.idle ? this.promptKind : 'busy';
-    this.hits.push(...drawEntry(s, { mode: entryMode, text: this.entry.value, time: this.time, enabled: !this.entry.disabled }));
+    const askingRiddle = duel && this.promptKind === 'riddle';
+    if (askingRiddle && this.dialogue.idle && this.state.bonus) {
+      this.hits.push(...drawRiddleChoices(s, this.state.bonus.choices));
+    } else {
+      const entryMode = this.dialogue.idle ? this.promptKind : 'busy';
+      this.hits.push(...drawEntry(s, { mode: entryMode, text: this.entry.value, time: this.time, enabled: !this.entry.disabled }));
+    }
     this.hits.push(...drawHints(s, { muted: this.sfx.muted, quitArmed: this.time < this.quitArmedUntil }));
   }
 }

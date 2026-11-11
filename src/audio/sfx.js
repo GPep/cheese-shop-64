@@ -121,6 +121,24 @@ export class Sfx {
     this.#notes([[262, 0.08], [330, 0.08], [392, 0.08], [523, 0.08], [392, 0.08], [523, 0.2]], { vol: 0.05 });
   }
 
+  /** One-pixel-per-frame stick figure footstep. */
+  step() {
+    this.#tone(95 + Math.random() * 25, 0, 0.05, { type: 'triangle', vol: 0.07, slideTo: 60 });
+  }
+
+  /** A creaking door swinging open. */
+  door() {
+    this.#tone(210, 0, 0.5, { type: 'sawtooth', vol: 0.03, slideTo: 95 });
+    this.#tone(160, 0.12, 0.4, { type: 'square', vol: 0.02, slideTo: 80 });
+  }
+
+  /** The tape loader: a stream of alternating shrill pulses. */
+  loading() {
+    for (let i = 0; i < 26; i++) {
+      this.#tone(i % 2 ? 1400 : 700 + (i % 5) * 90, i * 0.025, 0.022, { type: 'square', vol: 0.03 });
+    }
+  }
+
   /** One burst of the kill screen's falling-apart noise: a few random-pitched squares and saws. */
   glitch() {
     for (let i = 0; i < 3; i++) {

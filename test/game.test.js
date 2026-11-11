@@ -1,7 +1,7 @@
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 import { Game, Phase } from '../src/core/game.js';
-import { makeBundle, makeExcuses, seeded } from './fixtures.js';
+import { makeBundle, makeExcuses, petHateConfig, seeded } from './fixtures.js';
 
 function newGame(overrides = {}, seed = 1) {
   const bundle = makeBundle(overrides);
@@ -211,6 +211,140 @@ describe('Scoring and sales', () => {
     game.submit('Cheddar');
     game.submit('Cheddar');
     assert.equal(game.score, 0);
+  });
+});
+
+describe('Basket', () => {
+  const bluffy = { config: { bluff: { chance: 1, minGap: 0, maxPerRound: 1, minRequestIndex: 1 } } };
+
+  /** Plays rounds 1..upTo with plain requests (no bluffs) and returns the names asked for. */
+  function clearRounds(game, upTo) {
+    const list = names(game);
+    let i = 0;
+    for (let round = 1; round <= upTo; round++) {
+      for (let k = 0; k < game.required; k++) game.submit(list[i++]);
+      if (round < upTo) game.advance();
+    }
+    return list.slice(0, i);
+  }
+
+  test('starts empty', () => {
+    const game = newGame();
+    assert.deepEqual(game.snapshot().basket, []);
+  });
+
+  test('the cheese sold at the end of a round goes in the basket; the refused ones do not', () => {
+    const game = newGame();
+    const list = names(game);
+    for (const n of list.slice(0, 4)) {
+      const r = game.submit(n);
+      assert.equal(eventsOf(r, 'bought').length, 0);
+      assert.deepEqual(r.state.basket, []);
+    }
+    const last = game.submit(list[4]);
+    const [bought] = eventsOf(last, 'bought');
+    assert.equal(eventsOf(last, 'bought').length, 1);
+    assert.equal(bought.name, list[4]);
+    assert.equal(bought.how, 'sold');
+    assert.equal(bought.count, 1);
+    assert.deepEqual(last.state.basket.map((b) => [b.name, b.how, b.round]), [[list[4], 'sold', 1]]);
+  });
+
+  test('a monger who runs out of excuses and gives up still sells into the basket', () => {
+    const game = newGame({ excuses: [], excuseParts: null });
+    const r = game.submit('Cheddar');
+    assert.equal(eventsOf(r, 'roundWon')[0].how, 'giveUp');
+    assert.deepEqual(r.state.basket.map((b) => [b.name, b.tier, b.how]), [['Cheddar', 1, 'sold']]);
+  });
+
+  test('each cleared round adds one cheese, and none is ever bought twice', () => {
+    const game = newGame();
+    const asked = clearRounds(game, 3);
+    const { basket } = game.snapshot();
+    assert.deepEqual(basket.map((b) => b.round), [1, 2, 3]);
+    assert.deepEqual(basket.map((b) => b.name), [asked[4], asked[14], asked[29]]);
+    assert.equal(new Set(basket.map((b) => b.id)).size, 3);
+    for (const b of basket) assert.ok(game.requestedIds.has(b.id), 'a bought cheese counts as asked for');
+  });
+
+  test('the sale event comes before the round-won event so the UI can flash the basket first', () => {
+    const game = newGame();
+    const list = names(game);
+    let last;
+    for (const n of list.slice(0, 5)) last = game.submit(n);
+    const types = last.events.map((e) => e.type);
+    assert.ok(types.indexOf('bought') < types.indexOf('roundWon'));
+  });
+
+  test('the snapshot is a copy: editing it cannot touch the real basket', () => {
+    const game = newGame();
+    clearRounds(game, 1);
+    const snap = game.snapshot();
+    snap.basket[0].name = 'Tampered';
+    snap.basket.push({ id: 'x' });
+    assert.equal(game.basket.length, 1);
+    assert.notEqual(game.basket[0].name, 'Tampered');
+  });
+
+  test('buying a real cheese from a bluff offer puts it in the basket', () => {
+    for (let seed = 1; seed < 60; seed++) {
+      const game = newGame(bluffy, seed);
+      const r = game.submit('Wensleydale');
+      const offer = game.bundle.offers.find((o) => o.id === r.state.offer.id);
+      if (!offer.real) continue;
+      const res = game.answerBluff('real');
+      const [bought] = eventsOf(res, 'bought');
+      assert.equal(bought.how, 'bluff');
+      assert.equal(bought.id, offer.cheeseId);
+      assert.deepEqual(res.state.basket.map((b) => [b.id, b.how, b.round]), [[offer.cheeseId, 'bluff', 1]]);
+      return;
+    }
+    assert.fail('no real offer encountered');
+  });
+
+  test('spotting an invented cheese wins the round but buys nothing', () => {
+    for (let seed = 1; seed < 60; seed++) {
+      const game = newGame(bluffy, seed);
+      const r = game.submit('Wensleydale');
+      const offer = game.bundle.offers.find((o) => o.id === r.state.offer.id);
+      if (offer.real) continue;
+      const res = game.answerBluff('invented');
+      assert.equal(eventsOf(res, 'roundWon')[0].how, 'bluff');
+      assert.equal(eventsOf(res, 'bought').length, 0);
+      assert.deepEqual(res.state.basket, []);
+      return;
+    }
+    assert.fail('no fictional offer encountered');
+  });
+
+  test('a lost bluff gives the shop nothing to sell: the basket keeps only earlier purchases', () => {
+    const game = newGame({ config: { bluff: { chance: 0 } } });
+    clearRounds(game, 1);
+    game.advance();
+    game.bluffs.config = { chance: 1, minGap: 0, maxPerRound: 1, minRequestIndex: 1 };
+    const r = game.submit(names(game)[5]);
+    assert.equal(r.state.phase, Phase.BLUFF);
+    const offer = game.bundle.offers.find((o) => o.id === r.state.offer.id);
+    const res = game.answerBluff(offer.real ? 'invented' : 'real');
+    assert.equal(res.state.phase, Phase.GAME_OVER);
+    assert.equal(eventsOf(res, 'bought').length, 0);
+    assert.equal(res.state.basket.length, 1);
+    assert.equal(eventsOf(res, 'gameOver')[0].bought, 1);
+  });
+
+  test('the game-over event reports how many cheeses were bought', () => {
+    const game = newGame();
+    clearRounds(game, 2);
+    game.advance();
+    const over = eventsOf(game.quit(), 'gameOver')[0];
+    assert.equal(over.bought, 2);
+  });
+
+  test('a new game starts with an empty basket', () => {
+    const game = newGame();
+    clearRounds(game, 2);
+    game.reset();
+    assert.deepEqual(game.snapshot().basket, []);
   });
 });
 
@@ -427,5 +561,122 @@ describe('Bluff challenges', () => {
       }
     }
     assert.equal(game.phase, Phase.ROUND_WON, 'round still ends via a sale on request 5');
+  });
+});
+
+describe('Pet hate (the blue cheese joke)', () => {
+  const hated = (seed = 1) => newGame({ config: { petHate: petHateConfig() } }, seed);
+
+  test('the first "blue cheese" gets the whole rant and nothing is counted', () => {
+    const game = hated();
+    const r = game.submit('blue cheese');
+    const rant = said(r, 'petHate');
+    assert.equal(rant.length, 7);
+    assert.deepEqual(rant.map((e) => e.text), [1, 2, 3, 4, 5, 6, 7].map((n) => `petHate tier 1 part ${n}`));
+    assert.ok(rant.every((e) => e.who === 'monger'));
+    assert.equal(eventsOf(r, 'petHate')[0].strike, 1);
+    assert.equal(r.events.at(-1).type, 'prompt');
+    assert.equal(r.events.at(-1).kind, 'ask');
+    assert.equal(r.state.phase, Phase.ASKING);
+    assert.equal(r.state.count, 0);
+    assert.equal(r.state.score, 0);
+    assert.equal(r.state.requested.length, 0);
+    assert.equal(said(r, 'excuse').length, 0);
+    assert.equal(eventsOf(r, 'gameOver').length, 0);
+  });
+
+  test('after the rant the player carries on as if nothing had happened', () => {
+    const game = hated();
+    game.submit('Bleu');
+    const r = game.submit('Cheddar');
+    assert.equal(r.state.count, 1);
+    assert.equal(said(r, 'excuse').length, 1);
+  });
+
+  test('the rant is the one for the shopkeeper\'s current level', () => {
+    const game = hated();
+    game.count = game.required - 1;
+    const level = game.level;
+    assert.ok(level >= 3, `expected a late level, got ${level}`);
+    const rant = said(game.submit('blue cheese'), 'petHate');
+    assert.ok(rant.every((e, i) => e.text === `petHate tier ${level} part ${i + 1}`));
+  });
+
+  test('the second "blue cheese" ends the game at once', () => {
+    const game = hated();
+    game.submit('blue cheese');
+    const r = game.submit('Blue Cheese');
+    assert.equal(r.state.phase, Phase.GAME_OVER);
+    const over = eventsOf(r, 'gameOver')[0];
+    assert.equal(over.reason, 'ejected');
+    assert.equal(eventsOf(r, 'petHate')[0].strike, 2);
+    const eject = said(r, 'petHateEject');
+    assert.equal(eject.length, 1);
+    assert.match(eject[0].text, /Blue Cheese/);
+    assert.equal(said(r, 'petHate').length, 0, 'the rant is not repeated');
+    assert.equal(said(r, 'gameOver').length, 1);
+    assert.equal(r.events.at(-1).kind, 'gameOver');
+    assert.equal(game.submit('Brie').events.length, 0);
+  });
+
+  test('any wording counts for the second strike, and the final score is kept', () => {
+    const game = hated();
+    names(game).slice(0, 2).forEach((n) => game.submit(n));
+    game.submit('bleu cheese');
+    const r = game.submit('do you have any blue cheeses please');
+    const over = eventsOf(r, 'gameOver')[0];
+    assert.equal(over.reason, 'ejected');
+    assert.equal(over.named, 2);
+    assert.equal(over.score, game.score);
+  });
+
+  test('the first strike is remembered across rounds', () => {
+    const game = hated();
+    game.submit('blue cheese');
+    const list = names(game);
+    list.slice(0, 5).forEach((n) => game.submit(n));
+    assert.equal(game.phase, Phase.ROUND_WON);
+    game.advance();
+    assert.equal(game.round, 2);
+    const r = game.submit('blue cheese');
+    assert.equal(eventsOf(r, 'gameOver')[0].reason, 'ejected');
+  });
+
+  test('starting a new game gives the player a fresh first strike', () => {
+    const game = hated();
+    game.submit('blue cheese');
+    game.submit('blue cheese');
+    assert.equal(game.phase, Phase.GAME_OVER);
+    game.start();
+    assert.equal(game.petHateStrikes, 0);
+    const r = game.submit('blue cheese');
+    assert.equal(said(r, 'petHate').length, 7);
+    assert.equal(r.state.phase, Phase.ASKING);
+  });
+
+  test('named blue cheeses are ordinary requests and never earn a strike', () => {
+    const game = hated();
+    const r = game.submit('Blue Stilton');
+    assert.equal(r.state.count, 1);
+    assert.equal(r.state.requested[0].id, 'stilton');
+    assert.equal(game.petHateStrikes, 0);
+    assert.equal(said(game.submit('blue cheese'), 'petHate').length, 7);
+  });
+
+  test('saying it while a spelling is being confirmed does not strike', () => {
+    const game = hated();
+    game.submit('Mozarrella');
+    assert.equal(game.phase, Phase.CONFIRM);
+    const r = game.submit('blue cheese');
+    assert.equal(r.state.phase, Phase.CONFIRM);
+    assert.equal(game.petHateStrikes, 0);
+  });
+
+  test('a shop with no pet hate keeps treating blue cheese as a plain category', () => {
+    const game = newGame();
+    const r = game.submit('blue cheese');
+    assert.equal(said(r, 'category').length, 1);
+    assert.equal(game.submit('blue cheese').state.phase, Phase.ASKING);
+    assert.equal(game.petHateStrikes, 0);
   });
 });

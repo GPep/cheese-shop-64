@@ -4,10 +4,14 @@ import { ellipsise, wrapText } from '../render/screen.js';
 import { LAYOUT } from './layout.js';
 
 const TIER_COLOURS = { 1: C.YELLOW, 2: C.WHITE, 3: C.LGREY };
-// The panel is 100px tall: the bottom row (y+h-10) is reserved for BEST, so only four list rows fit above it.
-const PANEL_ROWS = 4;
+// The panel is 100px tall: the bottom row (y+h-10) is reserved for BEST and the one above it for the BASKET count.
+const PANEL_ROWS = 3;
 const LIST_TOP = 52;
 const ROW_H = 9;
+const BASKET_TAGS = { sold: 'SOLD', bluff: 'OFFER', bonus: 'PRIZE' };
+
+/** Where the BASKET toggle sits on the TAB list overlay, for taps. */
+export const LIST_TOGGLE_HIT = { x: 238, y: 168, w: 74, h: 12 };
 
 export function pad(n, width = 5) {
   return String(n).padStart(width, '0');
@@ -29,14 +33,19 @@ export function drawPanel(screen, state, bestScore, time) {
 
   screen.text('ASKED FOR', left, y + 42, C.CYAN);
   const list = state.requested;
+  const basket = state.basket ?? [];
+  const inBasket = new Set(basket.map((b) => b.id));
   const shown = list.slice(-PANEL_ROWS);
   shown.forEach((r, i) => {
-    const prefix = r.bluff ? '+' : ' ';
+    const prefix = inBasket.has(r.id) ? '+' : ' ';
     const isNewest = i === shown.length - 1 && list.length > 0;
     const colour = isNewest && Math.floor(time / 300) % 2 === 0 && state.justAdded ? C.WHITE : TIER_COLOURS[r.tier] ?? C.WHITE;
     screen.text(ellipsise(`${prefix}${r.name}`, 12), left, y + LIST_TOP + i * ROW_H, colour);
   });
   if (list.length === 0) screen.text('(NONE YET)', left, y + LIST_TOP, C.MGREY);
+  const flash = state.justBought && Math.floor(time / 300) % 2 === 0;
+  screen.text('BASKET', left, y + h - 20, flash ? C.WHITE : basket.length ? C.ORANGE : C.MGREY);
+  screen.text(String(basket.length), left + 56, y + h - 20, basket.length ? C.WHITE : C.MGREY);
   if (bestScore > 0) screen.text(`BEST ${pad(bestScore)}`, left, y + h - 10, C.MGREY);
 }
 
@@ -51,7 +60,7 @@ export function drawPopups(screen, popups, time) {
 
 /**
  * Draws the entry row and returns hit regions for its buttons.
- * @param mode ask | confirm | bluff | continue | gameOver | busy
+ * @param mode ask | confirm | bluff | continue | gameOver | walk | walking | busy
  */
 export function drawEntry(screen, { mode, text, time, enabled, cols }) {
   const { x, y, w, h } = LAYOUT.entry;
@@ -70,13 +79,13 @@ export function drawEntry(screen, { mode, text, time, enabled, cols }) {
     return bx + bw + 4;
   };
 
-  if (mode === 'busy') {
-    screen.text('ENTER = NEXT', x + 6, ty, Math.floor(time / 400) % 2 ? C.MGREY : C.LGREY);
-    hits.push({ x, y, w, h, action: { type: 'skip' } });
+  if (mode === 'busy' || mode === 'walking') {
+    screen.text(mode === 'walking' ? 'ENTER = SKIP' : 'ENTER = NEXT', x + 6, ty, Math.floor(time / 400) % 2 ? C.MGREY : C.LGREY);
+    hits.push({ x, y, w, h, action: { type: mode === 'walking' ? 'enter' : 'skip' } });
     return hits;
   }
-  if (mode === 'continue' || mode === 'gameOver') {
-    const label = mode === 'continue' ? 'PRESS ENTER FOR NEXT ROUND' : 'PRESS ENTER FOR RESULTS';
+  if (mode === 'continue' || mode === 'gameOver' || mode === 'walk') {
+    const label = { continue: 'PRESS ENTER FOR NEXT ROUND', gameOver: 'PRESS ENTER FOR RESULTS', walk: 'PRESS ENTER TO FOLLOW HIM' }[mode];
     screen.textCentered(label, x + w / 2, ty, cursorOn ? C.YELLOW : C.WHITE);
     hits.push({ x, y, w, h, action: { type: 'enter' } });
     return hits;
@@ -155,7 +164,32 @@ export function listPageCount(total) {
   return Math.max(1, Math.ceil(total / LIST_PER_PAGE));
 }
 
-export function drawList(screen, requested, page) {
+/**
+ * The TAB overlay. `view` 'asked' lists every cheese named (paged); 'basket' lists what has actually been bought.
+ * Returns the hit region of the view toggle.
+ */
+export function drawList(screen, requested, page, { view = 'asked', basket = [] } = {}) {
+  const inBasket = new Set(basket.map((b) => b.id));
+  const toggle = view === 'basket' ? 'B=NAMES' : 'B=BASKET';
+  const drawToggle = () => screen.text(toggle, 306 - toggle.length * 8, 172, C.CYAN);
+
+  if (view === 'basket') {
+    overlayFrame(screen, `YOUR BASKET (${basket.length})`);
+    if (!basket.length) {
+      screen.textCentered('EMPTY. CLEAR A ROUND TO', 160, 82, C.MGREY);
+      screen.textCentered('BUY YOUR FIRST CHEESE.', 160, 92, C.MGREY);
+    }
+    basket.slice(0, 14).forEach((b, i) => {
+      const line = `${String(i + 1).padStart(2, ' ')} ${ellipsise(b.name, 17).padEnd(17, ' ')} R${String(b.round).padStart(2, ' ')} ${BASKET_TAGS[b.how] ?? ''}`;
+      screen.text(line, 18, 34 + i * 9, TIER_COLOURS[b.tier] ?? C.WHITE);
+    });
+    screen.text('SOLD=ROUND OFFER=BLUFF PRIZE=DUEL', 18, 163, C.MGREY);
+    screen.text('YELLOW=POPULAR', 18, 172, C.MGREY);
+    drawToggle();
+    screen.textCentered('ANY OTHER KEY OR TAP TO RETURN', 160, 181, C.LBLUE);
+    return;
+  }
+
   overlayFrame(screen, `CHEESES ASKED FOR (${requested.length})`);
   const start = page * LIST_PER_PAGE;
   const slice = requested.slice(start, start + LIST_PER_PAGE);
@@ -165,11 +199,12 @@ export function drawList(screen, requested, page) {
     const row = i % 14;
     const prefix = String(start + i + 1).padStart(2, ' ');
     const colour = TIER_COLOURS[r.tier] ?? C.WHITE;
-    screen.text(`${prefix} ${ellipsise(r.name, 15)}${r.bluff ? '+' : ''}`, 18 + col * 148, 34 + row * 9, colour);
+    screen.text(`${prefix} ${ellipsise(r.name, 15)}${inBasket.has(r.id) ? '+' : ''}`, 18 + col * 148, 34 + row * 9, colour);
   });
   const pages = listPageCount(requested.length);
   if (pages > 1) screen.textCentered(`PAGE ${page + 1}/${pages}  (LEFT/RIGHT)`, 160, 164, C.CYAN);
-  screen.text('YELLOW=POPULAR  +=BOUGHT', 18, 172, C.MGREY);
+  screen.text('YELLOW=POPULAR  +=IN BASKET', 18, 172, C.MGREY);
+  drawToggle();
   screen.textCentered('ANY OTHER KEY OR TAP TO RETURN', 160, 181, C.LBLUE);
 }
 

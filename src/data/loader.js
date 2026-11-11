@@ -22,11 +22,14 @@ export async function loadShop(shopId, readJson) {
   const config = await readJson(at('shop.json'));
   const files = config.files;
   const excuseFiles = Array.isArray(files.excuses) ? files.excuses : [files.excuses];
-  const [itemsDoc, bluffsDoc, lines, excuseParts, ...excuseDocs] = await Promise.all([
+  const optional = (file) => (file ? readJson(at(file)) : Promise.resolve(null));
+  const [itemsDoc, bluffsDoc, lines, excuseParts, bonusDoc, riddlesDoc, ...excuseDocs] = await Promise.all([
     readJson(at(files.items)),
     readJson(at(files.bluffs)),
     readJson(at(files.lines)),
-    files.excuseParts ? readJson(at(files.excuseParts)) : Promise.resolve(null),
+    optional(files.excuseParts),
+    optional(files.bonus),
+    optional(files.riddles),
     ...excuseFiles.map((f) => readJson(at(f))),
   ]);
   return {
@@ -36,6 +39,8 @@ export async function loadShop(shopId, readJson) {
     excuses: excuseDocs.flatMap((d) => d.excuses),
     excuseParts,
     offers: bluffsDoc.offers,
+    bonus: bonusDoc,
+    riddles: riddlesDoc?.riddles ?? [],
     lines,
   };
 }

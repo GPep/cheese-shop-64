@@ -57,6 +57,43 @@ export class Screen {
     this.ctx.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h));
   }
 
+  /** Bresenham line drawn with a square pen of `thick` pixels. */
+  line(x0, y0, x1, y1, color, thick = 1) {
+    let x = Math.round(x0);
+    let y = Math.round(y0);
+    const ex = Math.round(x1);
+    const ey = Math.round(y1);
+    const dx = Math.abs(ex - x);
+    const dy = -Math.abs(ey - y);
+    const sx = x < ex ? 1 : -1;
+    const sy = y < ey ? 1 : -1;
+    let err = dx + dy;
+    for (;;) {
+      this.rect(x, y, thick, thick, color);
+      if (x === ex && y === ey) break;
+      const e2 = 2 * err;
+      if (e2 >= dy) {
+        err += dy;
+        x += sx;
+      }
+      if (e2 <= dx) {
+        err += dx;
+        y += sy;
+      }
+    }
+  }
+
+  /** Runs `draw` with all output clipped to the given rectangle. */
+  clipped(x, y, w, h, draw) {
+    const g = this.ctx;
+    g.save();
+    g.beginPath();
+    g.rect(x, y, w, h);
+    g.clip();
+    draw();
+    g.restore();
+  }
+
   /** One-pixel outline. */
   frame(x, y, w, h, color) {
     this.rect(x, y, w, 1, color);

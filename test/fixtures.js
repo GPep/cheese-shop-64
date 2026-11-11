@@ -56,6 +56,8 @@ export function makeParts() {
 
 export function makeLines() {
   const mk = (key, extra = '') => [1, 2, 3].map((n) => `${key} line ${n}${extra}`);
+  const tiered = (key, count, extra = '') =>
+    Object.fromEntries([1, 2, 3, 4].map((t) => [t, Array.from({ length: count }, (_, n) => `${key} tier ${t} part ${n + 1}${extra}`)]));
   return {
     greeting: mk('greeting', ' {shop} {monger}'),
     roundIntro: mk('roundIntro', ' round {round} needs {required}'),
@@ -72,8 +74,11 @@ export function makeLines() {
     bluffPrompt: mk('bluffPrompt'),
     bluffWin: mk('bluffWin', ' {name}'),
     bluffLose: mk('bluffLose', ' {name}'),
+    riddlePrompt: mk('riddlePrompt'),
     gameOver: mk('gameOver', ' {score} {rounds}'),
     help: mk('help'),
+    petHate: tiered('petHate', 7),
+    petHateEject: tiered('petHateEject', 3, ' {input}'),
   };
 }
 
@@ -96,6 +101,8 @@ export const baseConfig = () => ({
   excuses: { levelThresholds: [0.34, 0.67], itemSpecificChance: 1 },
 });
 
+export const petHateConfig = () => ({ words: ['blue', 'bleu', 'blue cheeses'], subtitle: 'YOU SAID BLUE CHEESE ONCE TOO OFTEN.' });
+
 export function makeBundle(overrides = {}) {
   const config = { ...baseConfig(), ...(overrides.config ?? {}) };
   return {
@@ -109,6 +116,56 @@ export function makeBundle(overrides = {}) {
     ...overrides,
     config,
   };
+}
+
+export function makeThemes() {
+  const mk = (key) => [1, 2, 3].map((n) => `${key} line ${n} {item} {answer}`);
+  const lines = () => ({
+    send: mk('send'),
+    arrive: mk('arrive'),
+    intro: mk('intro'),
+    hit: { 1: mk('hit1'), 2: mk('hit2'), 3: mk('hit3'), 4: mk('hit4') },
+    miss: { 1: mk('miss1'), 2: mk('miss2'), 3: mk('miss3'), 4: mk('miss4') },
+    win: mk('win'),
+    lose: mk('lose'),
+  });
+  return [
+    { id: 'crypt', name: 'Castle Test', place: 'a crypt', foe: 'Count Test', door: 'CRYPT', treasure: ['casu-marzu', 'stinking-bishop'], lines: lines() },
+    { id: 'tower', name: 'Tower Test', place: 'a tower', foe: 'Wizard Test', door: 'TOWER', treasure: ['no-such-cheese'], lines: lines() },
+  ];
+}
+
+export function makeRiddles(count = 40) {
+  const riddles = [];
+  for (let i = 0; i < count; i++) {
+    riddles.push({
+      id: `r-${i}`,
+      difficulty: (i % 3) + 1,
+      question: `Riddle ${i}: which one is it?`,
+      answer: `Right ${i}`,
+      distractors: [`Wrong ${i}a`, `Wrong ${i}b`, `Wrong ${i}c`],
+      explanation: `Right ${i} is correct because of reasons.`,
+    });
+  }
+  return riddles;
+}
+
+export const bonusConfig = () => ({
+  hearts: 3,
+  riddlesToWin: 4,
+  minRequestIndex: 2,
+  schedule: [
+    { round: 1, theme: 'crypt', difficulty: 1 },
+    { round: 2, theme: 'tower', difficulty: 2 },
+  ],
+});
+
+/** A bundle with the bonus feature switched on: rounds 1 and 2 each hold a duel. */
+export function makeBonusBundle(overrides = {}) {
+  const config = baseConfig();
+  config.bonus = bonusConfig();
+  config.scoring = { ...config.scoring, bonusWin: 200, heartBonus: 50 };
+  return makeBundle({ bonus: { version: 1, themes: makeThemes() }, riddles: makeRiddles(), ...overrides, config: { ...config, ...(overrides.config ?? {}) } });
 }
 
 export const seeded = (seed = 1) => mulberry32(seed);

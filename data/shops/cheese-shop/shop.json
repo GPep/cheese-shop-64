@@ -18,7 +18,9 @@
     ],
     "excuseParts": "excuse-parts.json",
     "bluffs": "bluffs.json",
-    "lines": "lines.json"
+    "lines": "lines.json",
+    "bonus": "bonus.json",
+    "riddles": "riddles.json"
   },
   "rounds": { "start": 5, "step": 5, "killScreen": 10 },
   "killScreen": {
@@ -26,10 +28,16 @@
     "ready": "READY.",
     "subtitle": "YOU RAN THE SHOP OUT OF CHEESE."
   },
+  "petHate": {
+    "words": ["blue", "bleu", "blue cheeses", "bleu cheeses", "blue veined", "blue vein", "blue veined cheeses", "blue vein cheeses"],
+    "subtitle": "YOU SAID BLUE CHEESE ONCE TOO OFTEN."
+  },
   "scoring": {
     "roundPoints": 100,
     "tierBonus": { "1": 300, "2": 150, "3": 50 },
     "bluffBonus": 150,
+    "bonusWin": 200,
+    "heartBonus": 50,
     "repeatPenalty": 0
   },
   "bluff": {
@@ -37,6 +45,16 @@
     "minGap": 2,
     "maxPerRound": 1,
     "minRequestIndex": 2
+  },
+  "bonus": {
+    "hearts": 3,
+    "riddlesToWin": 4,
+    "minRequestIndex": 2,
+    "schedule": [
+      { "round": 3, "theme": "crypt", "difficulty": 1 },
+      { "round": 6, "theme": "dungeon", "difficulty": 2 },
+      { "round": 9, "theme": "tower", "difficulty": 3 }
+    ]
   },
   "excuses": {
     "levelThresholds": [0.2, 0.4, 0.6],

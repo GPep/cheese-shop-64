@@ -53,6 +53,8 @@ export function drawTitle(screen, scene, { time, top, muted, title, tagline }) {
 
 const REASONS = {
   bluff: 'YOU WERE FOOLED BY A CHEESE.',
+  bonus: 'THROWN OUT OF THE OTHER SHOP.',
+  ejected: 'YOU WERE THROWN OUT OF THE SHOP.',
   walkout: 'YOU WALKED OUT WITHOUT CHEESE.',
   killscreen: 'YOU RAN THE SHOP OUT OF STOCK.',
 };
@@ -103,21 +105,23 @@ export function drawGameOver(screen, scene, { time, result, best, rank, nameEntr
   screen.textCentered(subtitle ?? REASONS[result.reason] ?? 'THE SHOP IS CLOSED.', 160, 46, C.LBLUE);
 
   screen.box(4, 58, 202, 104, C.BLACK, C.LBLUE);
-  scene.draw(screen, 5, 59, { t: time, talking: false, mood: result.reason === 'bluff' ? 'smug' : killed ? 'defeated' : 'calm' });
+  scene.draw(screen, 5, 59, { t: time, talking: false, mood: ['bluff', 'bonus', 'ejected'].includes(result.reason) ? 'smug' : killed ? 'defeated' : 'calm' });
 
   screen.box(210, 58, 106, 104, C.BLACK, C.LBLUE);
-  screen.text('SCORE', 218, 66, C.CYAN);
-  screen.text(pad(result.score), 218, 75, C.WHITE);
-  screen.text('ROUNDS WON', 218, 90, C.CYAN);
-  screen.text(String(result.roundsCleared), 218, 99, C.WHITE);
-  screen.text('CHEESES', 218, 114, C.CYAN);
-  screen.text(String(result.named), 218, 123, C.WHITE);
+  screen.text('SCORE', 218, 62, C.CYAN);
+  screen.text(pad(result.score), 218, 71, C.WHITE);
+  screen.text('ROUNDS WON', 218, 79, C.CYAN);
+  screen.text(String(result.roundsCleared), 218, 88, C.WHITE);
+  screen.text('CHEESES', 218, 96, C.CYAN);
+  screen.text(String(result.named), 218, 105, C.WHITE);
+  screen.text('BOUGHT', 218, 113, C.CYAN);
+  screen.text(String(result.bought ?? 0), 218, 122, C.WHITE);
   if (rank !== null) {
-    screen.text(rank === 1 ? 'NEW BEST!' : 'HIGH SCORE!', 218, 138, Math.floor(time / 250) % 2 ? C.YELLOW : C.WHITE);
-    screen.text(`RANK #${rank}`, 218, 148, C.LGREEN);
+    screen.text(rank === 1 ? 'NEW BEST!' : 'HIGH SCORE!', 218, 134, Math.floor(time / 250) % 2 ? C.YELLOW : C.WHITE);
+    screen.text(`RANK #${rank}`, 218, 144, C.LGREEN);
   } else {
-    screen.text('BEST', 218, 142, C.CYAN);
-    screen.text(pad(best), 218, 151, C.WHITE);
+    screen.text('BEST', 218, 134, C.CYAN);
+    screen.text(pad(best), 218, 143, C.WHITE);
   }
 
   let hits;

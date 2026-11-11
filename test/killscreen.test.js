@@ -77,7 +77,7 @@ describe('Kill screen: core', () => {
 
     const result = game.advance();
     const kill = eventsOf(result, 'killScreen')[0];
-    assert.deepEqual(kill, { type: 'killScreen', round: 2, total: 15, score, roundsCleared: 2, named: 15 });
+    assert.deepEqual(kill, { type: 'killScreen', round: 2, total: 15, score, roundsCleared: 2, named: 15, bought: 2 });
     const over = eventsOf(result, 'gameOver')[0];
     assert.equal(over.reason, 'killscreen');
     assert.equal(over.score, score);

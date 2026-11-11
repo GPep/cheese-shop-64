@@ -1,0 +1,644 @@
+{
+  "version": 1,
+  "themes": [
+    {
+      "id": "crypt",
+      "name": "Castle Camembert",
+      "place": "CASTLE CAMEMBERT",
+      "foe": "COUNT RINDULA",
+      "door": "CRYPT DOOR",
+      "treasure": [
+        "casu-marzu",
+        "milbenkase",
+        "gammelost",
+        "vieux-boulogne",
+        "stinking-bishop",
+        "mish",
+        "formaggio-di-fossa",
+        "cabrales"
+      ],
+      "lines": {
+        "send": {
+          "1": [
+            "Anything rare is sold at our other counter, in Castle Camembert. The side door has been propped open since Tuesday, for no reason at all.",
+            "I'm not licensed for cheese that rare. The counter in Castle Camembert is. Side door, mind the drawbridge, and do not hurry back.",
+            "By-law 12 says rare cheese must be sold after dark by someone in a cape. I own no cape. The side door has a lantern beside it.",
+            "I've transferred your order to our castle branch. I did it before you asked, as a courtesy. The side door is the one with the portcullis.",
+            "Our rare stock lives in a crypt, where the temperature is ideal and the staff are no longer a concern. Side door, torch on the hook."
+          ],
+          "2": [
+            "My insurance excludes anything that comes with a moat, and Castle Camembert does. Side door. Take your time, but not much of it.",
+            "You've exhausted every cheese I can legally justify. Castle Camembert has a looser view of the law. Side door, please. Briskly.",
+            "I have escalated you to the counter in Castle Camembert, which handles difficult customers by a method I prefer not to know. Side door, left.",
+            "The rare stock sits in a coffin-shaped counter I am no longer permitted near, after the matter of the lid. Castle Camembert. Side door. Go.",
+            "Someone at Castle Camembert has asked to meet a customer like you. I'm told 'meet' is a flexible word. The side door is open and rather eager."
+          ],
+          "3": [
+            "The castle counter serves only those who've lost patience, hope or blood. You have the first two, so you'll fit. Side door, and do hurry.",
+            "I once refused a man so thoroughly that he moved into Castle Camembert out of spite. He's thriving, in a manner of speaking. Side door.",
+            "My staff won't go near the castle after dusk, and they are dead, so that says something. Use the side door. I'll hold your coat. Indefinitely.",
+            "The last customer I sent through that door came back with a pallor and an opinion on the lease. I look forward to yours. Side door.",
+            "The council condemned this counter at four o'clock. Castle Camembert was condemned centuries ago, so it is grandfathered in. Side door, please."
+          ],
+          "4": [
+            "There is another counter, in a castle, in the dark. It has what you want, or what you will want after a while. The door is open. Please.",
+            "I have refused you in every conceivable light. A castle where it is permanently night seemed the next logical step. Side door, with my compliments.",
+            "You have outlasted every excuse I own. The castle has had centuries to perfect its no, and I would like to see it done properly. Side door.",
+            "Through the side door lies a crypt, a counter, and a man who will finish the sale I can no longer start. I'll be here. I'm always here.",
+            "The castle is permanently midnight. I considered the symmetry with my own situation, and had to lie down. Side door, please. Mind my feet."
+          ]
+        },
+        "arrive": {
+          "1": [
+            "You step through. It is dark. You are in a crypt with a counter shaped like a coffin. Behind it stands a moustache you have met before.",
+            "CRYPT. Candles. Damp walls. Exits: back. You see: one counter, one scale. The shopkeeper's cape does not quite cover a striped apron.",
+            "You enter a hall lit by candelabra. A ticket machine offers you number 1. The man at the counter wears a cape and Mr. Rindley's expression.",
+            "A heavy door shuts behind you. Inventory: one torch, one grievance. The man at the counter wears a moustache you know well."
+          ],
+          "2": [
+            "You enter. Your torch goes out, as torches do. Exits: back, and few take it. Behind the counter, a moustache you were hoping not to see.",
+            "You are in a crypt. There is a coffin, a counter, and a smell of old rind. Inventory: one customer, damp. The caped man looks familiar.",
+            "Cobwebs. Dust. Somewhere a wolf howls, presumably at an invoice. The man at the counter wears a cape over a striped apron you recognise.",
+            "A wall mirror shows the crypt, the counter, and you, but not the shopkeeper. You would know that moustache without a mirror anyway."
+          ],
+          "3": [
+            "You are in a crypt. Exits: forward, back and, tentatively, down. The man behind the coffin counter has Mr. Rindley's moustache and sorrow.",
+            "The door shuts and does not reopen. You check. Torches gutter. The caped shopkeeper looks up with Mr. Rindley's eyebrows and no surprise.",
+            "Dripping. Then a slow counting from inside the walls. Behind the counter, a cape, a striped apron, and a moustache you've already survived.",
+            "You are standing in a queue of skeletons, each holding a ticket. The shopkeeper has Mr. Rindley's apron, moustache and sigh, only darker."
+          ],
+          "4": [
+            "You are in a crypt. You have always been in a crypt. The counter is a coffin, and the man behind it has Rindley's face and no surprise.",
+            "A hall of candles, each burning one day of the same week. Exits: unclear. The man at the counter has Mr. Rindley's face and all his weeks.",
+            "The dark is complete and tidy. A bell rings once and nobody asks why. At the counter stands a moustache you have, by now, learned to expect.",
+            "A vault where time has been left to mature. A shopkeeper waits in a cape, over a striped apron, under a moustache. Nothing about him is new."
+          ]
+        },
+        "intro": {
+          "1": [
+            "Good evening. I am Count Rindula, and I have never owned a striped apron. Riddles about cheese first. Cheese afterwards, if you win.",
+            "Terms of sale: I ask riddles about cheese, you answer, and I sell you nothing unless you win. The form is in red ink, for convenience.",
+            "Welcome to Castle Camembert. Mind the bats, they are unvetted. I will test you with riddles about cheese. Fail, and there is no cheese.",
+            "A customer, at this hour. Bold. I shall test you with riddles about cheese, and sell you nothing unless you pass. It keeps the queue short."
+          ],
+          "2": [
+            "You came to a vampire for cheese. Admirable. I shall ask riddles, you will answer them badly, and we'll all go to bed later than planned.",
+            "They say the customer is always right. I intend to test that with riddles about cheese, by candlelight, at your expense. No pass, no cheese.",
+            "Yes, that is an apron under the cape. A count must protect his waistcoat from the rinds. Riddles about cheese first. Cheese only if you win.",
+            "I've been awake since before the postal service, and no customer has deserved cheese yet. Answer my riddles, and you may be the first."
+          ],
+          "3": [
+            "You have found the only cheese counter that has outlived all of its customers. Answer my riddles, or join them. They rarely complain.",
+            "Riddles about cheese. Answer wrongly too often and you're out, which is gentler than the old rules, which involved a pit and a form.",
+            "Sit. There is no chair; there never was. I'll ask you riddles about cheese and we shall both learn what you are made of. I suspect water.",
+            "I once sold cheese for love. Then for money. Now it is for sport. Answer my riddles correctly, or I shall be forced to carry on being bored."
+          ],
+          "4": [
+            "I have asked every riddle there is, twice, to the dark. It never answered. You are my best hope. Do try. A cheese depends on it.",
+            "Riddles about cheese. Win, and I'll sell. Lose, and I'll sell you the idea of cheese, which is what I mostly sell anyway.",
+            "Welcome. I will test you on cheese, as I tested the last one, and the one before. I forget how those went. I recall only that I was polite.",
+            "Do not say Rindley. There has only ever been one of us, and the rest is costume. Riddles about cheese, now. Win, and I will sell you some."
+          ]
+        },
+        "hit": {
+          "1": [
+            "{answer}. Quite right. I felt that somewhere behind the cape, and I've filed it under Recent Grievances.",
+            "Annoyingly correct. A very small stake has entered my confidence. I shall make a note of it.",
+            "I had hoped you would guess wrong and save us the paperwork of another riddle. You did not.",
+            "Yes, it's {answer}. I'm told that is the correct response. I had hoped for a longer evening.",
+            "Hm. Right again. Do not let it go to your head; I would only have to measure it for a lid."
+          ],
+          "2": [
+            "{answer}. Right. I'd applaud, but I last clapped in 1604 and the bats still talk about it.",
+            "Correct. I would wince, but my face has been fixed since 1411 and it is too late to introduce range.",
+            "Splendid. {answer}. A point to you, and a thin beam of sunlight I did not authorise.",
+            "Yes, {answer}. I have been wounded by better, but only once, and that was a pamphlet.",
+            "A customer who knows things is worse than garlic, and I have had garlic delivered. In error. Correct."
+          ],
+          "3": [
+            "Something in my chest, silent since before the roof went on, has just flinched. Right. Thank you.",
+            "{answer}, yes. That went deep. I'd bleed, but I'm told I am on a waiting list for it.",
+            "Correct, in front of the staff, who are mostly dust and opinionated. I shall hear of it for decades.",
+            "Correct. Another piece of me has gone to wherever the unpaid invoices go. It's crowded there.",
+            "Far below us, the oldest cheese in the castle has turned in its rind. I take it as applause."
+          ],
+          "4": [
+            "{answer}. Right. I would feel that, but feeling left the castle with the lease, and has not written.",
+            "Wounding a creature that time has already wounded is like striking the sea. Still, well struck.",
+            "Yes. You've hurt me with the truth, the only thing that still reaches me. No stake required.",
+            "Do continue. Each correct answer is a small, lovely cut in the great wide nothing I call a career.",
+            "Right. I'd gasp, but breath is a habit I gave up, with surprise and most other sensible ones."
+          ]
+        },
+        "miss": {
+          "1": [
+            "Wrong, I'm afraid. A life lost. I'd say better luck next time, but I have seen your luck.",
+            "No. The answer was {answer}. One life gone. Do try to look as though that were a surprise.",
+            "One life deducted, I'm afraid. The form is in triplicate, and I filled it in before you answered.",
+            "Oh dear. That wasn't it. A life gone, and a bat has fainted on your behalf.",
+            "Not quite, which is a kind way of saying no. One life fewer. I do apologise. A little."
+          ],
+          "2": [
+            "Wrong. A life gone. I've noted it in the guest book, which is also the death register, for space.",
+            "The answer was {answer}. Somewhere a candle has gone out in your honour. It was the cheap sort.",
+            "Incorrect. You have fewer lives than you came in with, which here is a clerical matter.",
+            "That was a howler, and I have wolves who would know. One life lost, and I say that politely.",
+            "You took that well. The last person screamed, and the room kept it. One life lost."
+          ],
+          "3": [
+            "Wrong. One life gone, and I feel stronger. I mean sorry. The accent plays tricks.",
+            "No. The answer was {answer}. Mr. Rindley would have known it. Whoever he is. We have never met.",
+            "Ah, wrong. The cellar has cleared a shelf for you, and I am having trouble telling it to stop.",
+            "Every skeleton in the wall has sighed in agreement that you're wrong. A life lost. Do continue.",
+            "A life taken, and filed with the others. The drawer sticks now. Please carry on."
+          ],
+          "4": [
+            "Wrong. A life gone. I used to find that sad. Now it's a number, and the number is also tired.",
+            "No. The answer was {answer}, and always was, and will be after the last of us has stopped asking.",
+            "A life lost. I would console you, but consolation has been out of stock since the previous age.",
+            "A life fewer. I would write to someone about it, but the bats carrying the post never come back.",
+            "That is not it. You lose a life. It joins mine, which sits in a drawer, ageing beautifully."
+          ]
+        },
+        "win": {
+          "1": [
+            "Very well, I yield. The {item} is yours, kept in the vault since before it had a roof. Do mind the bats on the way out.",
+            "I concede. Here is the {item}, with a receipt in a very old hand. Please don't read it. It is mostly apologies.",
+            "Splendid. A customer who thinks. Take the {item} and my reluctant admiration, which I shall deny in writing.",
+            "Take the {item}. I've wrapped it in a cloth that has seen things, as the by-laws require. Go now, before I recover."
+          ],
+          "2": [
+            "Fine. The {item} is yours. It's the only thing in this castle older than I am, and now it is older than my patience too.",
+            "You win. Take the {item}, garlic still on it. It comes with my compliments, which are a form of lie I'm rather good at.",
+            "Take the {item}. I'd have wrapped it in cloth of gold, but I sold that in 1790 to pay for the moat.",
+            "Defeated. The {item} is yours. If you meet a Mr. Rindley, tell him I have never heard of him. It will confuse him."
+          ],
+          "3": [
+            "I lose. Take the {item}. I last lost in 1388, and I have not been the same shape since. Please leave quickly. I am unwell.",
+            "The {item} is yours. It is all I have that isn't a debt, a ghost or a cobweb. I'd say treasure it, but I know how that ends.",
+            "You've won. Take the {item}, wrapped in last century's pity. The wolves will see you out. They are in a mood.",
+            "Impressive. Here is the {item}, which a previous customer owned briefly before he became a draught on the stairs."
+          ],
+          "4": [
+            "You win. The {item} is yours. I hoped to feel something, and I do: faint curiosity about what you will do with it.",
+            "Take the {item}. It has outlasted three kingdoms and a lease, and will outlast you, and then be sold again. Congratulations.",
+            "Well. The {item} is yours. You will leave and I will remain, and the cheese will be the only one of us at peace.",
+            "Do take the {item}. It is a very old cheese in a very old room, handed from one tired thing to another. That was the ceremony."
+          ]
+        },
+        "lose": {
+          "1": [
+            "No lives remain. The drawbridge goes up at this point, per the by-laws. I'd lower it, but I can't be seen bending a drawbridge.",
+            "Defeated. I'll show you out. The door is the heavy one, and it closes itself, which saves us both an awkward goodbye.",
+            "That's your last life, I fear. Thank you for visiting. A leaflet about our other, less fatal branches is under the mat.",
+            "That concludes your evening. The wolves will see you off the premises. They are not unkind. They simply have not been told otherwise."
+          ],
+          "2": [
+            "You've lost every life. The staff will see you out. They have rehearsed, and it is the closest thing to a ceremony we have.",
+            "Every life spent. The portcullis drops, the drawbridge rises, and I return to ignoring the draught. Do come again. Not you, particularly.",
+            "You lose. Out you go, with the compliments of the castle, which are the sort that come in an envelope marked Final.",
+            "Defeated. I'd call it close, but the judge is a bat on my payroll. He'll escort you out the quick way, which is not the door."
+          ],
+          "3": [
+            "You've lost. The door closes, the bolts slide, and somewhere in the walls the rest of my customers apologise on your behalf.",
+            "That is your last life. I'll bury your name in the ledger with the others. They're excellent company. They never speak.",
+            "You are ejected. The drawbridge goes up, and the moat, which is mostly an accounts problem, receives you politely.",
+            "That is the end of you, I believe the phrase is. Out you go. The dark outside is warmer than in here, but only by a candle."
+          ],
+          "4": [
+            "You have lost. I'd throw you out, but that implies an outside. The door opens onto the same crypt. Please enjoy the corridor.",
+            "That's all your lives. The drawbridge rises over nothing, for no one. It is the most honest thing in the castle.",
+            "Out you go. I shall return to the counter and the long dark, where I pretend to wait for customers. You were very good at being one.",
+            "Lost. The doors shut and another night begins. I will spend it as I spend all of them, with the cheese and the sum of my regrets. Goodbye."
+          ]
+        }
+      }
+    },
+    {
+      "id": "dungeon",
+      "name": "The Dungeon of Doom Curds",
+      "place": "DOOM CURD DUNGEON",
+      "foe": "WARDEN RINDLE",
+      "door": "IRON DOOR",
+      "treasure": [
+        "cabrales",
+        "formaggio-di-fossa",
+        "oscypek",
+        "torta-del-casar",
+        "dorset-blue-vinney",
+        "cornish-yarg",
+        "lanark-blue",
+        "queso-de-valdeon"
+      ],
+      "lines": {
+        "send": {
+          "1": [
+            "I'm afraid that cheese is kept at our other counter, down the side stairs. It's licensed separately. Do take a torch; I have several.",
+            "Your request needs Form 4B, which is stocked only below stairs. Pop through that door and ask for the keeper. Do not mention me.",
+            "There's a queue for this counter and, on inspection, it is you. I can't have that. The short queue is through the iron door. It's empty.",
+            "We operate a one-customer-per-counter rule, and you've been here some time. The other counter has been free for years. Through the door, do.",
+            "I told the man at the lower counter I'd send him a customer by close of business. You'll do. The third step is missing; do skip it."
+          ],
+          "2": [
+            "The lower counter is run by a man with a moustache very like mine. A coincidence; we've had it looked at. Do go and be served by it.",
+            "You've qualified for our cell-block loyalty tier: a stamp card, a lantern, and a door I'm now opening with unusual enthusiasm. Off you go.",
+            "The cheese you want lives in a room so damp that it has developed views. I'd fetch it, but we disagree. Take the door, and argue it out.",
+            "I was advised to send difficult customers downstairs. The panel who advised me then went downstairs themselves, and haven't commented since.",
+            "There's a counter beneath the shop where customers are weighed, measured and mislaid. You seem ideal. Take the rusty key. Do return it, if you can."
+          ],
+          "3": [
+            "I've put in a good word for you at the lower counter. The word was 'goodbye'. Take the stairs slowly; they're thick with former admirers.",
+            "Level 4 holds your cheese, with the belongings of everyone who asked before. The door is propped open. It has been since my last colleague.",
+            "The man at the lower counter is fond of customers in the way a spider is fond of a corner. Do go and be received. Take a torch. He doesn't lend.",
+            "Use the door, please, not the trapdoor beside it. The safety notice there has been proved right nine times, and nobody has the heart to remove it.",
+            "Travel light through that door. Whatever you carry is added to the display, as, on occasion, are you. The clause is rarely enforced. Rarely."
+          ],
+          "4": [
+            "There is a door. There is always a door. Behind it, a counter, a man and the same refusal in a heavier coat. Do go. I'll stay and be the front.",
+            "I send you through that door the way one posts a letter to a house that burned down. It isn't hope. It's procedure, and procedure is what's left.",
+            "Below this shop is a counter, and below that another, and I have never learned whether the last one also says no. Do find out. Don't write.",
+            "I have come to suspect that I am the wall you keep walking into. Do try the dungeon instead. Its walls, at least, have the decency to be stone.",
+            "The dungeon sells cheese to whoever outlasts its owner. I've outlasted only hope, and that was a short race. Do go. I'll be here, being outlasted."
+          ]
+        },
+        "arrive": {
+          "1": [
+            "You push through the door into a torch-lit hall. A counter. A rat. Exits: back, if you must. The keeper wears a moustache you've met.",
+            "You descend 12 steps. A sign reads LEVEL 4: CHEESE. A hooded keeper polishes a slab. Beneath the hood, a very familiar moustache.",
+            "You are in a damp passage. Here: a torch, a counter, a notice about the rat. The keeper's robe gapes. Beneath it, a striped apron you know.",
+            "You enter a dim vault. Exits: up, down, STAFF ONLY. A hooded man weighs cheese on a slab. His moustache is one you have been refused by."
+          ],
+          "2": [
+            "You step into a vault of dripping stone. Exits: one, closing. A hooded keeper waits at a slab, wearing a moustache you suspect is on loan.",
+            "The torch gutters. Inventory: 1 torch, 0 keys, 1 bad feeling. Behind the slab, a hooded man's robe gapes to show a striped apron.",
+            "You enter a cell: a counter, chains for decor. Exits: back (locked, politely). The keeper is the spit of Mr. Rindley. You say nothing.",
+            "Your graph-paper map shows one room: this one. At the cheese rack stands a hooded warden, with a moustache you'd know in any light."
+          ],
+          "3": [
+            "The torch dies on the third step. You find the counter by smell and the ring of a till. The hooded keeper's moustache is Mr. Rindley's.",
+            "You enter a crypt of cheeses. Skeletons wear name badges. At the counter stands a hooded man in a striped apron, and you realise whose.",
+            "Inventory: nothing. Torch: dying. Hope: not listed. Behind the slab, a warden mutters in the exact voice of the man you left upstairs.",
+            "The door locks behind you, apologetically. Ahead: a rack, a rat in a tie, and a hooded keeper whose moustache has refused you before."
+          ],
+          "4": [
+            "You are in a room. It has always been a room. A counter, a torch with no flame, and a hooded man whose moustache you will never be free of.",
+            "Exits: none that count. Inventory: you. The stone drips with time. Behind the slab stands the same man, hooded, as there is only ever one.",
+            "Your graph-paper map ends here, as does everything else. A hooded keeper waits at the slab, in a striped apron you know far too well.",
+            "There is no level 4, only this counter, forever, and its keeper, who looks exactly like the man who sent you. Courtesy forbids comment."
+          ]
+        },
+        "intro": {
+          "1": [
+            "Welcome to the Dungeon of Doom Curds. I am Warden Rindle, no relation to anyone you know. Answer my cheese riddles, or buy nothing at all.",
+            "Stand on the chalk mark, please. I shall ask riddles about cheese. Answer well and I sell. Answer badly and I regret nothing, formally.",
+            "Ah, a customer, and in the wrong place. I sell cheese only to those who solve my riddles. You have three lives, the standard allowance.",
+            "Good evening. The counter is open, the torch is lit and the rats have been spoken to. Riddles first, cheese afterwards, or not at all."
+          ],
+          "2": [
+            "You came a very long way down for cheese. Riddles first. I'd wish you luck, but luck was last seen leaving by the stairs, going up.",
+            "I am Warden Rindle. Yes, the moustache. No, I will not discuss the moustache. Riddles, then cheese, and I'm not hopeful for either of us.",
+            "How nice, a fresh customer. The last one is on staff now. Solve my riddles and buy cheese. Fail, and you may apply for a position.",
+            "Riddles about cheese, then. Pass them and I sell you something. Fail and the rats get your shoes. I've priced both, and I prefer the second."
+          ],
+          "3": [
+            "Welcome to level 4. No one has seen level 5, so I've never stocked it. Riddles first, then cheese, or failing that, a small brass plaque.",
+            "I am Warden Rindle, keeper of this counter and of seventeen customers who didn't know the answers. Do begin. Room for an eighteenth.",
+            "Do come in. The door locks behind you, out of hospitality. I have riddles about cheese. You have three lives. The cheese has opinions.",
+            "Another customer. Splendid. Three lives, no refunds, and a torch with perhaps eleven minutes of interest left. Riddles, please."
+          ],
+          "4": [
+            "Hello. I have asked riddles in this room for longer than the stone has been wet. Answer or don't. It takes the same afternoon either way.",
+            "Welcome. There is cheese, and there is the dark. I'd call it a choice, but the dark has never once been outvoted. Riddles, please.",
+            "I am Warden Rindle, as I was yesterday, and as I shall be after yesterday. Answer my riddles. It gives the dark a shape.",
+            "A customer. I stopped counting when counting became a form of weather. Riddles, then. They're all I have, and they've worn thin, like me."
+          ]
+        },
+        "hit": {
+          "1": [
+            "Correct. I felt that, somewhere beneath the robe, in a place I'd left unlocked.",
+            "{answer}. Yes. Do stop being right, it's untidy, and the damp is keeping notes.",
+            "That is right, and my hood has slipped. Do look at the wall while I rearrange my dignity.",
+            "Wounded, in a formal sense. You're right, and I shall file it under Setbacks, subheading Rude.",
+            "Ouch. Yes, {answer}. I'll make a note of the answer, and a smaller note of the pain."
+          ],
+          "2": [
+            "{answer}, yes. I've been hit, and there is a clipboard exactly where I'd clutch.",
+            "Right again. A rat on my staff has just defected to you. It was my best rat. I hope you're pleased.",
+            "Correct. That costs me one hit point and, worse, the ability to look smug in a hood.",
+            "Yes, {answer}. Do not look smug. Smugness at this counter is licensed, and you've not applied.",
+            "I've been struck. The torch has gone out, very pointedly, to show how it feels about you being right."
+          ],
+          "3": [
+            "{answer}, correct. Something in me has cracked. I'm told it was the load-bearing part.",
+            "That went through me like a draught, only personal, and with a better memory.",
+            "A skeleton on the shelf just applauded. Correct, I suppose. I'll be having words with his estate.",
+            "Yes. I bleed a little, in a sort of beige. Do carry on, and kindly don't remark on the colour.",
+            "Right again. I've died slightly. Not the good kind, with the flowers and the sandwiches."
+          ],
+          "4": [
+            "Correct. I feel it land, which is more than I can say for anything else in years.",
+            "{answer}. Yes. A wound is at least a thing that happens to a person. I'm grateful for the reminder.",
+            "It stings. That is the only evidence that we share a clock. You are, annoyingly, correct.",
+            "Quite so. Another piece of me falls off, politely, and rolls under the slab with the others.",
+            "You're winning. The first event in this room since the stone. I've forgotten what to do with my face."
+          ]
+        },
+        "miss": {
+          "1": [
+            "Wrong, I'm afraid. {pick} is not the answer, though as guesses go, it was lovely and brave.",
+            "No. One life lost, with my regrets. Do mind the draught; that's the sound of it leaving.",
+            "Incorrect. I'm deducting a life. It's in the small print, which down here is the large print.",
+            "Not {pick}, no. Not close. I say so with enormous politeness and a small, clean smile.",
+            "Oh dear. That's a life gone, and they don't grow back. Not on this level, anyway."
+          ],
+          "2": [
+            "{pick}? Truly? The echo laughs better than I do, and it works for free.",
+            "One life gone. That was a pit trap of a guess: obvious, deep, and signposted. The ladder is extra.",
+            "That life joins the pile. The pile is labelled with your name, misspelt. I do that to everyone.",
+            "Incorrect. Do keep guessing. It is the only exercise the dungeon allows, and you do it so badly.",
+            "Alas. The right answer is in a drawer, and the key is with a rat who left in March. A life, please."
+          ],
+          "3": [
+            "Wrong. A life goes down to the dark, where it joins the others. They're not a welcoming lot.",
+            "{pick}? No. I've buried better answers in these walls, and they were wrong with more dignity.",
+            "Somewhere below, a chain rattles at your mistake. I'm told it's applause. I'm told a lot, by chains.",
+            "No, no. Not {pick}. The floor has just taken a life from you, and would like a receipt.",
+            "Mistaken again. I'd comfort you, but I'm contractually a threat, and the threat is in excellent health."
+          ],
+          "4": [
+            "Wrong. A life lost, another to follow. The arithmetic here is simple, and has always preferred the floor.",
+            "{pick} is not it. Neither is anything else. I say so as a courtesy to the answers you haven't tried.",
+            "Incorrect. A life leaves you and goes the way of everything, which is down, and then further.",
+            "No. Of course not. If answers worked in here, I'd not be in the room, and I suspect neither would you.",
+            "One life fewer. I have apologised so often that the word has gone soft, like the cheese."
+          ]
+        },
+        "win": {
+          "1": [
+            "Fine. You win. Take the {item} and go, before I'm made to sign something. And do not mention that you found me down here.",
+            "The riddles are done, and the {item} is yours. I shall have the portcullis raised and the skeletons stood down, in that order.",
+            "I yield. One {item}, wrapped, and a leaflet on the exit. It's up. It has always been up, and I resent how often I'm asked.",
+            "Take the {item}. If you meet a Mr. Rindley upstairs, do tell him I've never met him. I'm told that's the courteous thing to say."
+          ],
+          "2": [
+            "You've beaten me. Take the {item}. I'll go and lie down in the cell I've been saving for exactly this kind of afternoon.",
+            "Enough. The {item} is yours. I've never lost a duel before, apart from eleven against skeletons, which I disregard.",
+            "Here: the {item}. Please don't look at my apron, which is striped, and not at all what wardens wear. That is all I'll say.",
+            "I concede. Here's the {item}, from the treasure chest. It bit nobody, which is a compliment. It has bitten everyone else."
+          ],
+          "3": [
+            "Beaten by a customer, and not even one carrying a sword. Take the {item}. It is, I'm afraid, the story of my whole career.",
+            "Do not thank me for the {item}. Thanks are what the walls eat, and they have lately gone off their food.",
+            "You've won. Here is the {item}, pale, trembling and rare. The cheese, I mean. I have not been well since the third riddle.",
+            "Leave while I'm lucid, and take the {item}. The last time I lost, they kept me on as the example, and I've been the example ever since."
+          ],
+          "4": [
+            "You win. The {item}: a small prize at the bottom of a very large well. Take it up the stairs. They must be for something.",
+            "The {item} is yours. Victory here is merely the moment before the next dungeon, but one must still hand over the cheese.",
+            "I am now the warden of a counter nobody needs, which, when I think about it, I always was. Take the {item}.",
+            "I'll miss the riddles. In a minute I'll also miss missing them, once I have forgotten what they were. Take the {item}."
+          ]
+        },
+        "lose": {
+          "1": [
+            "That is all three lives, I'm afraid. Out you go. The portcullis comes down at once, and the stairs are a little longer going up.",
+            "No lives left, so no cheese. Do use the exit; it's the one with the light. The others are for a different kind of customer.",
+            "Alas, three mistakes and out. The rat will see you to the stairs. He is courteous, and he has been looking forward to it.",
+            "Defeat, I'm afraid. I'll pull the lever, and the floor will carry you up to the street at a speed I'd describe as brisk."
+          ],
+          "2": [
+            "You're out of lives, and so out you go. Do take a pamphlet: 'So You've Been Thrown Out Of A Dungeon'. It's very short, like your visit.",
+            "Lives spent, cheese forfeit. The portcullis will now lower. I'd hurry. It has not yet learned to tell customers from other things.",
+            "On your way up, if you meet a Mr. Rindley, tell him I've never heard of him, and that he's wearing my moustache.",
+            "You lost. Don't take it personally. I do, which is why you're being thrown out, and why the skeleton is so keen to help."
+          ],
+          "3": [
+            "Your lives are gone. The portcullis falls and the stairs will take you up. The other direction is also available, and more popular.",
+            "Out. The skeletons will see you to the stairs. If you feel anyone measuring you for a shelf, that is merely courtesy.",
+            "You are out of lives, which means no cheese, and soon no you in this room. I'd weep, but the damp has taken my tears, and charges interest.",
+            "I did say the torch wouldn't last. It hasn't. Nor has your welcome. Out you go, in the dark, which is only fair."
+          ],
+          "4": [
+            "That is your last life. The word 'shame' has been worn smooth with use, so I'll say nothing. Out you go, into a day that won't notice.",
+            "The portcullis falls. It always falls. There is no cheese, only the stairs. Do mind the step. There isn't one. I just like saying it.",
+            "You've lost, and I'll throw you out. It'll feel like an ending. In my experience it merely moves the queue to somewhere you can't see.",
+            "You'll be dragged up the stairs, by policy, and left in the world, where nobody asks riddles and nobody has the answers either."
+          ]
+        }
+      }
+    },
+    {
+      "id": "tower",
+      "name": "The Wizard's Whey Tower",
+      "place": "WHEY WIZARD TOWER",
+      "foe": "RINDLEWICK",
+      "door": "TOWER DOOR",
+      "treasure": [
+        "humboldt-fog",
+        "sage-derby",
+        "tete-de-moine",
+        "pule",
+        "moose-cheese",
+        "kalari",
+        "chhurpi",
+        "y-fenni"
+      ],
+      "lines": {
+        "send": {
+          "1": [
+            "My insurers cover me only up to the third shelf. Anything rarer lives in a tower, through the door behind the mops. Off you go, and mind the mops.",
+            "Rare cheese is handled on Thursdays by a colleague in the tower. I've never met him. Small door by the scales. Do take your time, but not here.",
+            "By-law 9: cheese over a certain age is sold above the second floor. We haven't one. The tower beyond the side door has nine. Close it quietly.",
+            "I've stamped your ticket 'Elsewhere'. It's valid only at the tower counter, through the side door, and expires at closing. I'll wave from here.",
+            "Rare cheese needs form 12-C, which exists only in a tower. The door is by the coat rack. I'll hold your place in the queue by inventing one."
+          ],
+          "2": [
+            "I've run out of ways to say no, so I'm outsourcing. Through the side door is a tower, and a man in a pointy hat with more imagination. Do be quick.",
+            "The staff here are me and the damp. For anything rare you want the tower, out the back. Its damp is, by all accounts, far better qualified.",
+            "My last inspection advised me to stop serving anyone who asks twice. You've asked twice. The tower has no inspector, only a toad. Side door, please.",
+            "Beyond the fire door lives a wizard who sells what I'm not allowed to. Terms apply. Several of the terms are curses. Do mind the stairs.",
+            "The council wants dairy and sorcery kept on separate premises. You clearly want both. The tower is through that door. I shall enjoy the quiet."
+          ],
+          "3": [
+            "I used to sell the rare ones myself, until they began asking for me by name. It's the tower for you. Side door, and please don't tell it where I am.",
+            "A door has appeared behind the mops that wasn't there yesterday. It smells of sulphur and receipts. I'd go through, if I were you. I'm glad I'm not.",
+            "My deputy went up the tower in March to ask about a refund. We hold a service for him on Thursdays. Do go up and tell him the shop's still here.",
+            "I've signed my authority over rare cheese to something in the tower, for another year. Side door, please. The stairs multiply when watched.",
+            "This shop was condemned at noon, but only for rare cheese. The tower was condemned centuries ago and is thriving. It's out the back. Wipe your feet."
+          ],
+          "4": [
+            "There's another counter through the side door. It's this counter, but higher, and it ends the same way. Do go. It'll make a change for one of us.",
+            "I'm told every counter is the same counter in a different hat. Do try the little door and see. I'd rather not know, and I'd rather you were gone.",
+            "Rarity is a question of time, and I've plenty, and none of the cheese. The tower behind that door has more of each. I'll be here regardless.",
+            "I took the ground floor of this arrangement, a wizard took the tower, and we never discuss why. Side door, please. Take all the time there is.",
+            "In the tower every question is a riddle and every answer a bill. An improvement. Go on, I need a moment alone with my dread. It's shy in company."
+          ]
+        },
+        "arrive": {
+          "1": [
+            "You step through. TOWER ROOM. A round chamber, a cheese counter, a glowing orb. Exits: down. The wizard has a very familiar moustache. Odd.",
+            "It is dark. You light nothing, but the orb does. A counter appears. So does a wizard, in a hat, with a striped apron under his robe. Hm.",
+            "You climb a spiral stair of exactly 312 steps. At the top: a counter, a cauldron, an owl. The wizard's moustache is oddly familiar.",
+            "The door shuts behind you. You are carrying: one loyalty card. You see: a wizard at a counter. He has the moustache of someone you know."
+          ],
+          "2": [
+            "You are in a damp stone room. It smells of whey and poor decisions. The wizard at the counter looks like Mr. Rindley in fancy dress.",
+            "Inventory: a coat, a dwindling hope. Exits: down (rearranged). The wizard wears Mr. Rindley's moustache and an air of mild litigation.",
+            "You climb 400 stairs. The landing is as tall as the shop. The robed man at the counter sniffs as Mr. Rindley sniffs, moustache included.",
+            "A crystal orb shows the cheese stock, and your queue, and you in it, for years. The wizard is Mr. Rindley's moustache, plus a hat."
+          ],
+          "3": [
+            "A windowless room with several opinions. The orb shows you at the back of a queue. The wizard has Mr. Rindley's moustache, and his silence.",
+            "It is dark, and the dark invoices you. An orb glows over a cheese counter. The wizard below wears a striped apron, and a familiar grief.",
+            "Items here: a skull (decorative), a toad (not), a counter. The wizard turns. The moustache is Mr. Rindley's, and has seen things since.",
+            "The stairs behind you remove themselves. Exits: unlikely. A cauldron simmers. The wizard stirring it has Mr. Rindley's posture."
+          ],
+          "4": [
+            "You are at the top. There is no further top. A counter, an orb, a wizard with a familiar moustache, waiting as if for you in particular.",
+            "Exits: none. There never were. The orb shows the tower, the shop, the tower. Behind the counter, a wizard resembles the man in the shop.",
+            "You are here. This is stated without comfort. A man in a pointed hat and a familiar moustache polishes a counter that has no purpose.",
+            "Time passes. A little, and then all of it. The one in the hat has Mr. Rindley's moustache, unchanged by anything, stairs included."
+          ]
+        },
+        "intro": {
+          "1": [
+            "Welcome, traveller. I am Rindlewick the Wise. Answer my riddles about cheese or I'll sell you nothing. The terms are posted in small type.",
+            "Good day. I am Rindlewick the Wise, and nobody else. You will face riddles about cheese. Fail, and any sale remains purely theoretical.",
+            "A customer, in a tower. How rare. You'll answer riddles about cheese, and I'll be impartial. Win, and you buy. Lose, and you don't.",
+            "Mind the rug; it's on probation. You'll be tested with cheese riddles, as the licence requires. Win, or buy nothing. Hands visible."
+          ],
+          "2": [
+            "You climbed all those stairs for cheese. Admirable, and daft. Answer my riddles or leave with nothing. I'll enjoy that enormously.",
+            "Another seeker. Do take a number: it's seven. The previous six have been reduced. Riddles first, cheese after, if there is an after.",
+            "I'm Rindlewick the Wise, not whoever you're thinking of. Answer my cheese riddles, or I sell nothing. I'll enjoy the second outcome.",
+            "Riddles. Cheese. You. The contract was signed the moment you stood on the mat. Win, and I sell. Lose, and I'm suddenly very busy."
+          ],
+          "3": [
+            "Welcome to my tower. The last customer is still here, in the walls, and chatty. Beat my cheese riddles for a sale. Lose, and join him.",
+            "I'm Rindlewick the Wise, wise enough to know you'll lose. Cheese riddles, or no sale. It gives the afternoon a purpose I'd have to invent.",
+            "Ah, a customer. Cheese riddles, and I sell nothing unless you win. Lose, and the hex is already billed. In advance. You've paid for years.",
+            "Be seated. There is no seat. Be standing, then, and be asked riddles of cheese, of rind and rot. Win, or leave empty-handed."
+          ],
+          "4": [
+            "Come in. You were expected, in the way everyone is. I'll ask riddles about cheese, as I always have. Win, and you may buy. It will not help.",
+            "I am Rindlewick the Wise. Wisdom is learning cheese riddles are all that's left. A win buys cheese, a loss buys nothing. Both are filed.",
+            "Welcome. Riddles, then cheese if you win, no cheese if you don't. I've tested both outcomes at length and found the cheese tastes the same.",
+            "Another traveller. I've greeted you a thousand ways and most hurt. Cheese riddles, then. Win, and there's cheese. Lose, and it goes on."
+          ]
+        },
+        "hit": {
+          "1": [
+            "{answer} is correct. My hat has just lost an inch of point. I shall be writing to its maker.",
+            "Right. The orb has coughed, which it only does when I've been wrong. Do carry on, if you must.",
+            "Correct. I felt that, somewhere beneath the robe. Kindly don't repeat it, or at least not quickly.",
+            "That is right. A page of my spell book has curled up in embarrassment. It's overdue anyway.",
+            "{answer}: yes. A wand in the umbrella stand has just snapped, out of what I assume is sympathy."
+          ],
+          "2": [
+            "{answer}. Correct. A lucky guess from a person in that coat. I'll go and lie in the cauldron, thank you.",
+            "Right. My staff has dropped a leaf. It's dead wood, and still found the energy to be let down.",
+            "You're correct, and the orb has shown a picture of me looking surprised. It'll be on the shelf for years.",
+            "Correct. I'd hex you, but my licence to curse lapsed at the weekend. Renewal is a forty-day process.",
+            "Right again. A spell has gone off in my sleeve. I shall not be trusting my sleeve for some time."
+          ],
+          "3": [
+            "Correct. Something in my chest has gone out, like a pilot light. It had been flickering since March.",
+            "{answer}. Right. The cauldron is murmuring my name, in the tone it keeps for things it will digest.",
+            "Correct, and the tower shudders. Far below, a former apprentice applauds with what he has left.",
+            "Yes. That is right. I felt the answer pass through me like a draught through a condemned building.",
+            "Correct. My familiar has left the room without a word. I took it personally, and then medically."
+          ],
+          "4": [
+            "{answer}. Correct. I'm wounded, and the wound changes nothing. Do keep being right. It's all there is.",
+            "Right. The orb dims, the candles shrink, and the universe cools at its usual rate. Another, please.",
+            "Quite correct. I felt something, which surprised me, as I had it removed some centuries ago.",
+            "Yes, {answer}. I'd like to say it hurts, but pain would at least have been an event.",
+            "That is right. I'll carve it on the wall beside the other things that were right and didn't help."
+          ]
+        },
+        "miss": {
+          "1": [
+            "Wrong. '{pick}' is a very confident mistake. One life, please. I'll wait while you find it.",
+            "No. The orb has turned red, which is how it says 'tut'. A life is deducted. No receipt is available.",
+            "Incorrect. I do admire the effort. I'd admire the result more. That will cost you a life.",
+            "{pick}? Bold. Wrong, but bold. A life is forfeit, and I'll add it to your tab.",
+            "Not so. The toad has made a note. He keeps a tally, and has never once rounded in your favour."
+          ],
+          "2": [
+            "Wrong. The toad is laughing, a croak he's saved for years. Do surrender a life.",
+            "No. I've a drawer for near misses, and that wasn't one. Your life goes in the other drawer.",
+            "{pick}? How tragic. How wonderful, for the toad, who had money on it. He'll be insufferable.",
+            "Wrong, by a margin the orb has chosen to replay. One life, and do try thinking next time.",
+            "I'd call that a good attempt, but I've a policy against lying to people about to lose a life."
+          ],
+          "3": [
+            "Wrong. A life slips through the floor, where the tower keeps the others. They're all so polite.",
+            "{pick}? No. Under the clause you didn't read, a life is due. I've been generous: it's only one.",
+            "Incorrect. The cauldron has wanted a wrong answer all week. It isn't fussy which. A life, kindly.",
+            "No. It's the sort of wrong that echoes down the stairs and returns as a rumour about you.",
+            "Wrong. I'd apologise, but I've felt nothing since the third floor flooded. A life, then."
+          ],
+          "4": [
+            "Wrong. I require a life. You've several, I'm told, and I assume they're all spent like this.",
+            "{pick}, no. Not that it matters. Everything is wrong given enough time, and there's plenty of it.",
+            "Incorrect. A life is taken. I'd say sorry, but the last of it went in the spring of an unrecorded year.",
+            "No. Another life, then. They renew, I'm told, though never for the same person.",
+            "Wrong, as is usual. I take a life, you take the disappointment, and the stairs take us both."
+          ]
+        },
+        "win": {
+          "1": [
+            "Correct, and conclusive. I hereby surrender the {item}. Take it quickly, before the tower reconsiders its position on losing.",
+            "I yield. {item}, as promised, rare and slightly warm from the wand drawer. Do sign the form in the corner. In ink; pencil is for ghosts.",
+            "You have beaten the wise. How inconvenient. The {item}, then, wrapped in a prophecy you will find you have already read.",
+            "Well done, and I mean that faintly. The {item} is yours. Go before my familiar starts the paperwork."
+          ],
+          "2": [
+            "Enough. I concede. Take the {item}, and with it my sincere wish that it gives you indigestion of a purely metaphysical kind.",
+            "You've won, and I must hand over the {item}. I've enchanted it to be mildly disappointing, which I trust you'll find fitting.",
+            "Fine. {item}. It's the rarest thing in the tower, bar my dignity, which left through the window around the third riddle.",
+            "You've won. Have the {item}. Should you meet a man in a shop with my moustache, don't mention this. We've never met, and it's gone well."
+          ],
+          "3": [
+            "It seems you've won. Take the {item}. It was the last thing I loved here, and I wish it a better owner than the tower.",
+            "Very well. The {item}, as the contract requires. Do read the contract on the way down. It's long, and most of it is about you.",
+            "You win, and the tower has taken it as a personal insult. Here's the {item}. Please leave before the walls finish composing their reply.",
+            "The {item}, then. I've kept it nine hundred years for a worthy customer, and hoped, quite sincerely, that none would come."
+          ],
+          "4": [
+            "You've won. Here is the {item}. Victory and defeat, it turns out, are the same cheese in different wrapping.",
+            "It will not save you, nor me, nor the tower, but the {item} will be cheese, and that, in the end, is all I ever offered.",
+            "You win. Have the {item}. I'll be here after, as I was before, as the counter is, with no one left to be wise at.",
+            "Take the {item}. In a hundred years it will be dust, and so will your gratitude, and so will this exchange, and I find that restful."
+          ]
+        },
+        "lose": {
+          "1": [
+            "You are out of lives. The floor has politely opened. Do mind the chute; it's very long, and I'm told it's insured.",
+            "That's all your lives. I've called the lift. The tower does not have one. The stairs are enchanted to carry you down instead, rapidly.",
+            "Out of lives, I see. The toad will show you out. He is slow, so he'll push, and you'll find he is surprisingly firm.",
+            "Regrettably, that's your lot. A brief spell, a puff of smoke, and you'll find yourself on the pavement. A short form will follow you down."
+          ],
+          "2": [
+            "No lives left. I've cast you out with a small flourish and an invoice for the flourish. Do mind the pavement.",
+            "That's you done. The door has opened. It is, strictly, a window on the ninth floor, but I felt a door sounded kinder. Mind the ledge.",
+            "By-law 4 requires me to eject you now, and to wave while I do it. There. The floor will do the rest.",
+            "Your final life is gone. My owl will escort you down. She has the training, and a grudge, and is quite sure which of those is relevant."
+          ],
+          "3": [
+            "Finished. A spell has removed you from the building, and from several records. Do not come back. There is no back.",
+            "Lives exhausted. The tower exhales, as for the others, and you leave on the breath. I'm told it's like being sneezed by an old building.",
+            "Your lives are spent. The lift is on its way. There has never been a lift. Something is coming up the shaft regardless. Do leave.",
+            "That's the end. The toad will see you out and then, to be thorough, see you off. He's a good toad, in the way a drain is a good drain."
+          ],
+          "4": [
+            "You've no lives left. The stairs will now carry you out. They've done it before, and they don't mind, which I find the worst of it.",
+            "Lives: none. A trapdoor opens beneath you. It leads to the shop, which leads to the tower, which leads here. Do mind the loop.",
+            "That is your last life. A spell will now remove you from the tower, a courtesy, as it implies there is somewhere that isn't the tower.",
+            "You lose. The spell is a small one, because the wise know how little it takes. The room will not notice. Nor will anything else."
+          ]
+        }
+      }
+    }
+  ]
+}
