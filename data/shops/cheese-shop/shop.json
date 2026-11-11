@@ -13,6 +13,7 @@
       "excuses-level1.json",
       "excuses-level2.json",
       "excuses-level3.json",
+      "excuses-level4.json",
       "excuses-cheese.json"
     ],
     "excuseParts": "excuse-parts.json",
@@ -38,7 +39,8 @@
     "minRequestIndex": 2
   },
   "excuses": {
-    "levelThresholds": [0.34, 0.67],
+    "levelThresholds": [0.2, 0.4, 0.6],
+    "withinRoundWeight": 0.3,
     "itemSpecificChance": 0.85
   }
 }

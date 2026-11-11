@@ -556,6 +556,653 @@
       "pitch": "Hatherleigh Blue: Devon cow's-milk blue, pierced at two weeks and cellar-matured for twelve. Dense and moist, with a bold blue bite and a mineral finish.",
       "explanation": "Invented! Follows Devon 'place + Blue' names like Beenleigh Blue. Hatherleigh is a Devon town, but no such cheese exists.",
       "verification": "Searched the web for \"Hatherleigh Blue\" cheese and checked Wikipedia lists of cheeses (general, British, French, Italian, Spanish, Swiss, Irish, Dutch, German, Norwegian, American) on 2026-11-10: no cheese of that name found; results showed only the different, real Beenleigh Blue."
+    },
+    {
+      "id": "castelmagno",
+      "name": "Castelmagno",
+      "real": true,
+      "cheeseId": "castelmagno",
+      "pitch": "Castelmagno: Piedmontese cheese of the Valle Grana, made from cow's milk, sometimes with a little sheep's or goat's. Crumbly ivory paste with bluish-green veins.",
+      "explanation": "Real! Its earliest known mention is an arbitration of 1277 over pastures, which made Castelmagno pay cheeses yearly to the Marquis of Saluzzo. It has been an EU PDO since 1996.",
+      "sources": [
+        "https://en.wikipedia.org/wiki/Castelmagno_cheese",
+        "https://www.cheese.com/castelmagno/"
+      ]
+    },
+    {
+      "id": "cancoillotte",
+      "name": "Cancoillotte",
+      "real": true,
+      "cheeseId": "cancoillotte",
+      "pitch": "Cancoillotte: Runny Franche-Comte cheese made by melting metton, a ripened skimmed-milk curd, with a little water, butter and salt. Under 15% fat; served warm or cold.",
+      "explanation": "Real! It won EU protected geographical indication status in May 2022. Legend places its birth in Oyrieres in the 16th century; its name is usually traced to 'coille', a local word for to curdle.",
+      "sources": [
+        "https://en.wikipedia.org/wiki/Cancoillotte",
+        "https://fr.wikipedia.org/wiki/Cancoillotte",
+        "https://www.republicain-lorrain.fr/votre-journal-et-vous/2025/03/26/quelles-sont-les-origines-de-la-cancoillotte"
+      ]
+    },
+    {
+      "id": "salers",
+      "name": "Salers",
+      "real": true,
+      "cheeseId": "salers",
+      "pitch": "Salers: Raw cow's-milk cheese of the Cantal uplands, made only from 15 April to 15 November while the herd grazes. Made in a wooden gerle; wheels weigh 35 to 50 kg.",
+      "explanation": "Real! Salers has been an AOC since 1961 and an EU AOP since 1996. It is a close cousin of Cantal, but Salers is made only in the grazing season, while Cantal is made all year.",
+      "sources": [
+        "https://en.wikipedia.org/wiki/Salers_cheese",
+        "https://www.produits-laitiers-aop.fr/produits/salers/"
+      ]
+    },
+    {
+      "id": "laguiole",
+      "name": "Laguiole",
+      "real": true,
+      "cheeseId": "laguiole",
+      "pitch": "Laguiole: Raw-milk cheese of the Aubrac plateau, made from Simmental or Aubrac cows' milk. Big tomes of up to 50 kg carry a bull and the name moulded into the rind.",
+      "explanation": "Real! Laguiole has been an AOC since 1961 and an EU AOP since 1996. Its fresh tome is a key ingredient of aligot, the Aubrac speciality.",
+      "sources": [
+        "https://en.wikipedia.org/wiki/Laguiole_cheese",
+        "https://www.produits-laitiers-aop.fr/produits/laguiole/"
+      ]
+    },
+    {
+      "id": "brocciu",
+      "name": "Brocciu",
+      "real": true,
+      "cheeseId": "brocciu",
+      "pitch": "Brocciu: Corsican cheese made from whey enriched with ewe's or goat's milk, the froth ladled by hand into small moulds. Eaten fresh, or aged as brocciu passu.",
+      "explanation": "Real! Brocciu won its AOC in 1998 and EU AOP status in 2003; it was the first Corsican livestock product to be certified. The whey and milk are heated to 80-90 C.",
+      "sources": [
+        "https://en.wikipedia.org/wiki/Brocciu",
+        "https://www.produits-laitiers-aop.fr/produits/brocciu/",
+        "https://www.cheese.com/brocciu/"
+      ]
+    },
+    {
+      "id": "afuega-l-pitu",
+      "name": "Afuega'l Pitu",
+      "real": true,
+      "cheeseId": "afuega-l-pitu",
+      "pitch": "Afuega'l Pitu: Asturian cow's-milk cheese with a sticky lactic paste, drained in a cloth bag or a cone-shaped mould like a bishop's mitre. The red version has paprika.",
+      "explanation": "Real! Its Asturian name is glossed 'strangle the chicken' or 'choke the throat'. It is one of four Asturian cheeses with EU PDO status, with Cabrales, Gamoneu and Casin.",
+      "sources": [
+        "https://en.wikipedia.org/wiki/Afuega%27l_pitu",
+        "https://www.cheese.com/afuegal-pitu/"
+      ]
+    },
+    {
+      "id": "gamoneu",
+      "name": "Gamonéu",
+      "real": true,
+      "cheeseId": "gamoneu",
+      "pitch": "Gamonéu: Lightly smoked Asturian cheese of cow's, goat's and sheep's milk, with a thin rind patched brown, red, green and blue. Made as del Puertu or del Valle.",
+      "explanation": "Real! The summer 'del Puertu' version is made in huts in the high Picos de Europa and is much rarer than 'del Valle', made all year. The cheese has held EU PDO status since 2003.",
+      "sources": [
+        "https://en.wikipedia.org/wiki/Gamon%C3%A9u_cheese",
+        "https://www.cheese.com/gamoneu/"
+      ]
+    },
+    {
+      "id": "dorset-blue-vinney",
+      "name": "Dorset Blue Vinney",
+      "real": true,
+      "cheeseId": "dorset-blue-vinney",
+      "pitch": "Dorset Blue Vinney: Hard, crumbly blue cow's-milk cheese from Sturminster Newton, traditionally made with butter-skimmed milk. 'Vinney' comes from an old word for mould.",
+      "explanation": "Real! Production almost died out after the Second World War until Michael Davies revived the recipe at Woodbridge Farm in the early 1980s. It is still made on that farm.",
+      "sources": [
+        "https://en.wikipedia.org/wiki/Dorset_Blue_Vinney",
+        "https://www.dorsetblue.com/history",
+        "https://www.cheese.com/dorset-blue-vinney/"
+      ]
+    },
+    {
+      "id": "berkswell",
+      "name": "Berkswell",
+      "real": true,
+      "cheeseId": "berkswell",
+      "pitch": "Berkswell: Hard raw ewe's-milk cheese once made at Ram Hall Farm in the West Midlands, moulded in colanders into a flying-saucer shape. Likened to a mature pecorino.",
+      "explanation": "Real! The Fletcher family made it from their own sheep from 1989 until Ram Hall closed in 2023. It was named Supreme Champion at the Artisan Cheese Awards in 2017.",
+      "sources": [
+        "https://en.wikipedia.org/wiki/Berkswell_Cheese",
+        "https://gff.co.uk/articles/2023/10/berkswell-production-ceased-as-ram-hall-and-its-herd-move-on/"
+      ]
+    },
+    {
+      "id": "yorkshire-blue",
+      "name": "Yorkshire Blue",
+      "real": true,
+      "cheeseId": "yorkshire-blue",
+      "pitch": "Yorkshire Blue: Creamy, sweet, mild cow's-milk blue made by Shepherds Purse from pasteurised milk. Each cheese is turned by hand weekly during eight weeks of maturing.",
+      "explanation": "Real! Launched in 1995, it revived blue cheesemaking in Yorkshire after decades. It won Best English Cheese at the 2018 International Cheese & Dairy Awards.",
+      "sources": [
+        "https://www.shepherdspurse.co.uk/products/yorkshire-blue",
+        "https://www.cheese.com/yorkshire-blue/"
+      ]
+    },
+    {
+      "id": "lymeswold",
+      "name": "Lymeswold",
+      "real": true,
+      "cheeseId": "lymeswold",
+      "pitch": "Lymeswold: Soft, mild blue cheese with an edible white rind, much like a Brie. Launched in 1982 and hailed as the first new English cheese in 200 years.",
+      "explanation": "Real! Dairy Crest made it from 1982 to 1992, in Somerset and Cheshire. Its invented name was probably inspired by Wymeswold; abroad it was sold as Westminster Blue.",
+      "sources": [
+        "https://en.wikipedia.org/wiki/Lymeswold_cheese",
+        "https://www.foodsofengland.info/lymeswoldcheese.html"
+      ]
+    },
+    {
+      "id": "lanark-blue",
+      "name": "Lanark Blue",
+      "real": true,
+      "cheeseId": "lanark-blue",
+      "pitch": "Lanark Blue: Creamy, semi-soft Lanarkshire blue made by hand from the milk of the farm's own Lacaune ewes and pierced during ageing. Ripe in winter, fresher in summer.",
+      "explanation": "Real! Humphrey Errington has made it since 1985, and it was hailed as the first new Scottish blue cheese in centuries. It is made from his own flock's milk.",
+      "sources": [
+        "https://en.wikipedia.org/wiki/Lanark_Blue",
+        "https://www.erringtoncheese.co.uk/farm-shop/p/lanark-blue",
+        "https://www.cheese.com/lanark-blue/"
+      ]
+    },
+    {
+      "id": "caboc",
+      "name": "Caboc",
+      "real": true,
+      "cheeseId": "caboc",
+      "pitch": "Caboc: Scottish cream cheese made from double cream without rennet, shaped into a log and rolled in pinhead oatmeal. Smooth and pale yellow, served with oatcakes.",
+      "explanation": "Real! It has medieval Highland roots and is one of Scotland's oldest cheeses still made. It is still rolled by hand today by HF Cheeses.",
+      "sources": [
+        "https://en.wikipedia.org/wiki/Caboc",
+        "https://hf-cheeses.com/products/caboc",
+        "https://www.cheese.com/caboc/"
+      ]
+    },
+    {
+      "id": "bitto",
+      "name": "Bitto",
+      "real": true,
+      "cheeseId": "bitto",
+      "pitch": "Bitto: Valtellina alpine cheese of raw cow's milk, with up to 10% goat's milk, made in copper cauldrons at high pastures. Concave-sided wheels, aged at least 70 days.",
+      "explanation": "Real! Bitto is named after a torrent in Sondrio province and is documented since at least the early 1600s. It has been an EU DOP cheese since 1996.",
+      "sources": [
+        "https://it.wikipedia.org/wiki/Bitto_(formaggio)",
+        "https://www.agraria.org/prodottitipici/bittobranzi.php"
+      ]
+    },
+    {
+      "id": "handkase",
+      "name": "Handkäse",
+      "real": true,
+      "cheeseId": "handkase",
+      "pitch": "Handkäse: Sour-milk cheese of southern Hesse, formed by hand into translucent yellow rounds. Pungent and tangy, very low in fat, often marinated with onions and caraway.",
+      "explanation": "Real! Served as 'Handkas mit Musik', marinated in vinegar, oil and onions, it is traditionally paired with Apfelwein. Hessischer Handkase has EU protected geographical indication status.",
+      "sources": [
+        "https://en.wikipedia.org/wiki/Handk%C3%A4se",
+        "https://www.cheese.com/handkase/"
+      ]
+    },
+    {
+      "id": "schabziger",
+      "name": "Schabziger",
+      "real": true,
+      "cheeseId": "schabziger",
+      "pitch": "Schabziger: Hard green cone from the Canton of Glarus, pressed from skimmed-milk whey curd flavoured with blue fenugreek. Cones weigh about 100 g and hold under 3% fat.",
+      "explanation": "Real! In 1463 Glarus law set quality rules and an origin stamp for it; makers call it Switzerland's oldest branded product. In the US it is sold as Sap Sago.",
+      "sources": [
+        "https://en.wikipedia.org/wiki/Schabziger",
+        "https://www.cheese.com/schabziger/",
+        "https://schabziger.ch/en/schabziger-book-new-edition-2019/"
+      ]
+    },
+    {
+      "id": "cougar-gold",
+      "name": "Cougar Gold",
+      "real": true,
+      "cheeseId": "cougar-gold",
+      "pitch": "Cougar Gold: a sharp white cheddar sold only in 30-ounce tins from a creamery in Pullman, Washington. Aged at least a year, nutty, and it keeps sharpening in the can.",
+      "explanation": "Real! Washington State University began canning cheese in the 1940s with American Can Company funding, and named it for Dr Norman Golding. It won gold at the 2006 World Cheese Awards.",
+      "sources": [
+        "https://en.wikipedia.org/wiki/Cougar_Gold",
+        "https://www.kuow.org/food/2023-09-21/at-75-cougar-gold-canned-cheese-is-still-a-local-favorite"
+      ]
+    },
+    {
+      "id": "pyengana-cheddar",
+      "name": "Pyengana Cheddar",
+      "real": true,
+      "cheeseId": "pyengana-cheddar",
+      "pitch": "Pyengana Cheddar: A cloth-matured farmhouse cheddar from north-east Tasmania, kept in a cave-like cellar the dairy says is cooled via a 1 km tunnel. Creamy, crumbly.",
+      "explanation": "Real! Pyengana Dairy says it was founded in 1992 by fourth-generation dairy farmer Jon Healey, and that farmers in the valley have made cheese for over 130 years.",
+      "sources": [
+        "https://pyenganadairy.com.au/collections/frontpage",
+        "https://en.wikipedia.org/wiki/Pyengana"
+      ]
+    },
+    {
+      "id": "creole-cream-cheese",
+      "name": "Creole Cream Cheese",
+      "real": true,
+      "cheeseId": "creole-cream-cheese",
+      "pitch": "Creole Cream Cheese: a farmer cheese from New Orleans, set from skim milk and buttermilk with a little rennet. Mild, slightly tart, slightly sweet, served with cream.",
+      "explanation": "Real! Slow Food lists it in its Ark of Taste. Made in Louisiana since the 1800s by people of French descent, it was nearly lost before dairies such as Mauthe's helped revive it.",
+      "sources": [
+        "https://en.wikipedia.org/wiki/Creole_cream_cheese",
+        "https://www.fondazioneslowfood.com/en/ark-of-taste-slow-food/creole-cream-cheese/"
+      ]
+    },
+    {
+      "id": "liederkranz",
+      "name": "Liederkranz",
+      "real": true,
+      "cheeseId": "liederkranz",
+      "pitch": "Liederkranz: Cow's milk cheese created by Emil Frey in Monroe, New York, around 1891. Semisoft pale paste under an edible golden crust, a smear-ripened Limburger style.",
+      "explanation": "Real! Named for a New York singing society, it moved to Van Wert, Ohio in 1926 and was withdrawn in 1985. It was revived in 2010 by DCI Cheese of Wisconsin.",
+      "sources": [
+        "https://en.wikipedia.org/wiki/Liederkranz_cheese",
+        "https://cheeseunderground.com/2010/03/25/the-rebirth-of-liederkranz/"
+      ]
+    },
+    {
+      "id": "oka",
+      "name": "Oka",
+      "real": true,
+      "cheeseId": "oka",
+      "pitch": "Oka: A semi-soft washed-rind cow's milk cheese first made by Trappist monks at Oka abbey, Quebec. Copper-orange rind, buttery and nutty; the Classic is aged 60+ days.",
+      "explanation": "Real! Brother Alphonse Juin arrived in 1893 with a Port-du-Salut recipe and adapted it. It won first prize at that year's Montreal Exhibition; Agropur took over production in 1981.",
+      "sources": [
+        "https://en.wikipedia.org/wiki/Oka_(cheese)",
+        "https://www.theglobeandmail.com/life/food-and-wine/food-trends/oka-the-making-of-a-canadian-classic/article4171296/"
+      ]
+    },
+    {
+      "id": "leipajuusto",
+      "name": "Leipäjuusto",
+      "real": true,
+      "cheeseId": "leipajuusto",
+      "pitch": "Leipäjuusto: A Finnish fresh cheese traditionally made from cow's colostrum, pressed into flat discs and baked until spotted brown. It squeaks against the teeth.",
+      "explanation": "Real! Traditionally dried rock-hard to keep for years, then warmed over a fire to soften. The Swedish name, kaffeost, means coffee cheese; it is often served with cloudberry jam.",
+      "sources": [
+        "https://en.wikipedia.org/wiki/Bread_cheese",
+        "https://www.cheese.com/leipajuusto/"
+      ]
+    },
+    {
+      "id": "pultost",
+      "name": "Pultost",
+      "real": true,
+      "cheeseId": "pultost",
+      "pitch": "Pultost: A Norwegian soft cheese of skimmed sour milk, set without rennet and flavoured with caraway. Traditionally made on mountain farms; it can mature up to a year.",
+      "explanation": "Real! A Slow Food Presidium protects the pultost of Hedmark and Oppland. It is low in fat and traditionally eaten with boiled potatoes or on flatbread.",
+      "sources": [
+        "https://en.wikipedia.org/wiki/Pultost",
+        "https://www.fondazioneslowfood.com/en/slow-food-presidia/hedmark-and-oppland-counties-pultost/"
+      ]
+    },
+    {
+      "id": "moose-cheese",
+      "name": "Moose Cheese",
+      "real": true,
+      "cheeseId": "moose-cheese",
+      "pitch": "Moose Cheese: Made in Bjurholm, Sweden, from the milk of just three moose, which give only a few litres per milking. Output has been reported at about 300 kg a year.",
+      "explanation": "Real! It is made at Algens Hus (Elk House) by Christer and Ulla Johansson, and press reports put its price at up to about $500 a pound.",
+      "sources": [
+        "https://en.wikipedia.org/wiki/Moose_cheese",
+        "https://www.atlasobscura.com/places/moose-cheese-algens-hus-sweden"
+      ]
+    },
+    {
+      "id": "janu-siers",
+      "name": "Jāņu siers",
+      "real": true,
+      "cheeseId": "janu-siers",
+      "pitch": "Jāņu siers: a Latvian curd cheese for the summer solstice, flavoured with caraway and enriched with eggs and butter. Soft, slightly grainy, up to 30 cm across.",
+      "explanation": "Real! It is an EU Traditional Speciality Guaranteed product, registered by Commission Implementing Regulation (EU) 2015/2045 of 13 November 2015.",
+      "sources": [
+        "https://en.wikipedia.org/wiki/J%C4%81%C5%86u_siers",
+        "https://www.legislation.gov.uk/eur/2015/2045"
+      ]
+    },
+    {
+      "id": "dangke",
+      "name": "Dangke",
+      "real": true,
+      "cheeseId": "dangke",
+      "pitch": "Dangke: a soft cottage-style cheese from Enrekang, South Sulawesi, made by heating cow or buffalo milk with papaya sap. Brined overnight, then wrapped in banana leaves.",
+      "explanation": "Real! In Enrekang it is served as a high-protein side dish, and surplus is sold in markets as far afield as Makassar. It can also be fried or grilled.",
+      "sources": [
+        "https://en.wikipedia.org/wiki/Dangke",
+        "https://arccarticles.s3.amazonaws.com/PublishedArticle/Final-attachment-published-AF-882-6089603e9087340b9bdcbbb1.pdf"
+      ]
+    },
+    {
+      "id": "rubing",
+      "name": "Rubing",
+      "real": true,
+      "cheeseId": "rubing",
+      "pitch": "Rubing: a firm, fist-sized white cake from Yunnan, China, traditionally of goat's milk curdled with a souring agent. It does not melt, so it is sliced and fried.",
+      "explanation": "Real! The name means milk cake, and the Bai call it youdbap, goat's milk. Made by the Bai and Sani peoples, it tastes a little like mozzarella if eaten raw.",
+      "sources": [
+        "https://en.wikipedia.org/wiki/Rubing",
+        "https://web.archive.org/web/20171202045840/http://www.ethnorema.it/pdf/numero%201/BRYAN%20ALLEN%20and%20SILVIA%20ALLEN.pdf"
+      ]
+    },
+    {
+      "id": "kesong-puti",
+      "name": "Kesong Puti",
+      "real": true,
+      "cheeseId": "kesong-puti",
+      "pitch": "Kesong Puti: a soft, unaged white cheese of carabao (water buffalo) milk, curdled with vinegar or rennet. Wrapped in banana leaves, creamy, mildly salty, faintly sour.",
+      "explanation": "Real! The name is Tagalog for white cheese. Slow Food lists the Santa Cruz, Laguna version in its Ark of Taste and says only four families keep making it.",
+      "sources": [
+        "https://en.wikipedia.org/wiki/Kesong_puti",
+        "https://www.fondazioneslowfood.com/en/ark-of-taste-slow-food/kesong-puti/"
+      ]
+    },
+    {
+      "id": "warankasi",
+      "name": "Warankasi",
+      "real": true,
+      "cheeseId": "warankasi",
+      "pitch": "Warankasi: A soft white Nigerian cheese set from cow's milk with sodom apple plant extract and traditionally sold in its whey. Unrefrigerated, it keeps two or three days.",
+      "explanation": "Real! Traditionally made by Fulani herders and sold as street food across Nigeria; wara is Yoruba for milk. Frying, drying or chilling extend its shelf life but often change its taste.",
+      "sources": [
+        "https://en.wikipedia.org/wiki/Warankasi",
+        "https://theconversation.com/nigerias-popular-wara-cheese-has-a-short-shelf-life-weve-found-a-way-to-keep-it-fresh-for-longer-220968"
+      ]
+    },
+    {
+      "id": "lighvan",
+      "name": "Lighvan",
+      "real": true,
+      "cheeseId": "lighvan",
+      "pitch": "Lighvan: a raw sheep's milk cheese from the village of Liqvan in north-west Iran, made without starter. Cut in large blocks, it ripens about three months in brine.",
+      "explanation": "Real! Studies of its ripening use raw Moghani sheep's milk, curd drained in cotton bags and 90 days under brine. It is often eaten at breakfast with bread.",
+      "sources": [
+        "https://en.wikipedia.org/wiki/Lighvan_cheese",
+        "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC4190257/"
+      ]
+    },
+    {
+      "id": "nabulsi",
+      "name": "Nabulsi",
+      "real": true,
+      "cheeseId": "nabulsi",
+      "pitch": "Nabulsi: A white brined cheese named for Nablus, traditionally of sheep's or goat's milk. Curds are pressed, boiled and stored in brine flavoured with mahleb and mastic.",
+      "explanation": "Real! It is the traditional cheese for knafeh, a Middle Eastern dessert, and is often desalted by soaking in water before use.",
+      "sources": [
+        "https://en.wikipedia.org/wiki/Nabulsi_cheese",
+        "https://www.cheese.com/nabulsi/"
+      ]
+    },
+    {
+      "id": "sulguni",
+      "name": "Sulguni",
+      "real": true,
+      "cheeseId": "sulguni",
+      "pitch": "Sulguni: A Georgian stretched-curd cheese of cow, buffalo or goat milk, kneaded in very hot water and folded into dense, elastic layers that peel apart. Moderately salty.",
+      "explanation": "Real! Sulguni has been a registered Georgian geographical indication (no. 10) since 24 January 2012. It may be sold fresh, dried, aged or smoked, the smoked kind golden-brown outside.",
+      "sources": [
+        "https://en.wikipedia.org/wiki/Sulguni",
+        "https://assets.publishing.service.gov.uk/media/6414673a8fa8f5556db0a94f/Sulguni.pdf",
+        "https://www.cheese.com/sulguni/"
+      ]
+    },
+    {
+      "id": "lisnagry",
+      "name": "Lisnagry",
+      "real": false,
+      "pitch": "Lisnagry: raw cow's milk farmhouse cheese from County Limerick, pressed in small wheels and matured six months. Firm and buttery, with a nutty, faintly sweet finish.",
+      "explanation": "Invented! A single-word Irish place name in the style of Durrus or Gubbeen. No cheese is sold as Lisnagry. You may be thinking of Coolea, another Irish farmhouse cheese.",
+      "verification": "Searched the web for \"Lisnagry\" cheese and checked Wikipedia lists of cheeses (general, British, Irish) and cheese.com on 2026-11-11: no cheese of that name found."
+    },
+    {
+      "id": "glen-lednock",
+      "name": "Glen Lednock",
+      "real": false,
+      "pitch": "Glen Lednock: hard sheep's-milk cheese from Perthshire, pressed in 4 kg wheels and matured nine months. Dense and flaky, with a toasted-nut and caramel flavour.",
+      "explanation": "Invented! A Scottish place-name cheese in the manner of Lanark Blue or Strathdon Blue. No cheese is sold as Glen Lednock. You may be thinking of Dunlop or Lanark Blue.",
+      "verification": "Searched the web for \"Glen Lednock\" cheese and checked Wikipedia lists of cheeses (general, British, Scottish category) and cheese.com on 2026-11-11: no cheese of that name found."
+    },
+    {
+      "id": "mallerstang",
+      "name": "Mallerstang",
+      "real": false,
+      "pitch": "Mallerstang: Cumbrian farmhouse cheese from raw cow's milk, bound in cloth and matured eight to ten months. Crumbly and tangy, with a clean, grassy edge.",
+      "explanation": "Invented! A single-word dale name in the style of Swaledale or Wensleydale. No cheese is sold as Mallerstang. You may be thinking of Swaledale cheese.",
+      "verification": "Searched the web for \"Mallerstang\" cheese and checked Wikipedia lists of cheeses (general, British, English category) and cheese.com on 2026-11-11: no cheese of that name found."
+    },
+    {
+      "id": "caws-rhosgoch",
+      "name": "Caws Rhosgoch",
+      "real": false,
+      "pitch": "Caws Rhosgoch: farmhouse cow's milk cheese from Powys, lightly pressed and aged ten weeks. Moist and crumbly, with a lemony freshness and a gentle salty finish.",
+      "explanation": "Invented! A Welsh 'Caws + place' name in the style of Caws Cenarth. No cheese is sold as Caws Rhosgoch. You may be thinking of Caerphilly, which it resembles.",
+      "verification": "Searched the web for \"Caws Rhosgoch\" cheese and checked Wikipedia lists of cheeses (general, British, Welsh category) and cheese.com on 2026-11-11: no cheese of that name found."
+    },
+    {
+      "id": "pave-de-montauriol",
+      "name": "Pavé de Montauriol",
+      "real": false,
+      "pitch": "Pavé de Montauriol: square washed-rind cow's milk cheese from the Pyrenees foothills, matured five weeks. Orange rind, supple paste and a savoury, lightly meaty flavour.",
+      "explanation": "Invented! A 'Pave de + place' name in the style of Pave d'Affinois. No cheese is sold as Pave de Montauriol. You may be thinking of Pont-l'Eveque.",
+      "verification": "Searched the web for \"Pavé de Montauriol\" cheese and checked Wikipedia lists of cheeses (general, French) and cheese.com on 2026-11-11: no cheese of that name found."
+    },
+    {
+      "id": "buchette-de-rochebrune",
+      "name": "Bûchette de Rochebrune",
+      "real": false,
+      "pitch": "Bûchette de Rochebrune: small goat's milk log from the Drome, lactic-set and ripened ten days under a bloomy rind. Moist, chalky core with a light lemony tang.",
+      "explanation": "Invented! A 'Buchette de + place' name in the style of the Loire goat logs such as Sainte-Maure de Touraine. No cheese is sold as Buchette de Rochebrune.",
+      "verification": "Searched the web for \"Bûchette de Rochebrune\" cheese and checked Wikipedia lists of cheeses (general, French) and cheese.com on 2026-11-11: no cheese of that name found."
+    },
+    {
+      "id": "brique-de-bellegarde",
+      "name": "Brique de Bellegarde",
+      "real": false,
+      "pitch": "Brique de Bellegarde: rectangular cow's milk cheese from the Ain, surface-ripened for four weeks. Thin white bloom, creamy edge and a mild mushroom and cream flavour.",
+      "explanation": "Invented! A 'Brique de + place' name in the style of Brique du Forez. No cheese is sold as Brique de Bellegarde. You may be thinking of Saint-Felicien or Brie.",
+      "verification": "Searched the web for \"Brique de Bellegarde\" cheese and checked Wikipedia lists of cheeses (general, French) and cheese.com on 2026-11-11: no cheese of that name found."
+    },
+    {
+      "id": "provola-di-cervara",
+      "name": "Provola di Cervara",
+      "real": false,
+      "pitch": "Provola di Cervara: pasta filata cow's milk cheese from the Aniene valley in Lazio, hand-spun, lightly smoked and matured three weeks. Firm, springy, sweet and smoky.",
+      "explanation": "Invented! A 'Provola di + place' name in the style of Provola dei Nebrodi. No cheese is sold as Provola di Cervara. You may be thinking of Scamorza or Provolone.",
+      "verification": "Searched the web for \"Provola di Cervara\" cheese and checked Wikipedia lists of cheeses (general, Italian) and cheese.com on 2026-11-11: no cheese of that name found."
+    },
+    {
+      "id": "formatge-de-vallfosca",
+      "name": "Formatge de Vallfosca",
+      "real": false,
+      "pitch": "Formatge de Vallfosca: Pyrenean cow's milk cheese from Catalonia, made with raw milk, pressed and matured three months. Smooth ivory paste, buttery and slightly tangy.",
+      "explanation": "Invented! A Catalan 'Formatge de + valley' name in the style of Formatge de l'Alt Urgell i la Cerdanya. No cheese is sold as Formatge de Vallfosca; Vall Fosca is only a Pyrenean valley.",
+      "verification": "Searched the web for \"Formatge de Vallfosca\" cheese and checked Wikipedia lists of cheeses (general, Spanish) and cheese.com on 2026-11-11: no cheese of that name found."
+    },
+    {
+      "id": "queijo-da-serra-do-marao",
+      "name": "Queijo da Serra do Marão",
+      "real": false,
+      "pitch": "Queijo da Serra do Marão: raw sheep's milk cheese from northern Portugal, curdled with thistle and matured two months. Soft, buttery paste with a herbal edge.",
+      "explanation": "Invented! A 'Queijo da Serra' name in the style of Queijo da Serra da Estrela, with a different mountain. No cheese is sold under this name. Think of Serra da Estrela.",
+      "verification": "Searched the web for \"Queijo da Serra do Marão\" cheese and checked Wikipedia lists of cheeses (general, Spanish, Portuguese category) and cheese.com on 2026-11-11: no cheese of that name found."
+    },
+    {
+      "id": "hollow-pine-tomme",
+      "name": "Hollow Pine Tomme",
+      "real": false,
+      "pitch": "Hollow Pine Tomme: raw cow's milk tomme from the Cascade foothills, aged four months on cedar boards. Grey natural rind, dense paste, mushroom and hazelnut notes.",
+      "explanation": "Invented! An American 'place + Tomme' name in the style of small-creamery tommes from Vermont and Oregon. No cheese is sold as Hollow Pine Tomme. Think of Tomme de Savoie.",
+      "verification": "Searched the web for \"Hollow Pine Tomme\" cheese and checked Wikipedia lists of cheeses (general, American) and cheese.com on 2026-11-11: no cheese of that name found."
+    },
+    {
+      "id": "tatamagouche-clothbound",
+      "name": "Tatamagouche Clothbound",
+      "real": false,
+      "pitch": "Tatamagouche Clothbound: cheddar from Nova Scotia's north shore, made with raw cow's milk, bandaged in cloth and matured a year. Dense and flaky, savoury and brothy.",
+      "explanation": "Invented! A Canadian 'place + Clothbound' name in the style of Avonlea Clothbound Cheddar. No cheese is sold as Tatamagouche Clothbound. Think of Avonlea or Cheddar.",
+      "verification": "Searched the web for \"Tatamagouche Clothbound\" cheese and checked Wikipedia lists of cheeses (general, American, Canadian category) and cheese.com on 2026-11-11: no cheese of that name found."
+    },
+    {
+      "id": "strathbogie-cheddar",
+      "name": "Strathbogie Cheddar",
+      "real": false,
+      "pitch": "Strathbogie Cheddar: cow's milk cheddar from the Strathbogie Ranges in Victoria, hand-cheddared and matured fourteen months. Firm and crumbly, with a sharp, nutty tang.",
+      "explanation": "Invented! A 'place + Cheddar' name in the style of Pyengana Cheddar or Maffra Cheddar. No cheese is sold as Strathbogie Cheddar. You may be thinking of Pyengana.",
+      "verification": "Searched the web for \"Strathbogie Cheddar\" cheese and checked Wikipedia lists of cheeses (general, Australian category) and cheese.com on 2026-11-11: no cheese of that name found."
+    },
+    {
+      "id": "hokonui-gold",
+      "name": "Hokonui Gold",
+      "real": false,
+      "pitch": "Hokonui Gold: semi-hard cow's milk cheese from Southland, New Zealand, washed-curd and matured six months. Smooth golden paste, sweet, buttery and gently nutty.",
+      "explanation": "Invented! A 'place + Gold' name in the style of Livingstone Gold. No cheese is sold as Hokonui Gold. You may be thinking of Gouda, which it resembles.",
+      "verification": "Searched the web for \"Hokonui Gold\" cheese and checked Wikipedia lists of cheeses (general, New Zealand category) and cheese.com on 2026-11-11: no cheese of that name found."
+    },
+    {
+      "id": "stracchino-dellisola-comacina",
+      "name": "Stracchino dell'Isola Comacina",
+      "real": false,
+      "pitch": "Stracchino dell'Isola Comacina: soft cow's milk cheese from the Lario shore of Lake Como, ripened eight days. Rindless, creamy and slightly acidic, fresh and milky.",
+      "explanation": "Invented! A 'Stracchino di + place' name in the style of the Lombard Crescenza and Stracchino family. No cheese is sold as Stracchino dell'Isola Comacina. Think of Crescenza.",
+      "verification": "Searched the web for \"Stracchino dell'Isola Comacina\" cheese and checked Wikipedia lists of cheeses (general, Italian) and cheese.com on 2026-11-11: no cheese of that name found."
+    },
+    {
+      "id": "cacio-di-cupramontana",
+      "name": "Cacio di Cupramontana",
+      "real": false,
+      "pitch": "Cacio di Cupramontana: sheep's milk cheese from the Verdicchio hills near Jesi, pressed and matured three months in a cellar. Pale firm paste, sweet and nutty.",
+      "explanation": "Invented! A 'Cacio di + place' name in the style of Cacio di Roma. No cheese is sold as Cacio di Cupramontana. You may be thinking of Casciotta d'Urbino, a real cheese from the Marche.",
+      "verification": "Searched the web for \"Cacio di Cupramontana\" cheese and checked Wikipedia lists of cheeses (general, Italian) and cheese.com on 2026-11-11: no cheese of that name found."
+    },
+    {
+      "id": "matrai-gomolya",
+      "name": "Mátrai Gomolya",
+      "real": false,
+      "pitch": "Mátrai Gomolya: Hungarian sheep's-milk gomolya from the Matra hills, drained in cloth and lightly smoked over beech. Soft, crumbly and tangy, with a mild smoky edge.",
+      "explanation": "Invented! A 'place + gomolya' name in the style of Hungarian cheese names such as Trappista or Karavan. No cheese is sold under this name; gomolya is only a generic curd-cheese word.",
+      "verification": "Searched the web for \"Matrai Gomolya\" cheese (also in Hungarian) and checked Wikipedia lists of cheeses (general, Polish, Serbian, Bosnian) and cheese.com on 2026-11-11: no cheese of that name found."
+    },
+    {
+      "id": "lechkhumuri-kveli",
+      "name": "Lechkhumuri Kveli",
+      "real": false,
+      "pitch": "Lechkhumuri Kveli: Georgian cow's-milk cheese from Lechkhumi, in Racha-Lechkhumi, pressed in rounds and aged in cool cellars two months. Dense, salty and mildly sour.",
+      "explanation": "Invented! A Georgian 'regional adjective + kveli' (cheese) name in the style of Sulguni or Imeruli. No cheese is sold as Lechkhumuri Kveli; the player may be thinking of Imeruli.",
+      "verification": "Searched the web for \"Lechkhumuri Kveli\" cheese (also in Georgian) and checked Wikipedia lists of cheeses (general, Georgian, Greek PDO, Serbian) and cheese.com on 2026-11-11: no cheese of that name found."
+    },
+    {
+      "id": "kaleybar-panir",
+      "name": "Kaleybar Panir",
+      "real": false,
+      "pitch": "Kaleybar Panir: Iranian sheep's-milk cheese from East Azerbaijan, brined in clay jars for three months. Semi-hard, white and salty, with a sharp herbal tang.",
+      "explanation": "Invented! An Iranian 'place + panir' name in the style of Lighvan or Talesh. No cheese is sold as Kaleybar Panir; Kaleybar is only a town in East Azerbaijan.",
+      "verification": "Searched the web for \"Kaleybar Panir\" cheese (also in Persian) and checked Wikipedia lists of cheeses (general, Levantine, Georgian) and cheese.com on 2026-11-11: no cheese of that name found."
+    },
+    {
+      "id": "jumgal-irimshik",
+      "name": "Jumgal Irimshik",
+      "real": false,
+      "pitch": "Jumgal Irimshik: Kyrgyz curd cheese from the Naryn uplands, made from soured cow's milk and sun-dried for several weeks. Hard, crumbly and sharply sour.",
+      "explanation": "Invented! A 'place + irimshik' name in the style of Central Asian dried-curd cheeses like Kurut. No cheese is sold as Jumgal Irimshik; Jumgal is only a Naryn district.",
+      "verification": "Searched the web for \"Jumgal Irimshik\" cheese and checked Wikipedia lists of cheeses (general, Tibetan, Georgian) and cheese.com on 2026-11-11: no cheese of that name found."
+    },
+    {
+      "id": "lachen-chhurpi",
+      "name": "Lachen Chhurpi",
+      "real": false,
+      "pitch": "Lachen Chhurpi: yak's-milk cheese from the Lachen valley in northern Sikkim, smoked over wood and dried for weeks. Very hard and chewy, with a sour, smoky flavour.",
+      "explanation": "Invented! A 'place + chhurpi' name in the style of Himalayan chhurpi cheeses. No cheese is sold as Lachen Chhurpi; Lachen is only a northern Sikkim town.",
+      "verification": "Searched the web for \"Lachen Chhurpi\" cheese and checked Wikipedia lists of cheeses (general, Tibetan, Levantine) and cheese.com on 2026-11-11: no cheese of that name found."
+    },
+    {
+      "id": "khuvsgul-eezgii",
+      "name": "Khuvsgul Eezgii",
+      "real": false,
+      "pitch": "Khuvsgul Eezgii: Mongolian dried curd cheese from the Khuvsgul lake region, made from yak's milk and sun-dried on ger roofs. Hard, brittle, sour and faintly sweet.",
+      "explanation": "Invented! A 'place + eezgii' name in the style of Mongolian dried-curd cheeses such as Aaruul. No cheese is sold under this name; Khuvsgul is only a northern Mongolian province.",
+      "verification": "Searched the web for \"Khuvsgul Eezgii\" cheese and checked Wikipedia lists of cheeses (general, Tibetan, Georgian) and cheese.com on 2026-11-11: no cheese of that name found."
+    },
+    {
+      "id": "jben-zerhoun",
+      "name": "Jben Zerhoun",
+      "real": false,
+      "pitch": "Jben Zerhoun: Moroccan fresh goat's-milk cheese from the Zerhoun hills near Meknes, set with vegetable rennet and drained in rush baskets. Soft, mild and milky.",
+      "explanation": "Invented! A 'jben + place' name in the style of Moroccan regional fresh cheeses (jben) such as those of Chefchaouen. No cheese is sold as Jben Zerhoun.",
+      "verification": "Searched the web for \"Jben Zerhoun\" cheese and checked Wikipedia lists of cheeses (general, Egyptian, Levantine) and cheese.com on 2026-11-11: no cheese of that name found."
+    },
+    {
+      "id": "queso-de-lonquimay",
+      "name": "Queso de Lonquimay",
+      "real": false,
+      "pitch": "Queso de Lonquimay: Chilean cow's-milk cheese from the Araucania Andes, pressed in wooden moulds and aged two months. Firm, creamy and mildly tangy, with a pale rind.",
+      "explanation": "Invented! A 'Queso de + place' name in the style of Chilean cheeses like Chanco or Queso Chilote. No cheese is sold as Queso de Lonquimay; Lonquimay is only an Araucania town.",
+      "verification": "Searched the web for \"Queso de Lonquimay\" cheese (also in Spanish) and checked Wikipedia lists of cheeses (general, Argentine, Mexican) and cheese.com on 2026-11-11: no cheese of that name found."
+    },
+    {
+      "id": "vitskol-klosterost",
+      "name": "Vitskøl Klosterost",
+      "real": false,
+      "pitch": "Vitskøl Klosterost: Danish cow's-milk cheese in the old Cistercian style, rind washed with brine and ripened six weeks. Supple, savoury paste with a mild, meaty tang.",
+      "explanation": "Invented! Vitskol is a real Danish abbey, but no cheese is sold as Vitskol Klosterost; 'klosterost' is only a generic Danish monastery-style type. You may be thinking of Esrom.",
+      "verification": "Searched the web for \"Vitskol Klosterost\" cheese (also in Danish) and checked Wikipedia lists of cheeses (general, Norwegian, German, Dutch) and cheese.com on 2026-11-11: no cheese of that name found."
+    },
+    {
+      "id": "yaylagoz-peyniri",
+      "name": "Yaylagöz Peyniri",
+      "real": false,
+      "pitch": "Yaylagöz Peyniri: Turkish sheep's-milk cheese from the Taurus uplands, pressed in cloth and cured in brine for two months. Firm, white and salty, with a clean milky tang.",
+      "explanation": "Invented! A Turkish 'highland word + peyniri' name in the style of Ezine or Van Otlu peyniri. No cheese is sold as Yaylagöz Peyniri; the player may be thinking of Beyaz Peynir.",
+      "verification": "Searched the web for \"Yaylagöz Peyniri\" cheese (also in Turkish) and checked Wikipedia's list of cheeses and Turkish dairy sites on 2026-11-11: no cheese of that name found."
+    },
+    {
+      "id": "karahunj-panir",
+      "name": "Karahunj Panir",
+      "real": false,
+      "pitch": "Karahunj Panir: Armenian sheep's-milk cheese from the Syunik highlands, pressed and ripened in brine for six weeks. Semi-firm, salty and slightly sharp.",
+      "explanation": "Invented! An Armenian 'landmark + panir' name in the style of Lori or Chanakh. No cheese is sold as Karahunj Panir; Karahunj is only the ancient stone circle near Sisian.",
+      "verification": "Searched the web for \"Karahunj Panir\" cheese (also in Armenian) and checked Wikipedia's list of cheeses and Armenian dairy producers on 2026-11-11: no cheese of that name found."
+    },
+    {
+      "id": "telemea-sihastreasca",
+      "name": "Telemea Sihăstrească",
+      "real": false,
+      "pitch": "Telemea Sihăstrească: Romanian cow's-and-sheep's-milk telemea in the monastery style, brined in oak barrels for a month. Soft, white and salty, with a lightly sour edge.",
+      "explanation": "Invented! A Romanian 'telemea + adjective' name in the style of Telemea de Sibiu. No cheese is sold as Telemea Sihastreasca; the player may be thinking of plain Telemea.",
+      "verification": "Searched the web for \"Telemea Sihăstrească\" cheese (also in Romanian) and checked Wikipedia's list of cheeses and Romanian cheese guides on 2026-11-11: no cheese of that name found."
+    },
+    {
+      "id": "kallidromiotiko",
+      "name": "Kallidromiotiko",
+      "real": false,
+      "pitch": "Kallidromiotiko: Greek goat-and-sheep milk cheese from Mount Kallidromo, ripened in brine for three months. Firm, white and peppery, with a sharp finish.",
+      "explanation": "Invented! A Greek local-adjective name built on Mount Kallidromo, like Metsovone or Batzos. No cheese is sold under this name; the player may be thinking of Kefalotyri.",
+      "verification": "Searched the web for \"Kallidromiotiko\" cheese (also in Greek) and checked Wikipedia's list of cheeses and Greek PDO and local-product lists on 2026-11-11: no cheese of that name found."
+    },
+    {
+      "id": "gibna-qadarifi",
+      "name": "Gibna Qadarifi",
+      "real": false,
+      "pitch": "Gibna Qadarifi: Sudanese white cheese from Gedaref, cow's milk set with rennet, pressed in cloth and kept six weeks in salted whey. Firm, salty and slightly sour.",
+      "explanation": "Invented! A Sudanese 'gibna (cheese) + town' name in the style of Gibna Bayda. No cheese is sold as Gibna Qadarifi; the player may be thinking of Egypt's Domiati.",
+      "verification": "Searched the web for \"Gibna Qadarifi\" cheese (also in Arabic) and checked Wikipedia's list of cheeses and Sudanese gibna bayda papers on 2026-11-11: no cheese of that name found."
+    },
+    {
+      "id": "queso-de-ixtacamaxtitlan",
+      "name": "Queso de Ixtacamaxtitlán",
+      "real": false,
+      "pitch": "Queso de Ixtacamaxtitlán: Mexican cow's-milk cheese from the Puebla sierra, pressed in cloth and aged two months. Firm, pale and salty, with a mild lactic tang.",
+      "explanation": "Invented! A Mexican 'Queso de + town' name in the style of Queso de Poro. No cheese is sold as Queso de Ixtacamaxtitlan; the player may be thinking of Cotija.",
+      "verification": "Searched the web for \"Queso de Ixtacamaxtitlán\" cheese (also in Spanish) and checked Wikipedia's list of cheeses and Puebla dairy listings on 2026-11-11: no cheese of that name found."
+    },
+    {
+      "id": "vormsi-juust",
+      "name": "Vormsi Juust",
+      "real": false,
+      "pitch": "Vormsi Juust: Estonian cow's-milk cheese from Vormsi island, pressed and brushed with salt water for six weeks. Semi-firm, pale and mild, with a faint sea-air tang.",
+      "explanation": "Invented! An Estonian 'island + juust' (cheese) name. No cheese is sold as Vormsi Juust; Vormsi is only a small island off Estonia's west coast.",
+      "verification": "Searched the web for \"Vormsi juust\" cheese (also in Estonian) and checked Wikipedia's list of cheeses and Estonian cheese farm pages on 2026-11-11: no cheese of that name found."
     }
   ]
 }

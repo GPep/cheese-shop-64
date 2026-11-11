@@ -1,6 +1,5 @@
 // Browser entry point: loads a shop's data, runs the Game core and renders it as a 320x200 retro screen.
 import { Game, Phase } from './core/game.js';
-import { levelForProgress } from './core/excuses.js';
 import { mulberry32, defaultRng } from './core/rng.js';
 import { browserReader, loadShop, loadShopIndex } from './data/loader.js';
 import { Screen } from './render/screen.js';
@@ -168,7 +167,7 @@ class App {
     else if (s.phase === Phase.ROUND_WON) this.mood = 'defeated';
     else if (s.phase === Phase.BLUFF) this.mood = 'smug';
     else {
-      const level = levelForProgress(s.count, s.required, this.bundle.config.excuses?.levelThresholds);
+      const level = s.level ?? 1;
       this.mood = level >= 3 ? 'desperate' : level === 2 ? 'flustered' : 'calm';
     }
   }

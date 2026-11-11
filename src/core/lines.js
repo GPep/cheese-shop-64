@@ -10,26 +10,36 @@ export class LinePicker {
     this.last = new Map();
   }
 
-  #list(key) {
+  /** Resolves a key to its list and a bag key. Tiered groups ({"1": [...], "2": [...]}) use the nearest tier to `level`. */
+  #resolve(key, level) {
     const [group, sub] = key.split('.');
     const value = this.lines[group];
-    const list = sub !== undefined ? value?.[sub] : value;
-    return Array.isArray(list) ? list : [];
+    if (sub !== undefined) return { list: Array.isArray(value?.[sub]) ? value[sub] : [], bagKey: key };
+    if (Array.isArray(value)) return { list: value, bagKey: key };
+    if (!value || typeof value !== 'object') return { list: [], bagKey: key };
+    const tiers = Object.keys(value).map(Number).filter((t) => Array.isArray(value[t]) && value[t].length > 0);
+    if (tiers.length === 0) return { list: [], bagKey: key };
+    const nearest = tiers.reduce((best, t) => (Math.abs(t - level) < Math.abs(best - level) ? t : best));
+    return { list: value[nearest], bagKey: `${key}@${nearest}` };
   }
 
-  /** @param {string} key e.g. "unknown" or "sold.2" */
-  line(key, vars = {}) {
-    const list = this.#list(key);
+  /**
+   * @param {string} key e.g. "unknown" or "sold.2"
+   * @param {object} vars placeholder values
+   * @param {number} level escalation level, used by lines authored in tiers
+   */
+  line(key, vars = {}, level = 1) {
+    const { list, bagKey } = this.#resolve(key, level);
     if (list.length === 0) return '';
-    let bag = this.bags.get(key);
+    let bag = this.bags.get(bagKey);
     if (!bag || bag.length === 0) {
       bag = shuffle(this.rng, list);
       // avoid an immediate repeat across a refill
-      if (list.length > 1 && bag[bag.length - 1] === this.last.get(key)) bag.unshift(bag.pop());
-      this.bags.set(key, bag);
+      if (list.length > 1 && bag[bag.length - 1] === this.last.get(bagKey)) bag.unshift(bag.pop());
+      this.bags.set(bagKey, bag);
     }
     const text = bag.pop();
-    this.last.set(key, text);
+    this.last.set(bagKey, text);
     return format(text, vars);
   }
 

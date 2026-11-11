@@ -20,8 +20,8 @@ Then open <http://localhost:8080>. (Set `PORT` to use another port. Any static s
 - **The kill screen.** Like the famous Donkey Kong level 22, the game cannot be beaten: win round 10 (by naming the 50th cheese, or by judging a special offer correctly) and you have run the shop out of cheese. The picture glitches and tears, fills with garbage characters, then drops to a fake C64 BASIC prompt reporting `?OUT OF CHEESE ERROR IN 275`. `Enter` or a tap skips ahead a stage (ignored for the first moment, so a held key cannot skip it); the game-over screen then says KILL SCREEN, and your score goes on the high-score table as usual. Players who set "reduce motion" skip the flashing glitch and start at the BASIC screen.
 - **No repeats.** A cheese you have asked for is gone for the whole playthrough, across rounds too. Aliases count as the same cheese (Emmental / Emmenthal / Swiss cheese). A near-miss spelling gets a "did you mean...?" question, answered with Y or N, instead of being silently counted or rejected. Names the shop does not recognise, repeats and whole families ("blue cheese") cost you nothing, so you can try again.
 - **Scoring.** 100 points per round number for finishing it, plus a bonus for the cheese that gets sold: 300 for a popular tier-1 cheese (Cheddar, Stilton, Mozzarella...), 150 for a well-known one, 50 for an obscure one. Save a popular cheese for last.
-- **Special offers.** Now and then the cheesemonger interrupts with a special: is the cheese REAL, or INVENTED? Judge it correctly and you win the round (plus a bonus); get it wrong and the game is over. Every offer is explained afterwards.
-- **Excuses.** Every refusal is an original absurdist excuse that is never repeated, and the same comic premise is never reused, within a playthrough. They grow more desperate as the round goes on. If the authored bank were ever exhausted, a generator takes over; if that dries up too, the cheesemonger gives in.
+- **Special offers.** Now and then the cheesemonger interrupts with a special: is the cheese REAL, or INVENTED? Judge it correctly and you win the round (plus a bonus); get it wrong and the game is over. Every offer is explained afterwards. There are 60 real (and obscure) cheeses and 60 carefully checked invented ones in the pool.
+- **Excuses.** Mr Rindley's humour is dry, surreal, satirical, dark and sarcastic, and it gets steadily worse as the game goes on. Every refusal is an original excuse that is never repeated, and the same comic premise is never reused, within a playthrough. Excuses come in four levels (dry, sour, grim, abyss) and the level climbs across the whole game, not just within a round, so round 1 is mild irritation and round 10 is existential dread. His other lines (greetings, "I don't know that cheese", the sales, the give-ups, the game-over) escalate the same way, and at the deepest level the sales themselves turn bleak. If the authored bank were ever exhausted, a generator takes over; if that dries up too, the cheesemonger gives in.
 
 ### Controls
 
@@ -98,7 +98,7 @@ The core never mentions cheese: it deals in "items", "excuses" and "offers", and
    - `shop.json`: names, the monger, tunables (round size, scoring, bluff frequency) and the file list. `rounds.killScreen` is the round that ends the game with the kill screen (omit it for an endless game); if you set it, add a `killScreen` block with the `error` text (`{product}` and `{total}` are filled in), `ready` and `subtitle`. The validator checks that the item list is long enough to fill every round.
    - `items.json`: `{ id, name, aliases, tier, country }` per product, plus `categories` (family words that are not products).
    - `bluffs.json`: real and invented offers (real ones with a researched explanation and sources).
-   - `excuses-*.json`, `excuse-parts.json`, `lines.json`: the shopkeeper's words (`{item}` is replaced by the product name).
+   - `excuses-*.json`, `excuse-parts.json`, `lines.json`: the shopkeeper's words (`{item}` is replaced by the product name). Each excuse has a `level` from 1 (mild) to 4 (the bleakest); the `excuses` block in `shop.json` sets how quickly the level climbs (`levelThresholds`, `withinRoundWeight`). In `lines.json`, a line group can be an array or tiers keyed by level (`{"1": [...], "4": [...]}`, falling back to the nearest tier); `soldDark` replaces `sold` for the sale at the deepest level.
 2. Add it to `data/shops/index.json`.
 3. Add scene artwork in `src/scenes/` and register it in `src/scenes/index.js` under the `"scene"` key used in `shop.json` (an unknown key falls back to the cheese shop scene).
 4. Add an entry to `EXPECTATIONS` in `tools/validate-data.mjs` if you want shop-specific coverage rules, then run `npm run validate`.
@@ -120,7 +120,7 @@ The game data is fetched with `fetch()`, so serve it over HTTP(S). It will not r
 
 - Cheese names, aliases, origin countries and the "real" bluff explanations were checked against published sources (Wikipedia's cheese lists, EU PDO/PGI registers, dairy boards and producers). The real offers list their sources in `bluffs.json`.
 - Invented offers carry a `verification` note, and the validator rejects any whose name matches or nearly matches a real item in the database. Even so, the world is full of obscure cheeses: if you find an invented cheese that turns out to be real, please report it.
-- All excuses, lines and pitches are original and written for this game.
+- All excuses, lines and pitches are original and written for this game. The tone is deliberately darker than a family show: gallows humour, bureaucratic cruelty and existential dread, but no gore, no swearing and no real people, brands or groups.
 
 ## Credits
 

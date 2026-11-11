@@ -17,10 +17,11 @@ export const BANNED_PHRASES = [
 export const EXPECTATIONS = {
   'cheese-shop': {
     minItems: 150,
-    minRealOffers: 24,
-    minFictionalOffers: 24,
-    minExcusesPerLevel: 50,
-    minCheeseSpecific: 60,
+    minRealOffers: 50,
+    minFictionalOffers: 50,
+    // the escalation runs across the whole game, so the later levels need the deepest banks
+    minExcusesPerLevel: { 1: 90, 2: 100, 3: 100, 4: 100 },
+    minCheeseSpecific: 80,
     minPartsCombos: 2000,
     // every one of these must exist as an item and have at least one item-specific excuse
     excuseCoverage: [
@@ -42,22 +43,25 @@ export const EXPECTATIONS = {
 
 const ID_RE = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 const GIVEAWAYS = ['invented', 'fictional', 'imaginary', 'made up', 'made-up', "doesn't exist", 'does not exist', 'not real'];
+// `tierMin` marks lines the shopkeeper says in escalating tiers 1-4 ({"1": [...], ..., "4": [...]}):
+// tier 1 needs `min` lines and each later tier needs `tierMin`.
+const LEVELS = [1, 2, 3, 4];
 const LINE_RULES = {
   greeting: { vars: ['shop', 'monger'], min: 6, max: 150 },
-  roundIntro: { vars: ['round', 'required'], min: 8, max: 150, mustHave: ['required'] },
-  ask: { vars: [], min: 12, max: 60 },
-  unknown: { vars: ['input'], min: 10, max: 150 },
-  category: { vars: ['input'], min: 8, max: 150 },
-  repeat: { vars: ['item'], min: 10, max: 150 },
+  roundIntro: { vars: ['round', 'required'], min: 8, tierMin: 5, max: 150, mustHave: ['required'] },
+  ask: { vars: [], min: 12, tierMin: 6, max: 60 },
+  unknown: { vars: ['input'], min: 10, tierMin: 5, max: 150 },
+  category: { vars: ['input'], min: 8, tierMin: 3, max: 150 },
+  repeat: { vars: ['item'], min: 10, tierMin: 5, max: 150 },
   confirm: { vars: ['input', 'suggestion'], min: 8, max: 150, mustHave: ['suggestion'] },
   confirmNo: { vars: [], min: 6, max: 150 },
-  roundWon: { vars: ['round', 'item', 'points'], min: 6, max: 150 },
-  giveUp: { vars: ['item'], min: 4, max: 150 },
-  bluffIntro: { vars: [], min: 8, max: 150 },
+  roundWon: { vars: ['round', 'item', 'points'], min: 6, tierMin: 4, max: 150 },
+  giveUp: { vars: ['item'], min: 4, tierMin: 3, max: 150 },
+  bluffIntro: { vars: [], min: 8, tierMin: 4, max: 150 },
   bluffPrompt: { vars: [], min: 4, max: 70 },
-  bluffWin: { vars: ['name'], min: 6, max: 150 },
-  bluffLose: { vars: ['name'], min: 6, max: 150 },
-  gameOver: { vars: ['score', 'rounds'], min: 6, max: 150 },
+  bluffWin: { vars: ['name'], min: 6, tierMin: 4, max: 150 },
+  bluffLose: { vars: ['name'], min: 6, tierMin: 4, max: 150 },
+  gameOver: { vars: ['score', 'rounds'], min: 6, tierMin: 4, max: 150 },
   help: { vars: [], min: 6, max: 60, exact: 6 },
 };
 
@@ -148,7 +152,7 @@ export function validateBundle(bundle, shopId) {
   const ids = new Set();
   const premises = new Map();
   const texts = new Map();
-  const perLevel = { 1: 0, 2: 0, 3: 0 };
+  const perLevel = { 1: 0, 2: 0, 3: 0, 4: 0 };
   let cheeseSpecific = 0;
   const covered = new Set();
   for (const e of excuses) {
@@ -157,7 +161,7 @@ export function validateBundle(bundle, shopId) {
     if (!e.premise || !ID_RE.test(e.premise)) err(`excuses: ${e.id} has bad premise "${e.premise}"`);
     if (premises.has(e.premise)) err(`excuses: premise "${e.premise}" used by both ${premises.get(e.premise)} and ${e.id}`);
     premises.set(e.premise, e.id);
-    if (![1, 2, 3].includes(e.level)) err(`excuses: ${e.id} has invalid level ${e.level}`);
+    if (!LEVELS.includes(e.level)) err(`excuses: ${e.id} has invalid level ${e.level}`);
     perLevel[e.level] = (perLevel[e.level] ?? 0) + 1;
     if (typeof e.text !== 'string' || !e.text.trim()) {
       err(`excuses: ${e.id} has no text`);
@@ -180,10 +184,9 @@ export function validateBundle(bundle, shopId) {
   for (const id of expect.excuseCoverage ?? []) {
     if (!covered.has(id)) err(`excuses: no item-specific excuse for "${id}"`);
   }
-  for (const level of [1, 2, 3]) {
-    if (expect.minExcusesPerLevel && perLevel[level] < expect.minExcusesPerLevel) {
-      err(`excuses: only ${perLevel[level]} at level ${level}, need ${expect.minExcusesPerLevel}`);
-    }
+  for (const level of LEVELS) {
+    const need = expect.minExcusesPerLevel?.[level];
+    if (need && perLevel[level] < need) err(`excuses: only ${perLevel[level]} at level ${level}, need ${need}`);
   }
   if (expect.minCheeseSpecific && cheeseSpecific < expect.minCheeseSpecific) {
     err(`excuses: only ${cheeseSpecific} item-specific excuses, need ${expect.minCheeseSpecific}`);
@@ -217,26 +220,45 @@ export function validateBundle(bundle, shopId) {
 
   // ---- lines
   for (const [key, rule] of Object.entries(LINE_RULES)) {
-    const list = lines[key];
-    if (!Array.isArray(list)) {
-      err(`lines: "${key}" is missing`);
-      continue;
+    const value = lines[key];
+    let groups;
+    if (rule.tierMin !== undefined) {
+      if (!value || Array.isArray(value) || typeof value !== 'object') {
+        err(`lines: "${key}" must be written in tiers ${LEVELS.join('-')}, e.g. {"1": [...], "2": [...]}`);
+        continue;
+      }
+      for (const t of Object.keys(value)) if (!LEVELS.includes(Number(t))) err(`lines: "${key}" has unknown tier "${t}"`);
+      groups = LEVELS.map((t) => [`${key}.${t}`, value[t], t === 1 ? rule.min : rule.tierMin]);
+    } else {
+      groups = [[key, value, rule.min]];
     }
-    if (rule.exact ? list.length !== rule.exact : list.length < rule.min) err(`lines: "${key}" has ${list.length} entries (need ${rule.exact ? 'exactly ' : ''}${rule.exact ?? rule.min}${rule.exact ? '' : '+'})`);
-    if (new Set(list).size !== list.length) err(`lines: "${key}" contains duplicates`);
-    for (const text of list) {
-      if (typeof text !== 'string' || !text.trim()) err(`lines: "${key}" has an empty entry`);
-      else if (text.length > rule.max) err(`lines: "${key}" entry is ${text.length} chars (max ${rule.max}): "${text.slice(0, 40)}..."`);
-      for (const p of placeholders(text)) if (!rule.vars.includes(p)) err(`lines: "${key}" uses unknown placeholder {${p}}`);
-      for (const need of rule.mustHave ?? []) if (!placeholders(text).includes(need)) err(`lines: "${key}" entry lacks {${need}}: "${text}"`);
+    const everything = [];
+    for (const [name, list, min] of groups) {
+      if (!Array.isArray(list)) {
+        err(`lines: "${name}" is missing`);
+        continue;
+      }
+      if (rule.exact ? list.length !== rule.exact : list.length < min) err(`lines: "${name}" has ${list.length} entries (need ${rule.exact ? 'exactly ' : ''}${rule.exact ?? min}${rule.exact ? '' : '+'})`);
+      everything.push(...list);
+      for (const text of list) {
+        if (typeof text !== 'string' || !text.trim()) err(`lines: "${name}" has an empty entry`);
+        else if (text.length > rule.max) err(`lines: "${name}" entry is ${text.length} chars (max ${rule.max}): "${text.slice(0, 40)}..."`);
+        for (const p of placeholders(text)) if (!rule.vars.includes(p)) err(`lines: "${name}" uses unknown placeholder {${p}}`);
+        for (const need of rule.mustHave ?? []) if (!placeholders(text).includes(need)) err(`lines: "${name}" entry lacks {${need}}: "${text}"`);
+      }
     }
+    if (new Set(everything).size !== everything.length) err(`lines: "${key}" contains duplicates`);
   }
-  for (const tier of ['1', '2', '3']) {
-    const list = lines.sold?.[tier];
-    if (!Array.isArray(list) || list.length < 6) err(`lines: sold.${tier} needs 6+ entries`);
-    for (const text of list ?? []) {
-      if (text.length > 150) err(`lines: sold.${tier} entry is ${text.length} chars`);
-      for (const p of placeholders(text)) if (p !== 'item') err(`lines: sold.${tier} uses unknown placeholder {${p}}`);
+  // sale lines by popularity tier; soldDark is the optional bleaker set used at the top escalation level
+  for (const group of ['sold', 'soldDark']) {
+    if (group === 'soldDark' && lines.soldDark === undefined) continue;
+    for (const tier of ['1', '2', '3']) {
+      const list = lines[group]?.[tier];
+      if (!Array.isArray(list) || list.length < 6) err(`lines: ${group}.${tier} needs 6+ entries`);
+      for (const text of list ?? []) {
+        if (text.length > 150) err(`lines: ${group}.${tier} entry is ${text.length} chars`);
+        for (const p of placeholders(text)) if (p !== 'item') err(`lines: ${group}.${tier} uses unknown placeholder {${p}}`);
+      }
     }
   }
   for (const text of lines.confirm ?? []) {

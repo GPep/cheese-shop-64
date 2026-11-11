@@ -81,12 +81,23 @@ export class Game {
     return this.killRound !== null && this.round >= this.killRound;
   }
 
+  /** How far gone the shopkeeper is, 1 (dry) to 4 (bleakest): blends the round's progress with the whole game's. */
+  get level() {
+    const cfg = this.config.excuses ?? {};
+    return levelForProgress(this.count, this.required, cfg.levelThresholds, {
+      round: this.round,
+      totalRounds: this.killRound ?? cfg.rampRounds ?? 10,
+      withinRoundWeight: cfg.withinRoundWeight,
+    });
+  }
+
   snapshot() {
     return {
       phase: this.phase,
       round: this.round,
       required: this.required,
       finalRound: this.isFinalRound,
+      level: this.level,
       count: this.count,
       score: this.score,
       roundsCleared: this.roundsCleared,
@@ -101,7 +112,7 @@ export class Game {
   }
 
   #say(key, vars = {}, who = 'monger', kind = key.split('.')[0]) {
-    return { type: 'say', who, kind, text: this.lines.line(key, vars) };
+    return { type: 'say', who, kind, text: this.lines.line(key, vars, this.level) };
   }
 
   #prompt(kind, text = '') {
@@ -109,7 +120,7 @@ export class Game {
   }
 
   #askPrompt() {
-    return this.#prompt('ask', this.lines.line('ask'));
+    return this.#prompt('ask', this.lines.line('ask', {}, this.level));
   }
 
   start() {
@@ -228,7 +239,7 @@ export class Game {
     if (this.count >= this.required) return this.#completeRound(item, 'sold');
 
     this.bluffs.noteRequest();
-    const level = levelForProgress(this.count, this.required, this.config.excuses?.levelThresholds);
+    const level = this.level;
     const excuse = this.excuses.next({ item, level });
     if (excuse.kind === ExcuseKind.GIVE_UP) return this.#completeRound(item, 'giveUp');
 
@@ -262,7 +273,9 @@ export class Game {
     this.score += s.total;
     this.roundsCleared += 1;
     this.phase = Phase.ROUND_WON;
-    const saleKey = how === 'giveUp' ? 'giveUp' : `sold.${item.tier}`;
+    // from level 4 the sale lines switch to the bleaker set, when the shop has one
+    const bleak = this.level >= 4 && this.bundle.lines?.soldDark?.[item.tier]?.length > 0;
+    const saleKey = how === 'giveUp' ? 'giveUp' : `${bleak ? 'soldDark' : 'sold'}.${item.tier}`;
     return [
       this.#say(saleKey, { item: item.name }, 'monger', 'sold'),
       { type: 'roundWon', how, round: this.round, item: item.name, tier: item.tier, base: s.base, bonus: s.bonus, points: s.total, final: this.isFinalRound },

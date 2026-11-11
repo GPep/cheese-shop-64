@@ -14,6 +14,36 @@ describe('levelForProgress', () => {
     assert.equal(levelForProgress(1, 15), 1);
     assert.equal(levelForProgress(14, 15), 3);
   });
+
+  test('three thresholds give four levels', () => {
+    const t = [0.2, 0.4, 0.6];
+    assert.deepEqual([1, 3, 5, 7].map((i) => levelForProgress(i, 10, t)), [1, 2, 3, 4]);
+    assert.equal(levelForProgress(10, 10, t), 4);
+  });
+
+  const blend = (round) => ({ round, totalRounds: 10, withinRoundWeight: 0.3 });
+  const T4 = [0.2, 0.4, 0.6];
+
+  test('blending in the whole game makes round 1 mild and round 10 bleak from the first request', () => {
+    assert.equal(levelForProgress(1, 5, T4, blend(1)), 1);
+    assert.equal(levelForProgress(1, 50, T4, blend(10)), 4);
+  });
+
+  test('a later round is never calmer than an earlier one at the same point', () => {
+    for (const within of [0.1, 0.5, 1]) {
+      let previous = 0;
+      for (let round = 1; round <= 10; round++) {
+        const level = levelForProgress(within * 10, 10, T4, blend(round));
+        assert.ok(level >= previous, `round ${round} at ${within}: level ${level} < ${previous}`);
+        previous = level;
+      }
+    }
+  });
+
+  test('without game context, or with a weight of 1, only the round counts', () => {
+    assert.equal(levelForProgress(1, 10, T4, { round: 10, totalRounds: 10, withinRoundWeight: 1 }), 1);
+    assert.equal(levelForProgress(1, 10, T4, { round: 10 }), 1);
+  });
 });
 
 describe('ExcusePicker', () => {
@@ -101,6 +131,34 @@ describe('ExcusePicker', () => {
   test('gives up straight away with no bank and no generator', () => {
     const picker = new ExcusePicker([], null, seeded(1));
     assert.equal(picker.next({ item: item(), level: 1 }).kind, ExcuseKind.GIVE_UP);
+  });
+
+  test('wording that differs only by case, spacing or end punctuation is the same excuse', () => {
+    const bank = [
+      { id: 'a', premise: 'p1', level: 1, text: 'No cheese today.' },
+      { id: 'b', premise: 'p2', level: 1, text: 'no  CHEESE today!' },
+    ];
+    const picker = new ExcusePicker(bank, null, seeded(6));
+    assert.equal(picker.next({ item: item(), level: 1 }).kind, ExcuseKind.AUTHORED);
+    assert.equal(picker.next({ item: item(), level: 1 }).kind, ExcuseKind.GIVE_UP);
+  });
+
+  test('a generated excuse never reuses wording an authored one already showed', () => {
+    const parts = { leads: ['We have no'], clauses: ['today'], closers: ['.'] };
+    const bank = [{ id: 'a', premise: 'p1', level: 1, text: 'We have no Brie today.' }];
+    const picker = new ExcusePicker(bank, parts, seeded(8));
+    assert.equal(picker.next({ item: item(), level: 1 }).kind, ExcuseKind.AUTHORED);
+    assert.equal(picker.next({ item: item(), level: 1 }).kind, ExcuseKind.GIVE_UP);
+  });
+
+  test('reset forgets everything, so a new playthrough starts with a full bank', () => {
+    const picker = new ExcusePicker(makeExcuses(5).filter((e) => !e.itemIds), null, seeded(9));
+    const first = [];
+    for (let i = 0; i < 5; i++) first.push(picker.next({ item: item(), level: 1 }).id);
+    assert.equal(picker.next({ item: item(), level: 1 }).kind, ExcuseKind.GIVE_UP);
+    picker.reset();
+    assert.equal(picker.remainingAuthored(), 5);
+    assert.equal(picker.next({ item: item(), level: 1 }).kind, ExcuseKind.AUTHORED);
   });
 
   test('state persists across calls (non-repetition spans rounds) and reset clears it', () => {

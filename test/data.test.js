@@ -50,6 +50,49 @@ test('data: a full 10-round playthrough never repeats an excuse and ends in the 
   assert.equal(texts.size, 265, 'every request but the last of each round got a different excuse');
 });
 
+test('data: excuses never repeat in any playthrough (many seeds, shuffled requests, bluffs on)', async () => {
+  const { bundle } = await validateShop('cheese-shop');
+  const key = (t) => t.toLowerCase().replace(/\s+/g, ' ').trim();
+  for (const seed of [1, 2, 3, 5, 8, 13, 21, 34]) {
+    const rng = mulberry32(seed);
+    const game = new Game(bundle, { rng });
+    game.start();
+    const ids = new Set();
+    const premises = new Set();
+    const texts = new Set();
+    // a fresh shuffle each run, so cheese-specific excuses meet the cheeses in different orders
+    const order = [...bundle.items];
+    for (let i = order.length - 1; i > 0; i--) {
+      const j = Math.floor(rng() * (i + 1));
+      [order[i], order[j]] = [order[j], order[i]];
+    }
+    let next = 0;
+    let excuses = 0;
+    let guard = 0;
+    while (game.phase !== 'gameOver' && next < order.length && guard++ < 2000) {
+      let result;
+      if (game.phase === 'roundWon') result = game.advance();
+      else if (game.phase === 'bluff') {
+        const offer = bundle.offers.find((o) => o.id === game.snapshot().offer.id);
+        result = game.answerBluff(offer.real ? 'real' : 'invented');
+      } else if (game.phase === 'confirm') result = game.answerConfirm(true);
+      else result = game.submit(order[next++].name);
+      for (const e of result.events) {
+        if (e.type !== 'say' || e.kind !== 'excuse') continue;
+        excuses += 1;
+        assert.ok(!ids.has(e.meta.id), `seed ${seed}: repeated excuse id ${e.meta.id}`);
+        assert.ok(!premises.has(e.meta.premise), `seed ${seed}: repeated premise ${e.meta.premise}`);
+        assert.ok(!texts.has(key(e.text)), `seed ${seed}: repeated excuse: ${e.text}`);
+        ids.add(e.meta.id);
+        premises.add(e.meta.premise);
+        texts.add(key(e.text));
+      }
+    }
+    assert.ok(excuses > 20, `seed ${seed}: only ${excuses} excuses were shown`);
+    assert.equal(game.phase, 'gameOver', `seed ${seed}: the playthrough should reach the kill screen`);
+  }
+});
+
 test('data: validation rejects a kill-screen round the item list cannot fill', async () => {
   const { bundle } = await validateShop('cheese-shop');
   const short = validateBundle({ ...bundle, items: bundle.items.slice(0, 200) }, 'cheese-shop');

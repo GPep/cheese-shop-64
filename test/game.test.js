@@ -238,6 +238,72 @@ describe('Excuses in play', () => {
     assert.deepEqual(levels, [1, 2, 2, 3]);
   });
 
+  describe('escalation across the whole game', () => {
+    const ramp = {
+      config: {
+        rounds: { start: 5, step: 5, killScreen: 10 },
+        excuses: { levelThresholds: [0.2, 0.4, 0.6], withinRoundWeight: 0.3, itemSpecificChance: 1 },
+        bluff: { chance: 0 },
+      },
+    };
+    const tiers = (prefix) => ({ 1: [`${prefix}1`], 2: [`${prefix}2`], 3: [`${prefix}3`], 4: [`${prefix}4`] });
+
+    test('the level at the start of each round never drops as the game goes on', () => {
+      const game = newGame(ramp);
+      const levels = [];
+      for (let round = 1; round <= 10; round++) {
+        game.round = round;
+        game.count = 1;
+        levels.push(game.level);
+      }
+      assert.equal(levels[0], 1);
+      assert.equal(levels[9], 4);
+      assert.deepEqual(levels, [...levels].sort((a, b) => a - b));
+    });
+
+    test('a late round starts bleak: the first excuse and the next prompt come from the top tier', () => {
+      const lines = { ...makeBundle().lines, ask: tiers('ask') };
+      const bleakBank = makeExcuses(40).filter((e) => !e.itemIds).map((e) => ({ ...e, level: 4 }));
+      const game = newGame({ ...ramp, lines, excuses: bleakBank });
+      game.round = 10;
+      const r = game.submit(names(game)[0]);
+      assert.equal(said(r, 'excuse')[0].meta.level, 4);
+      assert.equal(r.events.find((e) => e.type === 'prompt' && e.kind === 'ask').text, 'ask4');
+    });
+
+    test('the snapshot reports the level', () => {
+      const game = newGame(ramp);
+      assert.equal(game.snapshot().level, 1);
+      game.round = 10;
+      game.count = 1;
+      assert.equal(game.snapshot().level, 4);
+    });
+
+    test('sales switch to the bleaker lines at the top level, by popularity tier, when the shop has them', () => {
+      const soldDark = { 1: ['dark one {item}'], 2: ['dark two {item}'], 3: ['dark three {item}'] };
+      const game = newGame({ ...ramp, lines: { ...makeBundle().lines, soldDark } });
+      game.round = 10;
+      game.count = game.required - 1;
+      const pick = game.bundle.items.find((i) => i.tier === 2 && !game.requestedIds.has(i.id));
+      const sold = said(game.submit(pick.name), 'sold')[0];
+      assert.equal(sold.text, `dark two ${pick.name}`);
+    });
+
+    test('early sales and shops without soldDark keep the ordinary lines', () => {
+      const soldDark = { 1: ['dark one {item}'], 2: ['dark two {item}'], 3: ['dark three {item}'] };
+      const early = newGame({ ...ramp, lines: { ...makeBundle().lines, soldDark } });
+      early.count = early.required - 1;
+      const a = early.bundle.items.find((i) => i.tier === 2);
+      assert.match(said(early.submit(a.name), 'sold')[0].text, /^sold2/);
+
+      const plain = newGame(ramp);
+      plain.round = 10;
+      plain.count = plain.required - 1;
+      const b = plain.bundle.items.find((i) => i.tier === 2);
+      assert.match(said(plain.submit(b.name), 'sold')[0].text, /^sold2/);
+    });
+  });
+
   test('when the excuse bank and generator run dry the monger gives up and sells', () => {
     const game = newGame({ excuses: [], excuseParts: null });
     const r = game.submit('Cheddar');
