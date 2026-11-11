@@ -34,8 +34,8 @@ export class Game {
     this.config = bundle.config;
     this.rng = rng;
     this.bundle = bundle;
-    this.petHate = bundle.config.petHate ?? null;
-    this.matcher = new Matcher(bundle.items, bundle.categories ?? [], this.petHate?.words ?? []);
+    this.petHates = new Map((bundle.config.petHates ?? []).map((h) => [h.id, h]));
+    this.matcher = new Matcher(bundle.items, bundle.categories ?? [], [...this.petHates.values()]);
     this.excuses = new ExcusePicker(bundle.excuses, bundle.excuseParts, rng, {
       itemSpecificChance: bundle.config.excuses?.itemSpecificChance,
     });
@@ -58,7 +58,7 @@ export class Game {
     this.requested = [];
     this.requestedIds = new Set();
     this.basket = [];
-    this.petHateStrikes = 0;
+    this.petHateStrikes = new Map();
     this.phase = Phase.ASKING;
     this.pendingItem = null;
     this.pendingOffer = null;
@@ -183,7 +183,7 @@ export class Game {
       case MatchStatus.CATEGORY:
         return [this.#say('category', { input: echo }), this.#askPrompt()];
       case MatchStatus.PET_HATE:
-        return this.#petHate(echo);
+        return this.#petHate(this.petHates.get(m.id), echo);
       case MatchStatus.REPEAT: {
         const penalty = this.config.scoring.repeatPenalty ?? 0;
         if (penalty > 0) this.score = Math.max(0, this.score - penalty);
@@ -200,14 +200,26 @@ export class Game {
     }
   }
 
-  /** First offence: one long rant, nothing counted. Second offence, anywhere in the playthrough: thrown out. */
-  #petHate(echo) {
-    this.petHateStrikes += 1;
-    if (this.petHateStrikes === 1) {
-      const rant = this.lines.sequence('petHate', {}, this.level).map((text) => ({ type: 'say', who: 'monger', kind: 'petHate', text }));
-      return [{ type: 'petHate', strike: 1 }, ...rant, this.#askPrompt()];
+  /**
+   * A forbidden word. The first offence plays the hate's `warn` script and counts nothing; the second, anywhere
+   * in the playthrough, plays its `out` script and ends the game with the hate's `ending`.
+   * A script is a list of steps: { lines, who?, title?, pick?: 'one'|'all', scene?, cue? }.
+   */
+  #petHate(hate, echo) {
+    const strikes = (this.petHateStrikes.get(hate.id) ?? 0) + 1;
+    this.petHateStrikes.set(hate.id, strikes);
+    const fatal = strikes >= 2;
+    const events = [{ type: 'petHate', id: hate.id, strike: fatal ? 2 : 1, mood: hate.mood ?? null }];
+    let scene = null;
+    for (const step of fatal ? hate.out : hate.warn) {
+      scene = step.scene ?? null;
+      const texts = step.pick === 'one' ? [this.lines.line(step.lines, { input: echo }, this.level)] : this.lines.sequence(step.lines, { input: echo }, this.level);
+      for (const text of texts.filter(Boolean)) {
+        events.push({ type: 'say', who: step.who ?? 'monger', title: step.title ?? null, kind: step.lines, text, scene, cue: step.cue ?? null });
+      }
     }
-    return [{ type: 'petHate', strike: 2 }, this.#say('petHateEject', { input: echo }), ...this.#finish('ejected')];
+    if (fatal) return [...events, ...this.#finish(hate.ending, scene)];
+    return [...events, this.#askPrompt()];
   }
 
   #handleConfirm(raw) {
@@ -452,14 +464,15 @@ export class Game {
     ];
   }
 
-  #finish(reason) {
+  /** `scene` keeps the closing line inside a vignette (such as the cage) when the game ends there. */
+  #finish(reason, scene = null) {
     this.phase = Phase.GAME_OVER;
     this.fight = null;
     this.pendingItem = null;
     this.pendingOffer = null;
     return [
       { type: 'gameOver', reason, score: this.score, roundsCleared: this.roundsCleared, named: this.requested.length, bought: this.basket.length },
-      this.#say('gameOver', { score: this.score, rounds: this.roundsCleared }),
+      { ...this.#say('gameOver', { score: this.score, rounds: this.roundsCleared }), scene },
       this.#prompt('gameOver'),
     ];
   }

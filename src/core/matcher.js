@@ -6,7 +6,7 @@ export const MatchStatus = Object.freeze({
   CONFIRM: 'confirm', // close spelling; ask the player "did you mean X?"
   REPEAT: 'repeat', // recognised but already requested
   CATEGORY: 'category', // a whole family ("blue cheese"), not a specific item
-  PET_HATE: 'petHate', // a word the shopkeeper cannot bear to hear (the "blue cheese" joke)
+  PET_HATE: 'petHate', // a word the shopkeeper cannot bear to hear (the "blue cheese" and "vegan cheese" jokes)
   UNKNOWN: 'unknown',
   EMPTY: 'empty',
 });
@@ -22,9 +22,9 @@ export class Matcher {
   /**
    * @param {{id:string,name:string,aliases?:string[],tier:number}[]} items
    * @param {string[]} categories generic family words that are not specific items
-   * @param {string[]} petHateWords words that provoke the shopkeeper's rant (checked after exact item matches)
+   * @param {{id:string, words:string[]}[]} petHates words that provoke the shopkeeper (checked after exact item matches)
    */
-  constructor(items, categories = [], petHateWords = []) {
+  constructor(items, categories = [], petHates = []) {
     this.items = items;
     this.byId = new Map(items.map((i) => [i.id, i]));
     this.exact = new Map();
@@ -46,7 +46,13 @@ export class Matcher {
       }
     }
     this.categories = new Set(categories.map((c) => squash(normalise(c))).filter(Boolean));
-    this.petHateWords = new Set(petHateWords.map((w) => squash(normalise(w))).filter(Boolean));
+    this.petHateWords = new Map();
+    for (const { id, words = [] } of petHates) {
+      for (const word of words) {
+        const key = squash(normalise(word));
+        if (key && !this.petHateWords.has(key)) this.petHateWords.set(key, id);
+      }
+    }
   }
 
   /** Looks up an exact (alias-aware) hit for a bare name, ignoring filler words and typos. */
@@ -85,8 +91,18 @@ export class Matcher {
     return candidates(input).some((c) => this.categories.has(squash(c)));
   }
 
+  /** The id of the pet hate the input names, or null. */
+  petHateFor(input) {
+    if (this.petHateWords.size === 0) return null;
+    for (const c of candidates(input)) {
+      const id = this.petHateWords.get(squash(c));
+      if (id !== undefined) return id;
+    }
+    return null;
+  }
+
   isPetHate(input) {
-    return this.petHateWords.size > 0 && candidates(input).some((c) => this.petHateWords.has(squash(c)));
+    return this.petHateFor(input) !== null;
   }
 
   /**
@@ -103,7 +119,8 @@ export class Matcher {
         ? { status: MatchStatus.REPEAT, item: exact, fuzzy: false }
         : { status: MatchStatus.MATCH, item: exact };
     }
-    if (this.isPetHate(input)) return { status: MatchStatus.PET_HATE };
+    const hate = this.petHateFor(input);
+    if (hate !== null) return { status: MatchStatus.PET_HATE, id: hate };
     if (this.isCategory(input)) return { status: MatchStatus.CATEGORY };
 
     const close = this.findClose(input);

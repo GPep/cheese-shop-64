@@ -147,6 +147,13 @@ export class Sfx {
     }
   }
 
+  /** A cage door slamming: a high ring over a low thud. */
+  clang() {
+    this.#tone(1180, 0, 0.35, { type: 'square', vol: 0.04, slideTo: 940 });
+    this.#tone(1560, 0.01, 0.25, { type: 'square', vol: 0.025, slideTo: 1240 });
+    this.#tone(110, 0, 0.22, { type: 'triangle', vol: 0.09, slideTo: 55 });
+  }
+
   /** The machine gives up: a long falling sweep with a rumble underneath. */
   crash() {
     this.#tone(1400, 0, 0.7, { type: 'sawtooth', vol: 0.08, slideTo: 40 });

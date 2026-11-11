@@ -113,12 +113,30 @@ describe('Matcher', () => {
 });
 
 describe('Matcher pet-hate words', () => {
-  const hate = new Matcher(makeItems(), ['cheese', 'blue cheese', 'goat cheese'], ['blue', 'bleu', 'blue cheeses']);
+  const hates = [
+    { id: 'blue', words: ['blue', 'bleu', 'blue cheeses'] },
+    { id: 'vegan', words: ['vegan', 'plant based', 'dairy free'] },
+  ];
+  const hate = new Matcher(makeItems(), ['cheese', 'blue cheese', 'goat cheese'], hates);
 
   test('"blue cheese" in any of its spellings or wrappers is a pet hate', () => {
     for (const text of ['blue cheese', 'Blue Cheese', 'BLUE', 'bleu cheese', 'a blue cheese please', 'do you have any blue cheeses', 'blue-cheese!']) {
-      assert.equal(hate.match(text).status, MatchStatus.PET_HATE, text);
+      const m = hate.match(text);
+      assert.equal(m.status, MatchStatus.PET_HATE, text);
+      assert.equal(m.id, 'blue', text);
     }
+  });
+
+  test('each pet hate reports which one it was', () => {
+    for (const text of ['vegan cheese', 'Vegan Cheese', 'VEGAN', 'do you have any vegan cheese please', 'plant-based cheese', 'dairy free cheese', 'dairy-free']) {
+      const m = hate.match(text);
+      assert.equal(m.status, MatchStatus.PET_HATE, text);
+      assert.equal(m.id, 'vegan', text);
+    }
+    assert.equal(hate.petHateFor('vegan cheese'), 'vegan');
+    assert.equal(hate.petHateFor('Cheddar'), null);
+    assert.equal(hate.isPetHate('blue cheese'), true);
+    assert.equal(hate.isPetHate('Brie'), false);
   });
 
   test('named blues and anything with more words still match the catalogue', () => {
@@ -129,12 +147,13 @@ describe('Matcher pet-hate words', () => {
   });
 
   test('an item that is itself a pet-hate word is still matched as that item', () => {
-    const m = new Matcher([{ id: 'blue', name: 'Blue', aliases: [], tier: 1 }], [], ['blue']);
+    const m = new Matcher([{ id: 'blue', name: 'Blue', aliases: [], tier: 1 }], [], [{ id: 'blue', words: ['blue'] }]);
     assert.equal(m.match('blue').status, MatchStatus.MATCH);
   });
 
   test('with no pet-hate words the same input is only a category', () => {
     assert.equal(matcher.match('blue cheese').status, MatchStatus.CATEGORY);
     assert.equal(matcher.match('blue').status, MatchStatus.UNKNOWN);
+    assert.equal(matcher.match('vegan cheese').status, MatchStatus.UNKNOWN);
   });
 });

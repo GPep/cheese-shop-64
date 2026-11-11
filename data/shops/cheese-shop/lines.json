@@ -229,6 +229,75 @@
       "'{input}'. Again. Well. It's a relief, for one of us. Go. The door knows the way."
     ]
   },
+  "veganStage": [
+    "Mr Rindley's nostrils pinch shut. His lip curls like a rind left on a radiator. He draws himself up to his full, snooty height, which isn't much, and regards you as one regards a stain."
+  ],
+  "veganAsk": [
+    "Do you know what happened to the last person to ask me for vegan cheese?",
+    "Why don't you ask him."
+  ],
+  "veganCageIntro": [
+    "Through a door you hadn't noticed, behind the sacks of rind, stands a cage. Inside it, in the straw, sits a man in a beanie. He looks the way a wet Monday feels."
+  ],
+  "veganCell1": [
+    "Hello. Don't get up. Actually, you can't. I'm the last person who asked for vegan cheese. I've been in here since before it was fashionable.",
+    "It was a perfectly civil request. I even brought a tote bag. He looked at the bag, then at me, then at the cage, and it was all very quick.",
+    "He says it's an installation. I say it's a cage. We've agreed to differ, and the difference is that I'm the one on the inside.",
+    "Dinner is one cracker, at noon. I asked what's in it and he said 'wheat, and your decisions'. Please, name a real cheese. Any cheese. Please."
+  ],
+  "veganAfter": {
+    "1": [
+      "Now. Name a cheese. A real one, with a cow somewhere in its history. Say 'vegan cheese' again, and he gets a flatmate.",
+      "So. Another cheese, please, one that has at least met an udder. Say 'vegan cheese' again, and I've a second cage. It's a matching set.",
+      "That's the demonstration over. Name a cheese. And if 'vegan cheese' passes your lips once more, I'll find the other cage a tenant."
+    ],
+    "2": [
+      "Go on, then. A cheese, from an animal with a name and a grievance. Say 'vegan cheese' a second time, and the cage gets a roommate and I get a quieter shop.",
+      "Name a cheese. A proper one, with a farmer and a regret. Say 'vegan cheese' again and you'll join the exhibit, with your hair in a bun of my choosing.",
+      "I hope that has clarified matters. Another cheese, please. Say 'vegan cheese' again and he gets company, and you get straw."
+    ],
+    "3": [
+      "Now name a cheese, a real one, and mind your tongue. He's been in there for years, and the straw is all he has left to believe in.",
+      "Another cheese, please. Say 'vegan cheese' again and the second cage is yours. I ordered it the moment you walked in. I'm very good at this.",
+      "Name a cheese. Choose well. A second 'vegan cheese' makes you his flatmate, and I'll chalk your name on the door, which he'll find reassuring."
+    ],
+    "4": [
+      "Name a cheese. Go on. Say 'vegan cheese' again and you'll join him in the straw, and I'll feed you both the same cracker, once a day, at the wrong time.",
+      "That's him. That's what remains. Now a cheese, please, one with a pulse in its past. Say 'vegan cheese' again and I'll have a pair, and a pair is so much tidier.",
+      "Another cheese, please. The cage has had a spare half for years, and I've begun to take it personally. Say the word again and we'll both be relieved."
+    ]
+  },
+  "veganInvite": {
+    "1": [
+      "'{input}' again. I did say. Do step into the cage. Mind the straw, he's very particular about it.",
+      "A second time. '{input}'. I can't say I'm surprised, only disappointed, mainly about the paperwork. In you go.",
+      "'{input}'. Again. How tiresome. The cage has a vacancy, and I'm told you're exactly the right sort of person for it."
+    ],
+    "2": [
+      "'{input}' a second time. I'd hoped you would learn from the exhibit. Instead you've volunteered. In you go. Mind your head, and your principles.",
+      "Twice. '{input}'. I gave you a demonstration and you took it for a menu. The cage is open. My patience isn't. It's gone.",
+      "'{input}' again, and with such confidence. The cage is just there, and he'll be delighted. He's been so quiet since the last time he spoke."
+    ],
+    "3": [
+      "'{input}' again. I shall record it as an act of faith. In you go. The previous tenant has the best corner, which is also the only one.",
+      "Twice. '{input}'. I explained, I demonstrated, I even pointed. Some people need to be shown twice. You're about to be shown the inside of a cage.",
+      "I did say to ask him. You asked me instead, which was a mistake, and I've written it in the ledger, next to the last one."
+    ],
+    "4": [
+      "'{input}'. Again. How lovely. How final. I've been saving the other cage, and now it has a face. In you go, and don't touch the bars. They're all I have.",
+      "Twice. '{input}'. I'd say I'm sorry, but I've switched that off at the mains. The cage has room. It always has room. That's what a cage is for.",
+      "'{input}' a second time. I had so hoped you'd be the one who stopped. They never are. Do step in. The straw remembers every one of you."
+    ]
+  },
+  "veganJoin": [
+    "The cage door opens. You are in it. Somebody has scraped your hair into a bun and buttoned you into plaid. You look, with great clarity, like a person who asks for vegan cheese."
+  ],
+  "veganCell2": [
+    "Oh. Hello. Welcome. I'd say you'll get used to it, but I think you just get quieter.",
+    "Don't touch the bun. They tie one on everybody, and so tightly you'll look surprised for a week. I've looked surprised since 2019. I've stopped checking whether I am.",
+    "The straw is hand-raked and small-batch. I wanted to complain about the damp, but it's artisanal now, so the damp is a feature. I've been in here so long I've started to agree.",
+    "At least there are two of us now. We can finally start a podcast. Nobody will listen, but that has never stopped us."
+  ],
   "repeat": {
     "1": [
       "You've already asked for {item}. We've been through this.",

@@ -1,7 +1,7 @@
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 import { Game, Phase } from '../src/core/game.js';
-import { makeBundle, makeExcuses, petHateConfig, seeded } from './fixtures.js';
+import { makeBundle, makeExcuses, petHateConfig, seeded, veganHateConfig } from './fixtures.js';
 
 function newGame(overrides = {}, seed = 1) {
   const bundle = makeBundle(overrides);
@@ -565,7 +565,7 @@ describe('Bluff challenges', () => {
 });
 
 describe('Pet hate (the blue cheese joke)', () => {
-  const hated = (seed = 1) => newGame({ config: { petHate: petHateConfig() } }, seed);
+  const hated = (seed = 1) => newGame({ config: { petHates: [petHateConfig()] } }, seed);
 
   test('the first "blue cheese" gets the whole rant and nothing is counted', () => {
     const game = hated();
@@ -575,6 +575,9 @@ describe('Pet hate (the blue cheese joke)', () => {
     assert.deepEqual(rant.map((e) => e.text), [1, 2, 3, 4, 5, 6, 7].map((n) => `petHate tier 1 part ${n}`));
     assert.ok(rant.every((e) => e.who === 'monger'));
     assert.equal(eventsOf(r, 'petHate')[0].strike, 1);
+    assert.equal(eventsOf(r, 'petHate')[0].id, 'blue');
+    assert.equal(eventsOf(r, 'petHate')[0].mood, 'desperate');
+    assert.ok(rant.every((e) => e.scene === null), 'the blue rant stays in the shop');
     assert.equal(r.events.at(-1).type, 'prompt');
     assert.equal(r.events.at(-1).kind, 'ask');
     assert.equal(r.state.phase, Phase.ASKING);
@@ -648,7 +651,7 @@ describe('Pet hate (the blue cheese joke)', () => {
     game.submit('blue cheese');
     assert.equal(game.phase, Phase.GAME_OVER);
     game.start();
-    assert.equal(game.petHateStrikes, 0);
+    assert.equal(game.petHateStrikes.size, 0);
     const r = game.submit('blue cheese');
     assert.equal(said(r, 'petHate').length, 7);
     assert.equal(r.state.phase, Phase.ASKING);
@@ -659,7 +662,7 @@ describe('Pet hate (the blue cheese joke)', () => {
     const r = game.submit('Blue Stilton');
     assert.equal(r.state.count, 1);
     assert.equal(r.state.requested[0].id, 'stilton');
-    assert.equal(game.petHateStrikes, 0);
+    assert.equal(game.petHateStrikes.size, 0);
     assert.equal(said(game.submit('blue cheese'), 'petHate').length, 7);
   });
 
@@ -669,7 +672,7 @@ describe('Pet hate (the blue cheese joke)', () => {
     assert.equal(game.phase, Phase.CONFIRM);
     const r = game.submit('blue cheese');
     assert.equal(r.state.phase, Phase.CONFIRM);
-    assert.equal(game.petHateStrikes, 0);
+    assert.equal(game.petHateStrikes.size, 0);
   });
 
   test('a shop with no pet hate keeps treating blue cheese as a plain category', () => {
@@ -677,6 +680,105 @@ describe('Pet hate (the blue cheese joke)', () => {
     const r = game.submit('blue cheese');
     assert.equal(said(r, 'category').length, 1);
     assert.equal(game.submit('blue cheese').state.phase, Phase.ASKING);
-    assert.equal(game.petHateStrikes, 0);
+    assert.equal(game.petHateStrikes.size, 0);
+  });
+});
+
+describe('Pet hate (the vegan cheese joke)', () => {
+  const both = (seed = 1) => newGame({ config: { petHates: [petHateConfig(), veganHateConfig()] } }, seed);
+  const sayEvents = (r) => r.events.filter((e) => e.type === 'say');
+
+  test('the first "vegan cheese" plays the stage direction, the two questions, the caged man, then the warning', () => {
+    const game = both();
+    const r = game.submit('vegan cheese');
+    const says = sayEvents(r);
+    assert.deepEqual(says.map((e) => e.kind), ['veganStage', 'veganAsk', 'veganAsk', 'veganCageIntro', 'veganCell1', 'veganCell1', 'veganCell1', 'veganAfter']);
+    assert.deepEqual(says.map((e) => e.who), ['narrator', 'monger', 'monger', 'narrator', 'other', 'other', 'other', 'monger']);
+    assert.equal(says[1].text, 'veganAsk line 1');
+    assert.equal(says[2].text, 'veganAsk line 2');
+    assert.equal(says[0].scene, null);
+    assert.equal(says[1].scene, null);
+    assert.ok(says.slice(3, 7).every((e) => e.scene === 'cage1'), 'the cage view runs from the stage direction to the last cell line');
+    assert.ok(says.slice(4, 7).every((e) => e.title === 'THE CAGED MAN'));
+    assert.equal(says[7].scene, null, 'the warning is back in the shop');
+    assert.match(says[7].text, /^veganAfter tier 1 part [123]$/);
+    const hate = eventsOf(r, 'petHate')[0];
+    assert.deepEqual([hate.id, hate.strike, hate.mood], ['vegan', 1, 'smug']);
+    assert.equal(r.events.at(-1).type, 'prompt');
+    assert.equal(r.events.at(-1).kind, 'ask');
+  });
+
+  test('the first strike counts nothing and the player carries on', () => {
+    const game = both();
+    const r = game.submit('Vegan');
+    assert.equal(r.state.phase, Phase.ASKING);
+    assert.equal(r.state.count, 0);
+    assert.equal(r.state.score, 0);
+    assert.equal(r.state.requested.length, 0);
+    assert.equal(said(r, 'excuse').length, 0);
+    assert.equal(eventsOf(r, 'gameOver').length, 0);
+    assert.equal(game.submit('Cheddar').state.count, 1);
+  });
+
+  test('the second "vegan cheese" puts the player in the cage and ends the game', () => {
+    const game = both();
+    game.submit('vegan cheese');
+    const r = game.submit('Vegan Cheese');
+    assert.equal(r.state.phase, Phase.GAME_OVER);
+    const says = sayEvents(r);
+    assert.deepEqual(says.map((e) => e.kind), ['veganInvite', 'veganJoin', 'veganCell2', 'veganCell2', 'veganCell2', 'gameOver']);
+    assert.equal(says[0].cue, 'wrong');
+    assert.match(says[0].text, /^veganInvite tier 1 part [123] Vegan Cheese$/);
+    assert.equal(says[0].scene, null, 'the invitation is still in the shop');
+    assert.ok(says.slice(1).every((e) => e.scene === 'cage2'), 'everything after the invitation happens in the cage, including the game-over line');
+    assert.equal(says[1].who, 'narrator');
+    assert.ok(says.slice(2, 5).every((e) => e.who === 'other' && e.title === 'THE CAGED MAN'));
+    const hate = eventsOf(r, 'petHate')[0];
+    assert.deepEqual([hate.id, hate.strike], ['vegan', 2]);
+    assert.equal(eventsOf(r, 'gameOver')[0].reason, 'caged');
+    assert.equal(r.events.at(-1).kind, 'gameOver');
+    assert.equal(game.submit('Brie').events.length, 0);
+  });
+
+  test('the game-over line outside a pet hate has no scene', () => {
+    const game = both();
+    game.submit('blue cheese');
+    const r = game.submit('blue cheese');
+    assert.equal(sayEvents(r).find((e) => e.kind === 'gameOver').scene, null);
+  });
+
+  test('blue and vegan keep separate strike counts', () => {
+    const game = both();
+    assert.equal(eventsOf(game.submit('blue cheese'), 'petHate')[0].id, 'blue');
+    const r = game.submit('vegan cheese');
+    assert.deepEqual([eventsOf(r, 'petHate')[0].id, eventsOf(r, 'petHate')[0].strike], ['vegan', 1]);
+    assert.equal(r.state.phase, Phase.ASKING, 'one of each is not a second strike');
+    assert.equal(eventsOf(game.submit('blue cheese'), 'gameOver')[0].reason, 'ejected');
+  });
+
+  test('the synonyms trigger the same joke', () => {
+    for (const word of ['plant based cheese', 'dairy free', 'vegans']) {
+      const game = both();
+      assert.equal(eventsOf(game.submit(word), 'petHate')[0].id, 'vegan', word);
+    }
+  });
+
+  test('the first strike is remembered across rounds and reset by a new game', () => {
+    const game = both();
+    game.submit('vegan cheese');
+    names(game).slice(0, 5).forEach((n) => game.submit(n));
+    assert.equal(game.phase, Phase.ROUND_WON);
+    game.advance();
+    assert.equal(eventsOf(game.submit('vegan cheese'), 'gameOver')[0].reason, 'caged');
+    game.start();
+    assert.equal(game.petHateStrikes.size, 0);
+    assert.equal(eventsOf(game.submit('vegan cheese'), 'petHate')[0].strike, 1);
+  });
+
+  test('a real cheese with "vegan" nowhere in it is unaffected, and so is a shop without the joke', () => {
+    const game = both();
+    assert.equal(game.submit('Cheddar').state.count, 1);
+    const plain = newGame();
+    assert.equal(eventsOf(plain.submit('vegan cheese'), 'petHate').length, 0);
   });
 });

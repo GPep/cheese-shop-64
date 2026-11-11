@@ -6,6 +6,7 @@ import { Screen } from './render/screen.js';
 import { C, SCREEN_W, SCREEN_H } from './render/palette.js';
 import { createScene } from './scenes/index.js';
 import { createBonusScene } from './scenes/bonus-scenes.js';
+import { createVignette } from './scenes/vignettes.js';
 import { createWalk, drawLoading, walkCues, skipTarget, T as WALK_T } from './scenes/walk.js';
 import { Sfx } from './audio/sfx.js';
 import { Dialogue } from './ui/dialogue.js';
@@ -75,8 +76,19 @@ class App {
     this.justAddedUntil = 0;
     this.justBoughtUntil = 0;
     this.boughtPending = false; // a duel prize waits for the shop panel to come back before it flashes
-    this.ranting = false; // Mr Rindley is mid-rant about blue cheese
+    this.hateMood = null; // Mr Rindley's mood while a pet-hate rant or story is playing
+    this.fatalHate = null; // id of the pet hate that ended the game
+    this.vignettes = new Map(); // story pictures, built on first use
+    this.viewId = null; // the story picture on screen, if any
+    this.viewStart = 0;
     this.mood = 'calm';
+  }
+
+  /** The story picture for an id (see scenes/vignettes.js), or null when there is none. */
+  vignette(id) {
+    if (!id) return null;
+    if (!this.vignettes.has(id)) this.vignettes.set(id, createVignette(id));
+    return this.vignettes.get(id);
   }
 
   start() {
@@ -94,6 +106,9 @@ class App {
     this.overlay = null;
     this.popups = [];
     this.finalResult = null;
+    this.fatalHate = null;
+    this.hateMood = null;
+    this.viewId = null;
     this.kill = null;
     this.endDuel();
     this.boughtPending = false;
@@ -117,7 +132,7 @@ class App {
     this.state = state;
     if (this.duel && state.bonus) this.duel.fight = state.bonus;
     if (state.requested.length > previousCount) this.justAddedUntil = this.time + 1200;
-    this.ranting = events.some((e) => e.type === 'petHate' && e.strike === 1);
+    this.hateMood = events.find((e) => e.type === 'petHate' && e.strike === 1)?.mood ?? null;
     this.updateMood();
     if (!events.length) return;
 
@@ -127,19 +142,24 @@ class App {
     let killEvent = null;
     let bonusStart = null;
     let splitAt = 0;
+    let prevView = null;
     for (const e of events) {
       switch (e.type) {
         case 'say': {
+          const isFoe = e.who === 'foe' || e.who === 'other';
           const beat = {
-            title: e.who === 'monger' ? this.mongerTitle : e.who === 'foe' ? e.title : null,
-            tone: e.who === 'narrator' ? 'narrator' : e.who === 'foe' ? 'foe' : 'monger',
+            title: e.who === 'monger' ? this.mongerTitle : isFoe ? e.title : null,
+            tone: e.who === 'narrator' ? 'narrator' : isFoe ? 'foe' : 'monger',
             text: e.text,
-            cue: nextCue,
+            view: e.scene ?? null,
+            cue: nextCue ?? e.cue ?? null,
           };
           nextCue = null;
           if (!beat.cue) {
-            beat.cue = { excuse: 'refuse', unknown: 'error', category: 'error', repeat: 'error', confirm: 'question', bluffIntro: 'alert', bonusSend: 'question', bonusArrive: 'door', intro: 'alert', petHateEject: 'wrong' }[e.kind] ?? null;
+            beat.cue = { excuse: 'refuse', unknown: 'error', category: 'error', repeat: 'error', confirm: 'question', bluffIntro: 'alert', bonusSend: 'question', bonusArrive: 'door', intro: 'alert' }[e.kind] ?? null;
           }
+          if (!beat.cue && beat.view && beat.view !== prevView) beat.cue = 'clang';
+          prevView = beat.view;
           if (e.kind === 'gameOver') beat.cue = 'gameOver';
           beats.push(beat);
           break;
@@ -191,6 +211,7 @@ class App {
           break;
         case 'petHate':
           if (e.strike === 1) nextCue = 'alert';
+          else this.fatalHate = e.id;
           break;
         case 'gameOver':
           this.finalResult = e;
@@ -296,7 +317,7 @@ class App {
       const f = s.bonus ?? this.duel?.fight;
       const ratio = f ? f.foeHp / Math.max(1, f.foeMax) : 1;
       this.mood = ratio >= 1 ? 'smug' : ratio > 0.6 ? 'calm' : ratio > 0.3 ? 'flustered' : 'desperate';
-    } else if (this.ranting) this.mood = 'desperate';
+    } else if (this.hateMood) this.mood = this.hateMood;
     else {
       const level = s.level ?? 1;
       this.mood = level >= 3 ? 'desperate' : level === 2 ? 'flustered' : 'calm';
@@ -705,7 +726,7 @@ class App {
   gameOverSubtitle() {
     const reason = this.finalResult?.reason;
     if (reason === 'killscreen') return this.bundle.config.killScreen?.subtitle ?? null;
-    if (reason === 'ejected') return this.bundle.config.petHate?.subtitle ?? null;
+    if (reason === 'ejected' || reason === 'caged') return this.bundle.config.petHates?.find((h) => h.id === this.fatalHate)?.subtitle ?? null;
     return null;
   }
 
@@ -743,7 +764,22 @@ class App {
     s.frame(scene.x - 1, scene.y - 1, scene.w + 2, scene.h + 2, flash ? C.PINK : duel ? C.PURPLE : C.LBLUE);
     const speaking = this.dialogue.typing && ['monger', 'offer', 'foe'].includes(this.dialogue.beat?.tone);
     const view = { t: this.time, talking: speaking, mood: this.mood, foeHitAge: foeAge };
-    if (duel) {
+    const beat = this.dialogue.beat;
+    const vignetteId = duel ? null : beat?.view ?? null;
+    if (vignetteId !== this.viewId) {
+      this.viewId = vignetteId;
+      this.viewStart = this.time;
+    }
+    const vignette = this.vignette(vignetteId);
+    if (vignette) {
+      const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+      s.frame(scene.x - 1, scene.y - 1, vignette.width + 2, vignette.height + 2, C.LBLUE);
+      vignette.draw(s, scene.x, scene.y, {
+        t: this.time,
+        age: reduced ? Infinity : this.time - this.viewStart,
+        talking: this.dialogue.typing && beat.tone === 'foe',
+      });
+    } else if (duel) {
       const shake = playerHurt ? (Math.floor(age('player') / 45) % 2 ? 2 : -2) : 0;
       s.clipped(scene.x, scene.y, scene.w, scene.h, () => duel.scene.draw(s, scene.x + shake, scene.y, view));
       drawDuelPanel(s, this.state, duel.fight, duel.theme, this.scores.best(), this.time, { hurtAge: age('player') === Infinity ? null : age('player') });
@@ -751,7 +787,7 @@ class App {
       this.scene.draw(s, scene.x, scene.y, view);
       drawPanel(s, { ...this.state, justAdded: this.time < this.justAddedUntil, justBought: this.time < this.justBoughtUntil }, this.scores.best(), this.time);
     }
-    drawPopups(s, this.popups, this.time);
+    if (!vignette) drawPopups(s, this.popups, this.time);
     const box = duel ? DUEL_LAYOUT.dialogue : dialogue;
     this.dialogue.draw(s, box.x, box.y, box.w, box.h, { time: this.time });
 

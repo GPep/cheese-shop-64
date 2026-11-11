@@ -212,7 +212,8 @@ test('data: validation rejects broken duel data', async () => {
 
 test('data: the first "blue cheese" gets the rant, the second ends the game, whatever the level', async () => {
   const { bundle } = await validateShop('cheese-shop');
-  assert.ok(bundle.config.petHate.words.includes('blue'));
+  const blue = bundle.config.petHates.find((h) => h.id === 'blue');
+  assert.ok(blue.words.includes('blue'));
   for (const seed of [1, 2, 3]) {
     const game = new Game(bundle, { rng: mulberry32(seed) });
     game.start();
@@ -228,12 +229,56 @@ test('data: the first "blue cheese" gets the rant, the second ends the game, wha
   }
 });
 
+test('data: the first "vegan cheese" shows the caged man, the second puts the player in the cage', async () => {
+  const { bundle } = await validateShop('cheese-shop');
+  const vegan = bundle.config.petHates.find((h) => h.id === 'vegan');
+  assert.equal(vegan.ending, 'caged');
+  for (const seed of [1, 2, 3]) {
+    const game = new Game(bundle, { rng: mulberry32(seed) });
+    game.start();
+    const first = game.submit('vegan cheese');
+    const says = first.events.filter((e) => e.type === 'say');
+    const ask = says.filter((e) => e.kind === 'veganAsk').map((e) => e.text);
+    assert.deepEqual(ask, ['Do you know what happened to the last person to ask me for vegan cheese?', "Why don't you ask him."]);
+    const cell = says.filter((e) => e.kind === 'veganCell1');
+    assert.ok(cell.length >= 3 && cell.every((e) => e.scene === 'cage1' && e.who === 'other'));
+    assert.equal(says.at(-1).kind, 'veganAfter');
+    assert.equal(says.at(-1).scene, null);
+    assert.equal(first.state.phase, 'asking');
+    assert.equal(first.state.count, 0);
+
+    const second = game.submit('Vegan cheese, please');
+    assert.equal(second.state.phase, 'gameOver');
+    assert.equal(second.events.find((e) => e.type === 'gameOver').reason, 'caged');
+    const out = second.events.filter((e) => e.type === 'say');
+    assert.equal(out[0].kind, 'veganInvite');
+    assert.match(out[0].text, /Vegan cheese, please/);
+    assert.ok(out.slice(1).every((e) => e.scene === 'cage2'));
+    assert.equal(out.at(-1).kind, 'gameOver');
+    assert.ok(out.some((e) => e.kind === 'veganCell2'));
+  }
+});
+
+test('data: the vegan warning and invitation exist at every level of desperation', async () => {
+  const { bundle } = await validateShop('cheese-shop');
+  for (const progress of [0, 0.4, 0.7, 0.99]) {
+    const game = new Game(bundle, { rng: mulberry32(9) });
+    game.start();
+    game.count = Math.floor((game.required - 1) * progress);
+    const warning = game.submit('vegan cheese').events.filter((e) => e.type === 'say' && e.kind === 'veganAfter');
+    assert.equal(warning.length, 1, `progress ${progress}`);
+    const invite = game.submit('vegan cheese').events.filter((e) => e.type === 'say' && e.kind === 'veganInvite');
+    assert.equal(invite.length, 1, `progress ${progress}`);
+    assert.match(invite[0].text, /vegan cheese/i, 'the invitation repeats what the player said');
+  }
+});
+
 test('data: no real cheese name or alias is mistaken for a pet-hate word', async () => {
   const { bundle } = await validateShop('cheese-shop');
   const game = new Game(bundle, { rng: mulberry32(5) });
   for (const item of bundle.items) {
     for (const label of [item.name, ...(item.aliases ?? [])]) {
-      assert.equal(game.matcher.match(label).status === 'petHate', false, `"${label}" would start the rant`);
+      assert.equal(game.matcher.match(label).status === 'petHate', false, `"${label}" would start a joke`);
     }
   }
   assert.equal(game.matcher.match('Danish Blue').item.id, 'danish-blue');
@@ -242,20 +287,37 @@ test('data: no real cheese name or alias is mistaken for a pet-hate word', async
 test('data: validation rejects a broken pet-hate block', async () => {
   const { bundle } = await validateShop('cheese-shop');
   const errorsFor = (patch) => validateBundle({ ...bundle, ...patch }, 'cheese-shop').errors.join('\n');
-  const withHate = (change) => ({ config: { ...bundle.config, petHate: { ...bundle.config.petHate, ...change } } });
+  const withHate = (change, id = 'blue') => ({
+    config: { ...bundle.config, petHates: bundle.config.petHates.map((h) => (h.id === id ? { ...h, ...change } : h)) },
+  });
   const lines = bundle.lines;
   const withLines = (key, tier, list) => ({ lines: { ...lines, [key]: { ...lines[key], [tier]: list } } });
+  const vegan = bundle.config.petHates.find((h) => h.id === 'vegan');
 
-  assert.match(errorsFor(withHate({ words: [] })), /petHate\.words/);
+  assert.match(errorsFor(withHate({ words: [] })), /words must be a non-empty list/);
   assert.match(errorsFor(withHate({ words: ['blue', 'cheddar'] })), /name\/alias of item cheddar/);
+  assert.match(errorsFor(withHate({ words: ['blue', 'vegan'] })), /word "vegan" is also a word of "blue"/);
   assert.match(errorsFor(withHate({ subtitle: 'X'.repeat(41) })), /max 40/);
   assert.match(errorsFor(withHate({ subtitle: '' })), /subtitle is missing/);
-  assert.match(errorsFor(withLines('petHate', 2, lines.petHate[2].slice(0, 3))), /petHate\.2 has 3 entries/);
+  assert.match(errorsFor(withHate({ ending: 'exploded' })), /ending must be one of/);
+  assert.match(errorsFor(withHate({ mood: 'sleepy' })), /mood must be one of/);
+  assert.match(errorsFor(withHate({ warn: [] })), /warn must be a non-empty list/);
+  assert.match(errorsFor(withHate({ out: undefined })), /out must be a non-empty list/);
+  assert.match(errorsFor(withHate({ warn: [{ lines: 'noSuchLines' }] })), /refers to lines "noSuchLines"/);
+  assert.match(errorsFor(withHate({ warn: [{ lines: 'petHate', who: 'ghost' }] })), /unknown speaker "ghost"/);
+  assert.match(errorsFor(withHate({ warn: [{ lines: 'petHate', pick: 'some' }] })), /unknown pick "some"/);
+  assert.match(errorsFor(withHate({ warn: [{ lines: 'veganCell1', who: 'other' }] }, 'vegan')), /needs a drawable title/);
+  assert.match(errorsFor({ config: { ...bundle.config, petHates: [vegan, vegan] } }), /used twice/);
+  assert.match(errorsFor(withLines('petHate', 2, lines.petHate[2].slice(0, 1))), /petHate\.2 has 1 entries/);
   assert.match(errorsFor(withLines('petHate', 1, ['word '.repeat(60), ...lines.petHate[1].slice(1)])), /rows/);
   assert.match(errorsFor(withLines('petHate', 1, ['Hello {who}.', ...lines.petHate[1].slice(1)])), /unknown placeholder \{who\}/);
   assert.match(errorsFor(withLines('petHateEject', 3, ['Out {item}.', ...lines.petHateEject[3].slice(1)])), /unknown placeholder \{item\}/);
+  assert.match(errorsFor({ lines: { ...lines, veganCell1: ['Hello {input}.'] } }), /unknown placeholder \{input\}/);
+  assert.match(errorsFor({ lines: { ...lines, petHateEject: ['One.', 'Two.'] } }), /petHateEject has 2 entries \(need 3\+\)/);
+  assert.match(errorsFor({ lines: { ...lines, veganAsk: ['Same.', 'Same.'] } }), /"veganAsk" contains duplicates/);
   const { petHateEject, ...withoutEject } = lines;
   assert.ok(petHateEject);
-  assert.match(errorsFor({ lines: withoutEject }), /"petHateEject" must be written in tiers/);
+  assert.match(errorsFor({ lines: withoutEject }), /refers to lines "petHateEject", which does not exist/);
   assert.match(errorsFor(withLines('petHate', 4, [...lines.petHate[4].slice(1), 'Nobody expects the dead parrot.'])), /banned phrase "dead parrot"/);
+  assert.match(errorsFor({ lines: { ...lines, veganJoin: ['Behold the nudge.'] } }), /banned phrase "nudge"/);
 });

@@ -28,10 +28,36 @@
     "ready": "READY.",
     "subtitle": "YOU RAN THE SHOP OUT OF CHEESE."
   },
-  "petHate": {
-    "words": ["blue", "bleu", "blue cheeses", "bleu cheeses", "blue veined", "blue vein", "blue veined cheeses", "blue vein cheeses"],
-    "subtitle": "YOU SAID BLUE CHEESE ONCE TOO OFTEN."
-  },
+  "petHates": [
+    {
+      "id": "blue",
+      "words": ["blue", "bleu", "blue cheeses", "bleu cheeses", "blue veined", "blue vein", "blue veined cheeses", "blue vein cheeses"],
+      "subtitle": "YOU SAID BLUE CHEESE ONCE TOO OFTEN.",
+      "ending": "ejected",
+      "mood": "desperate",
+      "warn": [{ "lines": "petHate" }],
+      "out": [{ "lines": "petHateEject", "pick": "one", "cue": "wrong" }]
+    },
+    {
+      "id": "vegan",
+      "words": ["vegan", "vegans", "vegan cheeses", "plant based", "dairy free", "non dairy"],
+      "subtitle": "YOU ASKED FOR VEGAN CHEESE. TWICE.",
+      "ending": "caged",
+      "mood": "smug",
+      "warn": [
+        { "lines": "veganStage", "who": "narrator" },
+        { "lines": "veganAsk" },
+        { "lines": "veganCageIntro", "who": "narrator", "scene": "cage1" },
+        { "lines": "veganCell1", "who": "other", "title": "THE CAGED MAN", "scene": "cage1" },
+        { "lines": "veganAfter", "pick": "one" }
+      ],
+      "out": [
+        { "lines": "veganInvite", "pick": "one", "cue": "wrong" },
+        { "lines": "veganJoin", "who": "narrator", "scene": "cage2" },
+        { "lines": "veganCell2", "who": "other", "title": "THE CAGED MAN", "scene": "cage2" }
+      ]
+    }
+  ],
   "scoring": {
     "roundPoints": 100,
     "tierBonus": { "1": 300, "2": 150, "3": 50 },

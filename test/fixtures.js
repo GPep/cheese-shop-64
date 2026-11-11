@@ -79,6 +79,14 @@ export function makeLines() {
     help: mk('help'),
     petHate: tiered('petHate', 7),
     petHateEject: tiered('petHateEject', 3, ' {input}'),
+    veganStage: ['veganStage line 1'],
+    veganAsk: ['veganAsk line 1', 'veganAsk line 2'],
+    veganCageIntro: ['veganCageIntro line 1'],
+    veganCell1: mk('veganCell1'),
+    veganAfter: tiered('veganAfter', 3),
+    veganInvite: tiered('veganInvite', 3, ' {input}'),
+    veganJoin: ['veganJoin line 1'],
+    veganCell2: mk('veganCell2'),
   };
 }
 
@@ -101,7 +109,35 @@ export const baseConfig = () => ({
   excuses: { levelThresholds: [0.34, 0.67], itemSpecificChance: 1 },
 });
 
-export const petHateConfig = () => ({ words: ['blue', 'bleu', 'blue cheeses'], subtitle: 'YOU SAID BLUE CHEESE ONCE TOO OFTEN.' });
+export const petHateConfig = () => ({
+  id: 'blue',
+  words: ['blue', 'bleu', 'blue cheeses'],
+  subtitle: 'YOU SAID BLUE CHEESE ONCE TOO OFTEN.',
+  ending: 'ejected',
+  mood: 'desperate',
+  warn: [{ lines: 'petHate' }],
+  out: [{ lines: 'petHateEject', pick: 'one', cue: 'wrong' }],
+});
+
+export const veganHateConfig = () => ({
+  id: 'vegan',
+  words: ['vegan', 'vegans', 'plant based', 'dairy free'],
+  subtitle: 'YOU ASKED FOR VEGAN CHEESE. TWICE.',
+  ending: 'caged',
+  mood: 'smug',
+  warn: [
+    { lines: 'veganStage', who: 'narrator' },
+    { lines: 'veganAsk' },
+    { lines: 'veganCageIntro', who: 'narrator', scene: 'cage1' },
+    { lines: 'veganCell1', who: 'other', title: 'THE CAGED MAN', scene: 'cage1' },
+    { lines: 'veganAfter', pick: 'one' },
+  ],
+  out: [
+    { lines: 'veganInvite', pick: 'one', cue: 'wrong' },
+    { lines: 'veganJoin', who: 'narrator', scene: 'cage2' },
+    { lines: 'veganCell2', who: 'other', title: 'THE CAGED MAN', scene: 'cage2' },
+  ],
+});
 
 export function makeBundle(overrides = {}) {
   const config = { ...baseConfig(), ...(overrides.config ?? {}) };
