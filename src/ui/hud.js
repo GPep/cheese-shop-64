@@ -4,7 +4,10 @@ import { ellipsise, wrapText } from '../render/screen.js';
 import { LAYOUT } from './layout.js';
 
 const TIER_COLOURS = { 1: C.YELLOW, 2: C.WHITE, 3: C.LGREY };
-const PANEL_ROWS = 5;
+// The panel is 100px tall: the bottom row (y+h-10) is reserved for BEST, so only four list rows fit above it.
+const PANEL_ROWS = 4;
+const LIST_TOP = 52;
+const ROW_H = 9;
 
 export function pad(n, width = 5) {
   return String(n).padStart(width, '0');
@@ -31,9 +34,9 @@ export function drawPanel(screen, state, bestScore, time) {
     const prefix = r.bluff ? '+' : ' ';
     const isNewest = i === shown.length - 1 && list.length > 0;
     const colour = isNewest && Math.floor(time / 300) % 2 === 0 && state.justAdded ? C.WHITE : TIER_COLOURS[r.tier] ?? C.WHITE;
-    screen.text(ellipsise(`${prefix}${r.name}`, 12), left, y + 52 + i * 9, colour);
+    screen.text(ellipsise(`${prefix}${r.name}`, 12), left, y + LIST_TOP + i * ROW_H, colour);
   });
-  if (list.length === 0) screen.text('(NONE YET)', left, y + 52, C.MGREY);
+  if (list.length === 0) screen.text('(NONE YET)', left, y + LIST_TOP, C.MGREY);
   if (bestScore > 0) screen.text(`BEST ${pad(bestScore)}`, left, y + h - 10, C.MGREY);
 }
 
