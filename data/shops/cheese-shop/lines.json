@@ -602,7 +602,7 @@
   },
   "help": [
     "Type a cheese name and press ENTER.",
-    "Round N needs 5 x N different cheeses (5, 10, 15...).",
+    "Name 5 a round, then 7, then 10.",
     "Never repeat a cheese. He remembers everything.",
     "The LAST cheese of the round is the one he sells.",
     "Save a popular cheese for last: bigger bonus.",

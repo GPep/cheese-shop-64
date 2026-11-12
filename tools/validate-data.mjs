@@ -6,6 +6,7 @@ import { requiredForRound } from '../src/core/rounds.js';
 import { normalise, squash } from '../src/core/text.js';
 import { buildScript } from '../src/ui/killscreen.js';
 import { validateErrand } from './validate-errands.mjs';
+import { validateMaze } from './validate-mazes.mjs';
 import { toDrawable } from '../src/render/font.js';
 import { wrapText } from '../src/render/screen.js';
 import { nodeReader, shopsDir } from './node-reader.mjs';
@@ -16,7 +17,7 @@ export const BANNED_PHRASES = [
   'sat on it', 'bleeding demised', 'pining for', 'fjords', 'knights who say',
 ];
 
-// Basket labels the game itself uses, which an errand id (its basket label) must not shadow.
+// Basket labels the game itself uses, which an errand or maze id (its basket label) must not shadow.
 const RESERVED_HOW = ['sold', 'bluff', 'bonus'];
 
 // Per-shop content expectations (ids that other data files rely on). New shops can add an entry.
@@ -334,6 +335,37 @@ export function validateBundle(bundle, shopId) {
     errandStats.push({ id: def.id, ...result.stats });
     seenExcuses.push(...(def.excuses ?? []));
   }
+
+  // ---- maze trips (optional: fetching a cheese from the stockroom)
+  const mazeStats = [];
+  const mazeIds = new Set();
+  if ((bundle.mazes ?? []).length > 0) {
+    for (const key of ['mazePoints', 'crumbPoints', 'lifeBonus']) {
+      const v = config.scoring?.[key];
+      if (!Number.isInteger(v) || v < 0) err(`shop.json: scoring.${key} must be a whole number of 0 or more (is ${v})`);
+    }
+  }
+  for (const def of bundle.mazes ?? []) {
+    if (mazeIds.has(def.id) || errandIds.has(def.id)) err(`maze ${def.id}: id is used by another errand or maze file`);
+    mazeIds.add(def.id);
+    if (RESERVED_HOW.includes(def.id)) err(`maze ${def.id}: id clashes with a basket label (${RESERVED_HOW.join(', ')})`);
+    const result = validateMaze(def, { items, banned: BANNED_PHRASES, killRound: config.rounds?.killScreen });
+    for (const e of result.errors) err(e);
+    for (const w of result.warnings) warn(w);
+    mazeStats.push({ id: def.id, ...result.stats });
+  }
+
+  // a duel, an errand and a maze trip never fall in the same round
+  const taken = new Map();
+  const claim = (round, what) => {
+    if (!Number.isInteger(round)) return;
+    if (taken.has(round)) err(`round ${round}: ${taken.get(round)} and ${what} fall in the same round`);
+    else taken.set(round, what);
+  };
+  for (const s of config.bonus?.schedule ?? []) claim(s.round, `the ${s.theme} duel`);
+  for (const def of bundle.errands ?? []) claim(def.afterRound, `the ${def.id} errand`);
+  for (const def of bundle.mazes ?? []) claim(def.afterRound, `the ${def.id} maze`);
+
   // ---- banned (recognisably borrowed) phrases anywhere in player-facing text
   const allText = [
     ...excuses.map((e) => [`excuse ${e.id}`, e.text]),
@@ -355,7 +387,7 @@ export function validateBundle(bundle, shopId) {
   return {
     errors,
     warnings,
-    stats: { items: items.length, tierCounts, categories: categories.length, excuses: excuses.length, perLevel, cheeseSpecific, combos, offers: offers.length, real, fictional, bonus: bonusStats, errands: errandStats },
+    stats: { items: items.length, tierCounts, categories: categories.length, excuses: excuses.length, perLevel, cheeseSpecific, combos, offers: offers.length, real, fictional, bonus: bonusStats, errands: errandStats, mazes: mazeStats },
   };
 }
 

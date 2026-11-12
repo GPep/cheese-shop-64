@@ -24,6 +24,9 @@
     "errands": [
       "errand-wine.json",
       "errand-bread.json"
+    ],
+    "mazes": [
+      "maze-stockroom.json"
     ]
   },
   "rounds": {
@@ -76,6 +79,9 @@
     "bonusWin": 200,
     "heartBonus": 50,
     "errandPoints": 150,
+    "mazePoints": 200,
+    "crumbPoints": 2,
+    "lifeBonus": 50,
     "repeatPenalty": 0
   },
   "bluff": {
@@ -90,8 +96,8 @@
     "minRequestIndex": 2,
     "schedule": [
       { "round": 3, "theme": "crypt", "difficulty": 1 },
-      { "round": 11, "theme": "dungeon", "difficulty": 2 },
-      { "round": 19, "theme": "tower", "difficulty": 3 }
+      { "round": 9, "theme": "dungeon", "difficulty": 2 },
+      { "round": 18, "theme": "tower", "difficulty": 3 }
     ]
   },
   "excuses": {

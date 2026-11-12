@@ -7,6 +7,7 @@ import { C, SCREEN_W, SCREEN_H } from './render/palette.js';
 import { createScene } from './scenes/index.js';
 import { createBonusScene } from './scenes/bonus-scenes.js';
 import { createErrandScene } from './scenes/errand-scenes.js';
+import { createStockroomScene } from './scenes/stockroom-scene.js';
 import { createVignette } from './scenes/vignettes.js';
 import { createWalk, drawLoading, walkCues, skipTarget, T as WALK_T } from './scenes/walk.js';
 import { Sfx } from './audio/sfx.js';
@@ -15,11 +16,17 @@ import { LAYOUT } from './ui/layout.js';
 import { drawPanel, drawPopups, drawEntry, drawHints, drawHelp, drawList, drawScores, listPageCount, LIST_TOGGLE_HIT } from './ui/hud.js';
 import { DUEL_LAYOUT, drawDuelPanel, drawRiddleChoices } from './ui/bonus-hud.js';
 import { drawTitle, drawGameOver } from './ui/screens.js';
+import { MazeView, MAZE_HINT, MAZE_HINT_START, steerFromOffset } from './ui/maze-view.js';
+import { Dir } from './core/maze.js';
 import { buildScript, drawKillScreen, cuesCrossed, skipAction, errorText, T as KILL_T } from './ui/killscreen.js';
 import { HighScoreStore, MAX_NAME } from './core/highscores.js';
 
 const SCORES_KEY = 'cheeseShop64.scores';
 const QUIT_ARM_MS = 3000;
+const SWIPE_MIN = 14; // canvas pixels a finger must travel to count as a swipe in the maze
+const MAZE_KEYS = {
+  ArrowUp: Dir.N, w: Dir.N, ArrowRight: Dir.E, d: Dir.E, ArrowDown: Dir.S, s: Dir.S, ArrowLeft: Dir.W, a: Dir.W,
+};
 
 const HELP_BASE_EXTRAS = ['Yellow = popular. TAB = list/basket.', 'F2 = sound. F3 = high scores.'];
 
@@ -39,13 +46,18 @@ const SAY_CUES = {
   errandSend: 'question',
   errandArrive: 'door',
   errandIntro: 'alert',
+  mazeSend: 'question',
+  mazeArrive: 'door',
+  mazeIntro: 'alert',
 };
 
 /** The duel line names the scheduled rounds from the shop data, so it never goes stale. */
-function helpExtras(config) {
+function helpExtras({ config, mazes = [] }) {
   const rounds = (config.bonus?.schedule ?? []).map((s) => s.round).join(', ');
   const line = rounds ? `Duel rounds ${rounds}: A-D or tap.` : '';
-  return [...HELP_BASE_EXTRAS, line.length <= 36 && line ? line : 'Duels: press A-D, 1-4 or tap.'];
+  const extras = [...HELP_BASE_EXTRAS, line.length <= 36 && line ? line : 'Duels: press A-D, 1-4 or tap.'];
+  if (mazes.length) extras.push('Maze: arrows/WASD or swipe. P=pause.');
+  return extras;
 }
 
 function safeStorage() {
@@ -71,7 +83,7 @@ class App {
     this.scores = new HighScoreStore(safeStorage(), { key: `${SCORES_KEY}.${bundle.config.id}` });
     this.entryMaxLength = entry.maxLength;
 
-    this.mode = 'title'; // title | play | walk | killscreen | gameover
+    this.mode = 'title'; // title | play | walk | maze | killscreen | gameover
     this.overlay = null; // null | help | list | scores
     this.listPage = 0;
     this.listView = 'asked'; // asked | basket, the two pages of the TAB overlay
@@ -84,7 +96,11 @@ class App {
     this.pendingTrip = null; // { kind: 'duel' | 'errand' | 'return', theme, beats, prompt } held back while the player travels to another shop
     this.walk = null; // { t0, last, theme, scene, reduced } during the walk and loading screen
     this.duel = null; // { theme, scene } while a riddle duel is on screen
-    this.errandView = null; // { theme, scene } while the player is in the wine merchant's or the bakery
+    this.errandView = null; // { theme, scene } while the player is in the wine merchant's, the bakery or the stockroom
+    this.mazeView = null; // the MazeView while the stockroom maze is on screen
+    this.mazeCaption = null; // { text, until } the line shown while the player recovers from a mouse
+    this.swipe = null; // { x, y } where a finger or mouse went down in the maze
+    this.suppressClickUntil = 0;
     this.hurt = null; // { who: 'foe' | 'player', at } for the hit flash after a riddle
     this.rank = null; // table position earned by the game that just ended
     this.nameEntry = null; // { score, rounds, named } while the player types their name
@@ -132,6 +148,8 @@ class App {
     this.kill = null;
     this.endDuel();
     this.errandView = null;
+    this.mazeView = null;
+    this.mazeCaption = null;
     this.boughtPending = false;
     this.justBoughtUntil = 0;
     this.pendingTrip = null;
@@ -195,8 +213,16 @@ class App {
           splitAt = beats.length;
           break;
         case 'errandReturn':
+        case 'mazeReturn':
           trip = { kind: 'return', theme: { id: 'shop', place: this.bundle.config.title } };
           splitAt = beats.length;
+          break;
+        case 'mazeStart':
+          trip = { kind: 'maze', theme: e.theme };
+          splitAt = beats.length;
+          break;
+        case 'mazeEnd':
+          nextCue = e.won ? 'roundWon' : 'wrong';
           break;
         case 'riddle':
           beats.push({
@@ -232,7 +258,8 @@ class App {
           break;
         case 'roundWon':
         case 'errandWon':
-          nextCue = 'roundWon';
+        case 'mazeWon':
+          if (e.type !== 'mazeWon') nextCue = 'roundWon';
           this.popups.push({ text: `+${e.points}`, x: LAYOUT.panel.x + 58, y: LAYOUT.panel.y + 22, born: this.time, color: C.LGREEN });
           break;
         case 'bought':
@@ -326,7 +353,8 @@ class App {
       this.duel = { theme, scene: createBonusScene(theme), fight: this.state.bonus };
       this.dialogue.rows = DUEL_LAYOUT.rows;
     } else {
-      this.errandView = kind === 'errand' ? { theme, scene: createErrandScene(theme) } : null;
+      const scenes = { errand: createErrandScene, maze: createStockroomScene };
+      this.errandView = scenes[kind] ? { theme, scene: scenes[kind](theme) } : null;
     }
     this.promptKind = prompt?.kind ?? (kind === 'duel' ? 'riddle' : 'ask');
     this.updateMood();
@@ -353,7 +381,7 @@ class App {
   updateMood() {
     const s = this.state;
     if (s.phase === Phase.GAME_OVER) this.mood = 'smug';
-    else if (s.phase === Phase.ROUND_WON || s.phase === Phase.ERRAND_WON) this.mood = 'defeated';
+    else if (s.phase === Phase.ROUND_WON || s.phase === Phase.ERRAND_WON || s.phase === Phase.MAZE_WON) this.mood = 'defeated';
     else if (s.phase === Phase.BLUFF) this.mood = 'smug';
     else if (s.phase === Phase.BONUS) {
       const f = s.bonus ?? this.duel?.fight;
@@ -410,16 +438,120 @@ class App {
         this.endDuel();
         return this.apply(this.game.advance());
       case 'return':
-        return this.apply(this.game.returnFromErrand());
+        return this.apply(this.state.phase === Phase.MAZE_WON ? this.game.returnFromMaze() : this.game.returnFromErrand());
       case 'gameOver':
         return this.showGameOver();
       case 'walk':
         return this.startWalk();
+      case 'maze':
+        return this.enterMaze();
       case 'riddle':
         return undefined;
       default:
         return this.submitText(this.entry.value);
     }
+  }
+
+  /** Through the stockroom door and into the maze. Nothing moves until the first steer. */
+  enterMaze() {
+    this.mazeView = new MazeView(this.game.mazeRun.maze);
+    this.mazeCaption = null;
+    this.swipe = null;
+    this.mode = 'maze';
+    this.overlay = null;
+    this.entry.value = '';
+    this.entry.blur();
+    this.entry.disabled = true;
+    this.announce('You are in the stockroom maze. Steer with the arrow keys, W A S D, or by swiping. Eat the crumbs, dodge the mice and reach the cheese in the middle. P pauses.');
+  }
+
+  /** The maze is over (won, lost or abandoned): back to the dialogue box. */
+  leaveMaze() {
+    this.mazeView = null;
+    this.mazeCaption = null;
+    this.swipe = null;
+    this.mode = 'play';
+    this.entry.disabled = false;
+  }
+
+  toggleMazePause() {
+    const run = this.game?.mazeRun;
+    if (!run || this.mode !== 'maze') return;
+    run.paused = !run.paused;
+    this.announce(run.paused ? 'Paused.' : 'Running.');
+  }
+
+  /** Runs the maze for one frame and reacts to what happened in it. */
+  updateMaze(dt) {
+    if (this.overlay) return;
+    const graceMs = this.game.mazeRun?.graceMs ?? 0;
+    const result = this.game.tickMaze(dt);
+    if (!result.events.length) return;
+    for (const e of result.events) {
+      if (e.type === 'mazeCrumb') this.sfx.crumb();
+      if (e.type === 'mazeCaught') {
+        this.sfx.caught();
+        this.mazeView.hit(this.time);
+        this.mazeCaption = { text: e.text, until: this.time + graceMs };
+        this.announce(e.text);
+      }
+    }
+    if (result.events.some((e) => e.type === 'mazeEnd')) {
+      this.leaveMaze();
+      this.apply(result);
+    } else {
+      this.state = result.state;
+    }
+  }
+
+  /** Any direction key steers (and resumes a paused game); P, Space, Enter or Escape pause; Q gives up while paused. */
+  onMazeKey(e) {
+    const key = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+    const run = this.game.mazeRun;
+    if (key in MAZE_KEYS) {
+      e.preventDefault();
+      if (run.paused) this.toggleMazePause();
+      this.game.steerMaze(MAZE_KEYS[key]);
+    } else if (['p', ' ', 'Enter', 'Escape'].includes(key)) {
+      e.preventDefault();
+      this.toggleMazePause();
+    } else if (key === 'q' && run.paused) {
+      e.preventDefault();
+      this.leaveMaze();
+      this.apply(this.game.quit());
+    }
+  }
+
+  /** A tap steers towards the side of the player it lands on; the status row or a paused game toggles pause. */
+  onMazeTap(x, y) {
+    const run = this.game.mazeRun;
+    if (run.paused || y < 16) return this.toggleMazePause();
+    const p = this.mazeView.centre(run.player.x, run.player.y);
+    return this.game.steerMaze(steerFromOffset(x - p.x, y - p.y));
+  }
+
+  /** The canvas pixel under a pointer event. */
+  canvasPoint(e) {
+    const rect = this.canvas.getBoundingClientRect();
+    return { x: ((e.clientX - rect.left) / rect.width) * SCREEN_W, y: ((e.clientY - rect.top) / rect.height) * SCREEN_H };
+  }
+
+  onPointerDown(e) {
+    this.swipe = this.mode === 'maze' ? this.canvasPoint(e) : null;
+  }
+
+  /** A drag of a few pixels in the maze is a swipe: it steers, and the click that follows is ignored. */
+  onPointerUp(e) {
+    const from = this.swipe;
+    this.swipe = null;
+    if (!from || this.mode !== 'maze' || this.overlay) return;
+    const to = this.canvasPoint(e);
+    const dx = to.x - from.x;
+    const dy = to.y - from.y;
+    if (Math.max(Math.abs(dx), Math.abs(dy)) < SWIPE_MIN) return;
+    this.suppressClickUntil = performance.now() + 400;
+    if (this.game.mazeRun.paused) this.toggleMazePause();
+    this.game.steerMaze(steerFromOffset(dx, dy));
   }
 
   /** Clearing the final round: the picture falls apart, then a fake BASIC prompt reports the crash. */
@@ -499,6 +631,22 @@ class App {
   /** What the TAB list shows: the current errand's products while in the other shops, otherwise the cheeses named. */
   get listed() {
     return this.state?.errand?.requested ?? this.state?.requested ?? [];
+  }
+
+  /** Pages in the TAB overlay's current view: the cheeses asked for, or the basket. */
+  get listPages() {
+    return this.listView === 'basket' ? listPageCount(this.state?.basket?.length ?? 0, 'basket') : listPageCount(this.listed.length);
+  }
+
+  /** Switches the TAB overlay between its two views; the basket opens on its newest page. */
+  setListView(view) {
+    this.listView = view;
+    this.listPage = view === 'basket' ? this.listPages - 1 : 0;
+  }
+
+  /** Moves the TAB overlay's page by `step`, clamped to the pages that exist. */
+  turnListPage(step) {
+    this.listPage = Math.max(0, Math.min(this.listPages - 1, this.listPage + step));
   }
 
   /** True while keystrokes should reach the hidden text input (playing, or typing a high-score name). */
@@ -585,6 +733,17 @@ class App {
     window.addEventListener('resize', () => this.fit());
     window.visualViewport?.addEventListener('resize', () => this.fit());
     this.canvas.addEventListener('click', (e) => this.onClick(e));
+    this.canvas.addEventListener('pointerdown', (e) => this.onPointerDown(e));
+    this.canvas.addEventListener('pointerup', (e) => this.onPointerUp(e));
+    this.canvas.addEventListener('pointercancel', () => {
+      this.swipe = null;
+    });
+    // switching tabs or apps must not leave the mice running
+    const autoPause = () => {
+      if (this.mode === 'maze' && !this.game.mazeRun.paused) this.toggleMazePause();
+    };
+    window.addEventListener('blur', autoPause);
+    document.addEventListener('visibilitychange', () => document.hidden && autoPause());
     this.entry.addEventListener('input', () => this.sfx.key());
     // Clicking outside the canvas (the border) should still let you type.
     document.body.addEventListener('click', (e) => {
@@ -613,10 +772,9 @@ class App {
       return this.toggleOverlay('list');
     }
     if (this.overlay === 'list') {
-      const pages = listPageCount(this.listed.length);
-      if (e.key.toLowerCase() === 'b') this.listView = this.listView === 'basket' ? 'asked' : 'basket';
-      else if (this.listView === 'asked' && (e.key === 'ArrowRight' || e.key === 'PageDown')) this.listPage = Math.min(pages - 1, this.listPage + 1);
-      else if (this.listView === 'asked' && (e.key === 'ArrowLeft' || e.key === 'PageUp')) this.listPage = Math.max(0, this.listPage - 1);
+      if (e.key.toLowerCase() === 'b') this.setListView(this.listView === 'basket' ? 'asked' : 'basket');
+      else if (e.key === 'ArrowRight' || e.key === 'PageDown') this.turnListPage(1);
+      else if (e.key === 'ArrowLeft' || e.key === 'PageUp') this.turnListPage(-1);
       else if (!['Shift', 'Control', 'Alt', 'Meta'].includes(e.key)) this.closeOverlay();
       e.preventDefault();
       return undefined;
@@ -626,6 +784,7 @@ class App {
       e.preventDefault();
       return undefined;
     }
+    if (this.mode === 'maze') return this.onMazeKey(e);
     if (e.key === 'Escape') {
       e.preventDefault();
       this.quitArmedUntil = 0;
@@ -673,19 +832,23 @@ class App {
     if (this.mode === 'killscreen') return this.advanceKillScreen();
     if (this.overlay) {
       if (this.overlay === 'list') {
-        const pages = listPageCount(this.listed.length);
         const t = LIST_TOGGLE_HIT;
         if (x >= t.x && x < t.x + t.w && y >= t.y && y < t.y + t.h) {
-          this.listView = this.listView === 'basket' ? 'asked' : 'basket';
+          this.setListView(this.listView === 'basket' ? 'asked' : 'basket');
           return;
         }
-        if (this.listView === 'asked' && pages > 1 && y > 150 && y < 168) {
-          this.listPage = x > 160 ? Math.min(pages - 1, this.listPage + 1) : Math.max(0, this.listPage - 1);
+        const [top, bottom] = this.listView === 'basket' ? [138, 152] : [150, 168];
+        if (this.listPages > 1 && y > top && y < bottom) {
+          this.turnListPage(x > 160 ? 1 : -1);
           return;
         }
       }
       this.closeOverlay();
       return;
+    }
+    if (this.mode === 'maze') {
+      if (performance.now() < this.suppressClickUntil) return;
+      return this.onMazeTap(x, y);
     }
     const hit = this.hits.find((h) => x >= h.x && x < h.x + h.w && y >= h.y && y < h.y + h.h);
     if (hit) {
@@ -699,7 +862,7 @@ class App {
       return;
     }
     if (!this.dialogue.idle) return void this.advanceDialogue();
-    if (['continue', 'gameOver', 'walk', 'return'].includes(this.promptKind)) return void this.handleEnter();
+    if (['continue', 'gameOver', 'walk', 'return', 'maze'].includes(this.promptKind)) return void this.handleEnter();
     this.refocusEntry();
   }
 
@@ -728,6 +891,7 @@ class App {
       const ch = this.dialogue.update(dt);
       if (ch && ch !== ' ') this.sfx.blip(ch);
     }
+    if (this.mode === 'maze') this.updateMaze(dt);
     if (this.mode === 'killscreen') {
       const elapsed = this.time - this.kill.t0;
       for (const cue of cuesCrossed(this.kill.last, elapsed)) this.sfx[cue]?.();
@@ -754,6 +918,8 @@ class App {
       this.hits = [];
     } else if (this.mode === 'walk') {
       this.drawWalk();
+    } else if (this.mode === 'maze') {
+      this.drawMaze();
     } else if (this.mode === 'gameover') {
       this.hits = drawGameOver(s, this.scene, {
         time: this.time,
@@ -767,7 +933,7 @@ class App {
     } else {
       this.drawPlay();
     }
-    if (this.overlay === 'help') drawHelp(s, this.bundle.lines.help, helpExtras(this.bundle.config));
+    if (this.overlay === 'help') drawHelp(s, this.bundle.lines.help, helpExtras(this.bundle));
     if (this.overlay === 'list') {
       const errand = this.state?.errand;
       drawList(s, this.listed, this.listPage, {
@@ -806,6 +972,14 @@ class App {
     this.walk.caption.draw(s, dialogue.x, dialogue.y, dialogue.w, dialogue.h, { time: this.time });
     this.hits.push(...drawEntry(s, { mode: 'walking', text: '', time: this.time, enabled: false }));
     this.hits.push(...drawHints(s, { muted: this.sfx.muted, quitArmed: false }));
+  }
+
+  drawMaze() {
+    const run = this.game.mazeRun;
+    const reduced = !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    const recovering = this.mazeCaption && this.time < this.mazeCaption.until;
+    const caption = recovering ? this.mazeCaption.text : run.started ? MAZE_HINT : MAZE_HINT_START;
+    this.mazeView.draw(this.screen, { time: this.time, run, score: this.state.score, caption, paused: run.paused, reduced });
   }
 
   drawPlay() {

@@ -1,7 +1,7 @@
 {
   "version": 1,
   "id": "wine",
-  "afterRound": 7,
+  "afterRound": 6,
   "required": 5,
   "theme": {
     "name": "Wineley's Wine Merchants",

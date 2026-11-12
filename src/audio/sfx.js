@@ -12,6 +12,7 @@ export class Sfx {
       /* storage may be unavailable */
     }
     this.lastBlip = 0;
+    this.crumbHigh = false;
   }
 
   /** Must be called from a user gesture (key press / tap) before sound can play. */
@@ -158,5 +159,17 @@ export class Sfx {
   crash() {
     this.#tone(1400, 0, 0.7, { type: 'sawtooth', vol: 0.08, slideTo: 40 });
     this.#tone(120, 0, 0.7, { type: 'square', vol: 0.06, slideTo: 30 });
+  }
+
+  /** A crumb eaten in the stockroom maze: the smallest chirp, alternating pitch so a trail sounds like a waka-waka. */
+  crumb() {
+    this.#tone(this.crumbHigh ? 640 : 480, 0, 0.035, { type: 'square', vol: 0.025 });
+    this.crumbHigh = !this.crumbHigh;
+  }
+
+  /** A mouse gets the customer: a squeak that falls over. */
+  caught() {
+    this.#tone(1500, 0, 0.12, { type: 'square', vol: 0.05, slideTo: 700 });
+    this.#tone(900, 0.12, 0.2, { type: 'sawtooth', vol: 0.05, slideTo: 150 });
   }
 }

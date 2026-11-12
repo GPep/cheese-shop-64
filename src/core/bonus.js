@@ -8,6 +8,19 @@ const DISTANCE_WEIGHT = [6, 3, 1];
 
 export const CHOICE_LETTERS = ['A', 'B', 'C', 'D'];
 
+/**
+ * A rare cheese to hand over as a prize: one of the listed `ids` if any is still free, otherwise any unused cheese
+ * of the rarest tier left. Null when nothing is left.
+ */
+export function pickRarePrize(rng, ids, items, requestedIds) {
+  const byId = new Map(items.map((i) => [i.id, i]));
+  const listed = ids.filter((id) => byId.has(id) && !requestedIds.has(id)).map((id) => byId.get(id));
+  const unused = items.filter((i) => !requestedIds.has(i.id));
+  const rarest = Math.max(0, ...unused.map((i) => i.tier ?? 0));
+  const pool = listed.length ? listed : unused.filter((i) => i.tier === rarest);
+  return pool.length ? pool[randInt(rng, pool.length)] : null;
+}
+
 /** One duel: the player has `hearts` lives and wins by answering `toWin` riddles correctly. */
 export class Fight {
   /**
@@ -167,13 +180,7 @@ export class BonusDirector {
    * still free, otherwise any obscure (tier 3) cheese, then the next rarest. Null when nothing is left.
    */
   pickTreasure(theme, items, requestedIds) {
-    const byId = new Map(items.map((i) => [i.id, i]));
-    const free = (id) => byId.has(id) && !requestedIds.has(id);
-    const themed = (theme.treasure ?? []).filter(free).map((id) => byId.get(id));
-    const unused = items.filter((i) => !requestedIds.has(i.id));
-    const rarest = Math.max(0, ...unused.map((i) => i.tier ?? 0));
-    const pool = themed.length ? themed : unused.filter((i) => i.tier === rarest);
-    return pool.length ? pool[randInt(this.rng, pool.length)] : null;
+    return pickRarePrize(this.rng, theme.treasure ?? [], items, requestedIds);
   }
 
   /** Theme dialogue (send-off, taunts, reactions), served from non-repeating bags and tiered by escalation level. */

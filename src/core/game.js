@@ -4,9 +4,11 @@ import { ExcusePicker, ExcuseKind, levelForProgress } from './excuses.js';
 import { BluffDirector, BluffChoice } from './bluff.js';
 import { BonusDirector, CHOICE_LETTERS } from './bonus.js';
 import { ErrandDirector } from './errand.js';
+import { MazeDirector } from './maze-trip.js';
+import { pickRarePrize } from './bonus.js';
 import { LinePicker } from './lines.js';
 import { requiredForRound, raiseTierAt } from './rounds.js';
-import { scoreRoundComplete, scoreBluffWin, scoreBonusWin, scoreErrandWin } from './scoring.js';
+import { scoreRoundComplete, scoreBluffWin, scoreBonusWin, scoreErrandWin, scoreMazeWin, scoreCrumbs } from './scoring.js';
 import { defaultRng } from './rng.js';
 import { normalise } from './text.js';
 
@@ -18,6 +20,8 @@ export const Phase = Object.freeze({
   ROUND_WON: 'roundWon',
   ERRAND: 'errand',
   ERRAND_WON: 'errandWon',
+  MAZE: 'maze',
+  MAZE_WON: 'mazeWon',
   GAME_OVER: 'gameOver',
 });
 
@@ -46,6 +50,7 @@ export class Game {
     this.bluffs = new BluffDirector(bundle.offers ?? [], bundle.config.bluff, rng);
     this.bonus = new BonusDirector(bundle.config.bonus, bundle.bonus?.themes, bundle.riddles, rng);
     this.errands = new ErrandDirector(bundle.errands ?? [], rng, { itemSpecificChance: bundle.config.excuses?.itemSpecificChance });
+    this.mazes = new MazeDirector(bundle.mazes ?? [], rng);
     this.lines = new LinePicker(bundle.lines, rng);
     this.reset();
   }
@@ -55,7 +60,11 @@ export class Game {
     this.bluffs.reset();
     this.bonus.reset();
     this.errands.reset();
+    this.mazes.reset();
     this.errand = null;
+    this.maze = null;
+    this.mazeRun = null;
+    this.mazePrize = null;
     this.fight = null;
     this.lines.reset();
     this.round = 1;
@@ -142,6 +151,17 @@ export class Game {
             requested: errand.requested.map((r) => ({ ...r })),
           }
         : null,
+      maze: this.maze && this.mazeRun
+        ? {
+            id: this.maze.id,
+            label: this.maze.theme.label,
+            lives: this.mazeRun.lives,
+            maxLives: this.mazeRun.maxLives,
+            crumbs: this.mazeRun.crumbsEaten,
+            crumbsTotal: this.mazeRun.crumbsTotal,
+            started: this.mazeRun.started,
+          }
+        : null,
     };
   }
 
@@ -199,6 +219,8 @@ export class Game {
         return this.advance();
       case Phase.ERRAND_WON:
         return this.returnFromErrand();
+      case Phase.MAZE_WON:
+        return this.returnFromMaze();
       default:
         return this.#result([]);
     }
@@ -313,6 +335,8 @@ export class Game {
     if (this.isFinalRound) return this.#result(this.#killScreen());
     const errand = this.errands.dueAfter(this.round);
     if (errand) return this.#result(this.#startErrand(errand));
+    const trip = this.mazes.dueAfter(this.round);
+    if (trip) return this.#result(this.#startMaze(trip));
     return this.#result(this.#nextRound());
   }
 
@@ -582,6 +606,100 @@ export class Game {
     ];
   }
 
+  /** Mr Rindley sends the player through the back door to fetch a cheese from the stockroom himself. */
+  #startMaze(trip) {
+    this.maze = trip;
+    this.mazeRun = trip.begin();
+    this.mazePrize = null;
+    this.phase = Phase.MAZE;
+    const send = trip.lines.sequence('send').map((text) => ({ type: 'say', who: 'monger', kind: 'mazeSend', text }));
+    const intro = trip.lines.sequence('intro').map((text) => ({ type: 'say', who: 'narrator', kind: 'mazeIntro', text }));
+    return [
+      ...send,
+      { type: 'mazeStart', id: trip.id, round: this.round, theme: trip.view },
+      { type: 'say', who: 'narrator', kind: 'mazeArrive', text: trip.lines.line('arrive', {}, this.level) },
+      ...intro,
+      this.#prompt('maze'),
+    ];
+  }
+
+  /** Steer the customer (a Dir value). The maze waits for the first steer before anything moves. */
+  steerMaze(dir) {
+    if (this.phase === Phase.MAZE) this.mazeRun?.steer(dir);
+  }
+
+  /**
+   * Advance the maze by `ms`. The events are `mazeCrumb` and `mazeCaught` as they happen and, once the run ends,
+   * the closing script: `mazeEnd`, the narrator, the prize and `prompt('return')` for a win, or game over for a loss.
+   */
+  tickMaze(ms) {
+    if (this.phase !== Phase.MAZE || !this.mazeRun) return this.#result([]);
+    const run = this.mazeRun;
+    const events = [];
+    for (const e of run.update(ms)) {
+      if (e.type === 'crumb') events.push({ type: 'mazeCrumb', eaten: e.eaten });
+      if (e.type === 'caught') {
+        events.push({ type: 'mazeCaught', lives: e.lives, mouse: e.mouse, text: this.maze.lines.line('caught', { lives: e.lives }, this.level) });
+      }
+    }
+    if (run.result === 'won') events.push(...this.#winMaze());
+    else if (run.result === 'lost') events.push(...this.#loseMaze());
+    return this.#result(events);
+  }
+
+  /** The cheese is in the player's hands: a rare one goes in the basket, but it is a prize and not a round. */
+  #winMaze() {
+    const trip = this.maze;
+    const run = this.mazeRun;
+    const prize = pickRarePrize(this.rng, trip.prizeIds, this.bundle.items, this.requestedIds);
+    const s = scoreMazeWin({ tier: prize?.tier, lives: run.lives, crumbs: run.crumbsEaten }, this.config.scoring);
+    this.score += s.total;
+    trip.done = true;
+    this.mazePrize = prize;
+    this.phase = Phase.MAZE_WON;
+    if (prize) {
+      this.requested.push({ id: prize.id, name: prize.name, tier: prize.tier, round: this.round, maze: true });
+      this.requestedIds.add(prize.id);
+    }
+    const item = prize?.name ?? 'nothing at all';
+    return [
+      { type: 'mazeEnd', won: true, lives: run.lives, crumbs: run.crumbsEaten, treasure: prize ? { id: prize.id, name: prize.name, tier: prize.tier } : null },
+      { type: 'say', who: 'narrator', kind: 'mazeWon', text: trip.lines.line('won', { item, points: s.total, lives: run.lives, crumbs: run.crumbsEaten }, this.level) },
+      ...(prize ? [this.#buy(prize, trip.id)] : []),
+      { type: 'mazeWon', id: trip.id, item, tier: prize?.tier ?? null, base: s.base, bonus: s.bonus, points: s.total, lives: run.lives, crumbs: run.crumbsEaten },
+      this.#prompt('return'),
+    ];
+  }
+
+  /** The mice have the customer: out of the stockroom, out of the shop, game over. Crumbs still count. */
+  #loseMaze() {
+    const trip = this.maze;
+    const crumbs = this.mazeRun.crumbsEaten;
+    const points = scoreCrumbs(crumbs, this.config.scoring);
+    this.score += points;
+    return [
+      { type: 'mazeEnd', won: false, lives: 0, crumbs, points, treasure: null },
+      { type: 'say', who: 'narrator', kind: 'mazeLose', text: trip.lines.line('lose', { crumbs, points }, this.level) },
+      ...this.#finish('maze'),
+    ];
+  }
+
+  /** The cheese is in the basket: back to the cheese shop, and the next round. */
+  returnFromMaze() {
+    if (this.phase !== Phase.MAZE_WON || !this.maze) return this.#result([]);
+    const trip = this.maze;
+    const item = this.mazePrize?.name ?? 'nothing at all';
+    this.maze = null;
+    this.mazeRun = null;
+    this.mazePrize = null;
+    return this.#result([
+      { type: 'mazeReturn', id: trip.id },
+      { type: 'say', who: 'narrator', kind: 'mazeBack', text: trip.lines.line('back', {}, this.level) },
+      { type: 'say', who: 'monger', kind: 'mazeWelcome', text: trip.lines.line('welcome', { item }, this.level) },
+      ...this.#nextRound(),
+    ]);
+  }
+
   #resolveBluff(choice) {
     const offer = this.pendingOffer;
     this.pendingOffer = null;
@@ -625,6 +743,8 @@ export class Game {
   #finish(reason, scene = null) {
     this.phase = Phase.GAME_OVER;
     this.errand = null;
+    this.maze = null;
+    this.mazeRun = null;
     this.fight = null;
     this.pendingItem = null;
     this.pendingOffer = null;

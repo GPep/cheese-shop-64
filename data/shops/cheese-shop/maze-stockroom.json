@@ -1,0 +1,72 @@
+{
+  "version": 1,
+  "id": "stockroom",
+  "afterRound": 12,
+  "theme": {
+    "name": "Rindley's Stockroom",
+    "place": "THE STOCKROOM",
+    "door": "STOCK DOOR",
+    "label": "STOCKROOM",
+    "scene": "stockroom"
+  },
+  "maze": { "cols": 20, "rows": 12, "gaps": 2, "blockers": 2, "tries": 40 },
+  "run": { "lives": 3, "mice": 3, "playerMs": 130, "miceMs": 200, "graceMs": 1100, "spawnDistance": 12 },
+  "prize": {
+    "ids": [
+      "castelmagno", "livarot", "banon", "bitto", "stichelton", "kopanisti", "bryndza", "olomoucke-tvarozky",
+      "isle-of-mull", "rogue-river-blue", "caboc", "berkswell", "azeitao", "gubbeen", "mimolette"
+    ]
+  },
+  "lines": {
+    "send": [
+      "I am not carrying another cheese across this shop. My knees have put it in writing, and they were very polite about it.",
+      "Today you fetch it yourself. The stockroom is through the door behind the till, past the sign that says STAFF ONLY. For the next ten minutes you count as staff.",
+      "Mind the layout. It was designed by an architect who had been hurt by a straight line and decided that nobody else should walk along one.",
+      "The cheese is in the middle. The mice are not. Off you go, and try not to be eaten. The paperwork alone would ruin my Thursday."
+    ],
+    "arrive": [
+      "The stockroom door sticks, then gives, then closes behind you with the sound of a decision. Inside, the passages bend away in rings, like an onion with a mortgage.",
+      "A single bulb swings overhead. Beyond it the corridors curl inward, wall within wall, towards a distant smell of very good cheese.",
+      "It is cold, dim and faintly damp, and the floor is dusted with crumbs. Somewhere in the walls, small feet are agreeing on a plan.",
+      "The stockroom smells of cardboard, brine and old ambition. Nested corridors wind inward towards a glow that is either a cheese or a fire exit."
+    ],
+    "intro": [
+      "THE RULES: steer with the arrow keys or WASD, or tap where you want to go. Eat the crumbs for points. Reach the chamber in the middle and the cheese is yours.",
+      "Three mice patrol these passages and none of them can be reasoned with. Each bite costs a life, and a life is worth rather more than a crumb.",
+      "Nothing moves until you do. Press a direction when you are ready."
+    ],
+    "caught": [
+      "A mouse has tasted you. It was fine.",
+      "Squeak. That was your ankle.",
+      "The mice send their regards.",
+      "Back to the start. They enjoyed it.",
+      "You have been moused.",
+      "Nobody asked the mouse.",
+      "That was a very small bite.",
+      "The crumbs were a trap. Sorry."
+    ],
+    "won": [
+      "At the heart of the maze, on a plinth nobody has dusted, sits {item}. You lift it. Behind the walls the mice applaud, in a bitter sort of way. {points} points.",
+      "The chamber opens like a wallet. There, in a cold glow, is {item}, and it is yours. A small mouse bows its head in what looks like respect. {points} points.",
+      "You step through the arch and find {item} waiting, as if it had expected you sooner and was too polite to say. Into the basket it goes. {points} points.",
+      "{item}! You have reached the middle, which Mr Rindley swore nobody had done since the lease began. It is in your arms and your basket. {points} points."
+    ],
+    "lose": [
+      "The mice have you, and are not unkind about it. They carry you gently to the door and out through the shop, past Mr Rindley, who does not look up.",
+      "It was the third bite that did it. The mice form a tidy queue, lift you between them and post you out of the stockroom like a large, damp parcel.",
+      "It turns out mice can pass a person hand to hand along a whole maze, like a bucket at a fire. You are put out through the shop door. It shuts."
+    ],
+    "back": [
+      "You come out of the stockroom blinking, with cobweb in your hair and cheese in your arms, and the door swings shut on a small chorus of squeaks.",
+      "Dusty, breathless and still faintly nibbled, you follow the passage back to the shop front. Behind you the bulb swings once and goes dark.",
+      "The way out is much shorter than the way in, which is how mazes get good reviews. The shop bell rings as you arrive.",
+      "The stockroom door closes on your heels with the click of a lock that has been waiting all day to do it. You are back in the cheese shop."
+    ],
+    "welcome": [
+      "{item}. Hm. I wondered where that had gone. It had a label on it, in my handwriting, that said 'Do not'. Well, it's done. Next cheese.",
+      "You came out. I had the kettle on for a very different outcome. {item}, is it? It will have to do. Put it with the others and name another.",
+      "Did the mice speak to you? No? They've gone shy. {item} looks a fine thing. Don't tell the cheese it was fetched; it likes to think it was chosen. Carry on.",
+      "Back, with {item} and a look of triumph. Wipe your feet, please, on the mat and not on the stock. The next cheese, if you would."
+    ]
+  }
+}

@@ -18,6 +18,7 @@ const LOOKS = {
   tower: { wall: { fill: C.BLUE, mortar: C.BLACK, alt: C.PURPLE }, leaf: C.BLUE, trim: C.YELLOW, glow: C.CYAN, sign: { fill: C.BLACK, border: C.CYAN, ink: C.YELLOW } },
   wine: { wall: { fill: C.PURPLE, mortar: C.BLACK, alt: C.DGREY }, leaf: C.BROWN, trim: C.RED, glow: C.PINK, sign: { fill: C.BLACK, border: C.RED, ink: C.PINK } },
   bread: { wall: { fill: C.ORANGE, mortar: C.BROWN, alt: C.YELLOW }, leaf: C.BROWN, trim: C.YELLOW, glow: C.YELLOW, sign: { fill: C.BROWN, border: C.YELLOW, ink: C.WHITE } },
+  stockroom: { wall: { fill: C.DGREY, mortar: C.BLACK, alt: C.BROWN }, leaf: C.BROWN, trim: C.ORANGE, glow: C.YELLOW, sign: { fill: C.BLACK, border: C.ORANGE, ink: C.YELLOW }, counter: 'STAFF ONLY >' },
 };
 
 const lerp = (a, b, p) => a + (b - a) * p;
@@ -91,7 +92,7 @@ function buildBackdrop(s, theme, look) {
 
   s.rect(10, 22, 104, 12, C.BLACK);
   s.frame(10, 22, 104, 12, C.YELLOW);
-  s.text('COUNTER 2 >>', 14, 24, C.YELLOW);
+  s.text(look.counter ?? 'COUNTER 2 >>', 14, 24, C.YELLOW);
   s.rect(24, 40, 16, 12, C.BROWN);
   s.rect(26, 42, 12, 8, C.WHITE);
   s.rect(29, 44, 6, 4, C.YELLOW);

@@ -29,6 +29,18 @@ export function scoreBluffWin({ round }, scoring) {
   return { base, bonus, total: base + bonus };
 }
 
+/** Fetching a cheese from the stockroom: a flat award, a bonus per life left and per crumb eaten, and the usual bonus for a popular prize. Not a round. */
+export function scoreMazeWin({ tier, lives, crumbs }, scoring) {
+  const base = scoring.mazePoints ?? 0;
+  const bonus = tierBonus(tier, scoring) + Math.max(0, lives) * (scoring.lifeBonus ?? 0) + Math.max(0, crumbs) * (scoring.crumbPoints ?? 0);
+  return { base, bonus, total: base + bonus };
+}
+
+/** Crumbs are worth something even when the mice win. */
+export function scoreCrumbs(crumbs, scoring) {
+  return Math.max(0, crumbs) * (scoring.crumbPoints ?? 0);
+}
+
 /** Coaxing a product out of a lookalike shopkeeper: a flat award, plus the usual bonus for a popular one. Not a round. */
 export function scoreErrandWin({ tier }, scoring) {
   const base = scoring.errandPoints ?? 0;

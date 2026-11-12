@@ -206,6 +206,73 @@ export function makeBonusBundle(overrides = {}) {
 
 export const seeded = (seed = 1) => mulberry32(seed);
 
+/** A stockroom maze trip (see data/shops/cheese-shop/maze-stockroom.json): a small maze, tier-3 prizes and every line group. */
+export function makeMazeDef(id = 'stockroom', afterRound = 1, overrides = {}) {
+  const mk = (key, extra = '', n = 4) => Array.from({ length: n }, (_, i) => `${id} ${key} ${i + 1}${extra}`);
+  return {
+    version: 1,
+    id,
+    afterRound,
+    theme: { name: `${id} place`, place: id.toUpperCase(), door: `${id.toUpperCase()} DOOR`, label: id.toUpperCase(), scene: id },
+    maze: { cols: 12, rows: 8, gaps: 2, blockers: 1, tries: 10 },
+    run: { lives: 3, mice: 2, playerMs: 100, miceMs: 150, graceMs: 500, spawnDistance: 6 },
+    prize: { ids: ['casu-marzu', 'stinking-bishop', 'no-such-cheese'] },
+    lines: {
+      send: mk('send'),
+      arrive: mk('arrive'),
+      intro: mk('intro', '', 3),
+      caught: mk('caught', ' {lives}', 6),
+      won: mk('won', ' {item} {points} {lives} {crumbs}'),
+      lose: mk('lose', ' {crumbs} {points}'),
+      back: mk('back'),
+      welcome: mk('welcome', ' {item}'),
+    },
+    ...overrides,
+  };
+}
+
+/** A bundle where a stockroom trip follows round 1 (a win pays 200, 2 a crumb and 50 a life left). */
+export function makeMazeBundle(overrides = {}) {
+  const config = baseConfig();
+  config.scoring = { ...config.scoring, mazePoints: 200, crumbPoints: 2, lifeBonus: 50 };
+  return makeBundle({ mazes: [makeMazeDef('stockroom', 1)], ...overrides, config: { ...config, ...(overrides.config ?? {}) } });
+}
+
+/**
+ * Drives the stockroom run of `game` to its end the way a player would: straight down the shortest way to the middle with the
+ * mice taken out of the picture (win), or head first into a mouse with one life left (lose). Returns every event produced.
+ */
+export function playMaze(game, { win = true } = {}) {
+  const run = game.mazeRun;
+  const maze = run.maze;
+  const events = [];
+  if (!win) {
+    run.lives = 1;
+    const first = maze.neighbours(maze.start.x, maze.start.y)[0];
+    run.mice = [{ x: first.x, y: first.y, dir: first.dir, timer: 0 }];
+    game.steerMaze(first.dir);
+    events.push(...game.tickMaze(run.playerMs).events);
+    return events;
+  }
+  run.mice = [];
+  let guard = 0;
+  while (!run.over && guard++ < 2000) {
+    const { x, y } = run.player;
+    const here = maze.distances(x, y);
+    let target = null;
+    for (let cy = 0; cy < maze.rows; cy += 1) {
+      for (let cx = 0; cx < maze.cols; cx += 1) {
+        if (maze.isChamber(cx, cy) && here[cy * maze.cols + cx] >= 0 && (!target || here[cy * maze.cols + cx] < here[target.y * maze.cols + target.x])) target = { x: cx, y: cy };
+      }
+    }
+    const toTarget = maze.distances(target.x, target.y);
+    const step = maze.neighbours(x, y).find((n) => toTarget[n.y * maze.cols + n.x] === toTarget[y * maze.cols + x] - 1);
+    game.steerMaze(step.dir);
+    events.push(...game.tickMaze(run.playerMs).events);
+  }
+  return events;
+}
+
 const ERRAND_NAMES = {
   wine: ['Merlot', 'Shiraz', 'Rioja', 'Malbec', 'Claret', 'Chianti', 'Riesling', 'Tempranillo', 'Sauternes', 'Muscadet', 'Bordeaux', 'Prosecco'],
   bread: ['Baguette', 'Ciabatta', 'Focaccia', 'Sourdough', 'Brioche', 'Pumpernickel', 'Bagel', 'Crumpet', 'Bannock', 'Challah', 'Naan', 'Pretzel'],

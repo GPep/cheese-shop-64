@@ -56,6 +56,7 @@ const REASONS = {
   bonus: 'THROWN OUT OF THE OTHER SHOP.',
   ejected: 'YOU WERE THROWN OUT OF THE SHOP.',
   caged: 'YOU ARE NOW PART OF THE DISPLAY.',
+  maze: 'THROWN OUT OF THE STOCKROOM.',
   walkout: 'YOU WALKED OUT WITHOUT CHEESE.',
   killscreen: 'YOU RAN THE SHOP OUT OF STOCK.',
 };
@@ -106,7 +107,7 @@ export function drawGameOver(screen, scene, { time, result, best, rank, nameEntr
   screen.textCentered(subtitle ?? REASONS[result.reason] ?? 'THE SHOP IS CLOSED.', 160, 46, C.LBLUE);
 
   screen.box(4, 58, 202, 104, C.BLACK, C.LBLUE);
-  scene.draw(screen, 5, 59, { t: time, talking: false, mood: ['bluff', 'bonus', 'ejected', 'caged'].includes(result.reason) ? 'smug' : killed ? 'defeated' : 'calm' });
+  scene.draw(screen, 5, 59, { t: time, talking: false, mood: ['bluff', 'bonus', 'maze', 'ejected', 'caged'].includes(result.reason) ? 'smug' : killed ? 'defeated' : 'calm' });
 
   screen.box(210, 58, 106, 104, C.BLACK, C.LBLUE);
   screen.text('SCORE', 218, 62, C.CYAN);

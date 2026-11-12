@@ -7,6 +7,7 @@ import { Errand } from '../src/core/errand.js';
 import { mulberry32 } from '../src/core/rng.js';
 import { nodeReader } from '../tools/node-reader.mjs';
 import { validateShop, validateBundle } from '../tools/validate-data.mjs';
+import { playMaze } from './fixtures.js';
 
 const index = await loadShopIndex(nodeReader());
 
@@ -51,7 +52,7 @@ test('data: rounds ask for 5 cheeses (1-5), then 7 (6-10), then 10 from round 11
 
 test('data: Mr Rindley complains and raises the bar to 10 at the start of round 11, and only then', async () => {
   const { bundle } = await validateShop('cheese-shop');
-  const noExtras = { ...bundle, errands: [], config: { ...bundle.config, bonus: undefined, bluff: { ...bundle.config.bluff, chance: 0 } } };
+  const noExtras = { ...bundle, errands: [], mazes: [], config: { ...bundle.config, bonus: undefined, bluff: { ...bundle.config.bluff, chance: 0 } } };
   const game = new Game(noExtras, { rng: mulberry32(2) });
   game.start();
   const raised = [];
@@ -69,7 +70,7 @@ test('data: Mr Rindley complains and raises the bar to 10 at the start of round 
 
 test('data: with duels off, a full 20-round playthrough never repeats an excuse and ends in the kill screen', async () => {
   const { bundle } = await validateShop('cheese-shop');
-  const noBluffs = { ...bundle, errands: [], config: { ...bundle.config, bonus: undefined, bluff: { ...bundle.config.bluff, chance: 0 } } };
+  const noBluffs = { ...bundle, errands: [], mazes: [], config: { ...bundle.config, bonus: undefined, bluff: { ...bundle.config.bluff, chance: 0 } } };
   const game = new Game(noBluffs, { rng: mulberry32(11) });
   game.start();
   const texts = new Set();
@@ -94,9 +95,9 @@ test('data: with duels off, a full 20-round playthrough never repeats an excuse 
   assert.equal(texts.size, 140, 'every request but the last of each round got a different excuse');
 });
 
-test('data: winning the duels in rounds 3, 11 and 19 still reaches the kill screen, with fewer cheeses and no repeated excuse or riddle', async () => {
+test('data: winning the duels in rounds 3, 9 and 18 still reaches the kill screen, with fewer cheeses and no repeated excuse or riddle', async () => {
   const { bundle } = await validateShop('cheese-shop');
-  const noBluffs = { ...bundle, errands: [], config: { ...bundle.config, bluff: { ...bundle.config.bluff, chance: 0 } } };
+  const noBluffs = { ...bundle, errands: [], mazes: [], config: { ...bundle.config, bluff: { ...bundle.config.bluff, chance: 0 } } };
   for (const seed of [11, 12, 13]) {
     const game = new Game(noBluffs, { rng: mulberry32(seed) });
     game.start();
@@ -129,7 +130,7 @@ test('data: winning the duels in rounds 3, 11 and 19 still reaches the kill scre
     }
     assert.equal(game.phase, 'gameOver', `seed ${seed}: the playthrough should end`);
     assert.equal(game.roundsCleared, 20);
-    assert.deepEqual(duelRounds, [3, 11, 19]);
+    assert.deepEqual(duelRounds, [3, 9, 18]);
     assert.equal(prizes.length, 3);
     assert.equal(new Set(prizes).size, 3, 'three different prizes');
     for (const id of prizes) assert.equal(bundle.items.find((i) => i.id === id).tier, 3, `seed ${seed}: prize ${id} should be a rare cheese`);
@@ -188,6 +189,8 @@ test('data: excuses never repeat in any playthrough (many seeds, shuffled reques
       } else if (game.phase === 'confirm') result = game.answerConfirm(true);
       else if (game.phase === 'errand') result = game.submit(nextErrandItem(game, bundle).name);
       else if (game.phase === 'errandWon') result = game.returnFromErrand();
+      else if (game.phase === 'maze') result = { events: playMaze(game) };
+      else if (game.phase === 'mazeWon') result = game.returnFromMaze();
       else result = game.submit(order[next++].name);
       for (const e of result.events) {
         if (e.type !== 'say' || e.kind !== 'excuse') continue;
@@ -358,22 +361,24 @@ test('data: validation rejects a broken pet-hate block', async () => {
   assert.match(errorsFor({ lines: { ...lines, veganJoin: ['Behold the nudge.'] } }), /banned phrase "nudge"/);
 });
 
-test('data: the duels and errands fall every 4 rounds, so the special rounds are evenly spaced', async () => {
+test('data: the duels, errands and stockroom trip fall every 3 rounds, so the special rounds are evenly spaced', async () => {
   const { bundle } = await validateShop('cheese-shop');
   const special = [
     ...bundle.config.bonus.schedule.map((s) => ({ round: s.round, kind: 'duel' })),
     ...bundle.errands.map((e) => ({ round: e.afterRound, kind: e.id })),
+    ...bundle.mazes.map((m) => ({ round: m.afterRound, kind: m.id })),
   ].sort((a, b) => a.round - b.round);
   assert.deepEqual(special, [
     { round: 3, kind: 'duel' },
-    { round: 7, kind: 'wine' },
-    { round: 11, kind: 'duel' },
+    { round: 6, kind: 'wine' },
+    { round: 9, kind: 'duel' },
+    { round: 12, kind: 'stockroom' },
     { round: 15, kind: 'bread' },
-    { round: 19, kind: 'duel' },
+    { round: 18, kind: 'duel' },
   ]);
   const gaps = special.slice(1).map((s, i) => s.round - special[i].round);
   assert.ok(gaps.every((g) => g === gaps[0]), `uneven gaps: ${gaps}`);
-  assert.equal(bundle.config.rounds.killScreen - special.at(-1).round, 1, 'the last special round comes just before the finale');
+  assert.equal(bundle.config.rounds.killScreen - special.at(-1).round, 2, 'the last special round comes two rounds before the finale');
 });
 
 test('data: validation rejects broken round tiers', async () => {
@@ -394,9 +399,10 @@ test('data: validation rejects broken round tiers', async () => {
   assert.match(errorsFor(tweak(2, { required: 300 })), /cannot fill 20 rounds/);
 });
 
-test('data: a full playthrough visits the wine merchant after round 7 and the bakery after round 15', async () => {
+test('data: a full playthrough visits the wine merchant after round 6, the stockroom after 12 and the bakery after 15', async () => {
   const { bundle } = await validateShop('cheese-shop');
-  assert.deepEqual(bundle.errands.map((e) => [e.id, e.afterRound]), [['wine', 7], ['bread', 15]]);
+  assert.deepEqual(bundle.errands.map((e) => [e.id, e.afterRound]), [['wine', 6], ['bread', 15]]);
+  assert.deepEqual(bundle.mazes.map((m) => [m.id, m.afterRound]), [['stockroom', 12]]);
   const noBluffs = { ...bundle, config: { ...bundle.config, bluff: { ...bundle.config.bluff, chance: 0 } } };
   const cheeseIds = new Set(bundle.items.map((i) => i.id));
   for (const seed of [11, 12]) {
@@ -404,6 +410,7 @@ test('data: a full playthrough visits the wine merchant after round 7 and the ba
     game.start();
     const starts = [];
     const returns = [];
+    const mazes = [];
     const excuses = { w: 0, b: 0 };
     const texts = new Set();
     let guard = 0;
@@ -413,6 +420,8 @@ test('data: a full playthrough visits the wine merchant after round 7 and the ba
       else if (game.phase === 'bonus') result = answerRiddle(game, bundle);
       else if (game.phase === 'errand') result = game.submit(nextErrandItem(game, bundle).name);
       else if (game.phase === 'errandWon') result = game.returnFromErrand();
+      else if (game.phase === 'maze') result = { events: playMaze(game) };
+      else if (game.phase === 'mazeWon') result = game.returnFromMaze();
       else {
         const asked = new Set(game.requested.map((r) => r.id));
         result = game.submit(bundle.items.find((i) => !asked.has(i.id)).name);
@@ -420,6 +429,7 @@ test('data: a full playthrough visits the wine merchant after round 7 and the ba
       for (const e of result.events) {
         if (e.type === 'errandStart') starts.push([e.id, e.round]);
         if (e.type === 'errandReturn') returns.push(e.id);
+        if (e.type === 'mazeStart') mazes.push([e.id, e.round]);
         if (e.type === 'say' && e.kind === 'excuse') {
           assert.ok(!texts.has(e.text), `seed ${seed}: repeated excuse: ${e.text}`);
           texts.add(e.text);
@@ -428,16 +438,20 @@ test('data: a full playthrough visits the wine merchant after round 7 and the ba
       }
     }
     assert.equal(game.phase, 'gameOver', `seed ${seed}: the playthrough should end`);
-    assert.equal(game.roundsCleared, 20);
-    assert.deepEqual(starts, [['wine', 7], ['bread', 15]]);
+    assert.equal(game.roundsCleared, 20, 'the stockroom is a side trip and not a round');
+    assert.deepEqual(starts, [['wine', 6], ['bread', 15]]);
     assert.deepEqual(returns, ['wine', 'bread']);
+    assert.deepEqual(mazes, [['stockroom', 12]]);
     assert.deepEqual(excuses, { w: 4, b: 4 }, 'four excuses, then the fifth go is sold');
     const wine = game.basket.filter((b) => b.how === 'wine');
     const bread = game.basket.filter((b) => b.how === 'bread');
-    assert.deepEqual([wine.length, bread.length], [1, 1]);
-    assert.deepEqual([wine[0].round, bread[0].round], [7, 15]);
-    assert.equal(game.basket.length, 22, `seed ${seed}: twenty cheeses, a wine and a loaf`);
+    const stock = game.basket.filter((b) => b.how === 'stockroom');
+    assert.deepEqual([wine.length, bread.length, stock.length], [1, 1, 1]);
+    assert.deepEqual([wine[0].round, bread[0].round, stock[0].round], [6, 15, 12]);
+    assert.equal(bundle.items.find((i) => i.id === stock[0].id).tier, 3, 'the stockroom cheese is a rare one');
+    assert.equal(game.basket.length, 23, `seed ${seed}: twenty cheeses, a wine, a loaf and a stockroom cheese`);
     assert.ok(game.requested.every((r) => cheeseIds.has(r.id)), 'the cheese list holds cheeses only');
+    assert.equal(new Set(game.requested.map((r) => r.id)).size, game.requested.length, 'no cheese is listed twice');
   }
 });
 
@@ -451,6 +465,42 @@ test('data: asking the baker for just "bread" suggests Bloomer, Baguette and Sou
   assert.equal(slip.item.name, 'Bloomer');
   bakery.ids.add('bloomer');
   assert.equal(bakery.suggest(), 'Baguette, Sourdough or Ciabatta');
+});
+
+test('data: validation rejects broken stockroom maze data', async () => {
+  const { bundle } = await validateShop('cheese-shop');
+  const [stock] = bundle.mazes;
+  const errorsFor = (maze, extra = {}) => validateBundle({ ...bundle, ...extra, mazes: [maze] }, 'cheese-shop').errors.join('\n');
+  const patch = (change) => errorsFor({ ...stock, ...change });
+  const withLines = (name, list) => patch({ lines: { ...stock.lines, [name]: list } });
+
+  assert.match(validateBundle({ ...bundle, mazes: [stock, stock] }, 'cheese-shop').errors.join('\n'), /id is used by another errand or maze file/);
+  assert.match(patch({ id: 'bread' }), /id is used by another errand or maze file/);
+  assert.match(patch({ id: 'sold' }), /clashes with a basket label/);
+  assert.match(patch({ afterRound: 20 }), /final round/);
+  assert.match(patch({ afterRound: 3 }), /fall in the same round/);
+  assert.match(patch({ afterRound: 6 }), /fall in the same round/);
+  assert.match(patch({ theme: { ...stock.theme, place: 'The Stockroom' } }), /theme\.place must be upper case/);
+  assert.match(patch({ theme: { ...stock.theme, label: 'A VERY LONG LABEL' } }), /theme\.label is \d+ chars \(max 12\)/);
+  assert.match(patch({ maze: { ...stock.maze, cols: 40 } }), /maze\.cols must be a whole number from 8 to 20/);
+  assert.match(patch({ run: { ...stock.run, lives: 0 } }), /run\.lives must be a whole number from 1 to 9/);
+  assert.match(patch({ run: { ...stock.run, mice: 20 } }), /run\.mice must be a whole number/);
+  assert.match(patch({ prize: { ids: stock.prize.ids.slice(0, 3) } }), /prize\.ids needs 6\+ cheese ids/);
+  assert.match(patch({ prize: { ids: [...stock.prize.ids.slice(1), 'cheddar'] } }), /"cheddar" is tier 1; prizes must be rare/);
+  assert.match(patch({ prize: { ids: [...stock.prize.ids.slice(1), 'no-such-cheese'] } }), /"no-such-cheese" is not a cheese/);
+  assert.match(patch({ prize: { ids: [...stock.prize.ids, stock.prize.ids[0]] } }), /lists a cheese twice/);
+
+  const { send, ...withoutSend } = stock.lines;
+  assert.match(patch({ lines: withoutSend }), /"send" is missing/);
+  assert.match(withLines('send', send.slice(0, 3)), /"send" has 3 entries \(need exactly 4\)/);
+  assert.match(withLines('won', ['You carried the cheese home.', ...stock.lines.won.slice(1)]), /lacks \{item\}/);
+  assert.match(withLines('caught', ['word '.repeat(12), ...stock.lines.caught.slice(1)]), /max 38/);
+  assert.match(withLines('back', ['The merchant is on the phone to the dead parrot.', ...stock.lines.back.slice(1)]), /banned phrase "dead parrot"/);
+  assert.match(withLines('back', ['The {colour} door swings shut.', ...stock.lines.back.slice(1)]), /unknown placeholder \{colour\}/);
+  assert.match(withLines('back', [stock.lines.back[1], stock.lines.back[1], ...stock.lines.back.slice(2)]), /contains duplicates/);
+
+  const noScoring = { config: { ...bundle.config, scoring: { ...bundle.config.scoring, crumbPoints: undefined } } };
+  assert.match(errorsFor(stock, noScoring), /scoring\.crumbPoints must be a whole number/);
 });
 
 test('data: validation rejects broken errand data', async () => {

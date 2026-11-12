@@ -8,7 +8,7 @@ const TIER_COLOURS = { 1: C.YELLOW, 2: C.WHITE, 3: C.LGREY };
 const PANEL_ROWS = 3;
 const LIST_TOP = 52;
 const ROW_H = 9;
-const BASKET_TAGS = { sold: 'SOLD', bluff: 'OFFER', bonus: 'PRIZE', wine: 'WINE', bread: 'BREAD' };
+const BASKET_TAGS = { sold: 'SOLD', bluff: 'OFFER', bonus: 'PRIZE', wine: 'WINE', bread: 'BREAD', stockroom: 'STOCK' };
 
 /** Where the BASKET toggle sits on the TAB list overlay, for taps. */
 export const LIST_TOGGLE_HIT = { x: 238, y: 168, w: 74, h: 12 };
@@ -21,18 +21,21 @@ export function drawPanel(screen, state, bestScore, time) {
   const { x, y, w, h } = LAYOUT.panel;
   screen.box(x, y, w, h, C.BLACK, C.LBLUE);
   const left = x + 6;
-  // on an errand the panel tracks that shop's tally instead of the round
+  // on an errand the panel tracks that shop's tally instead of the round; on the stockroom trip, the lives
   const errand = state.errand;
+  const maze = state.maze;
   const count = errand ? errand.count : state.count;
   const required = errand ? errand.required : state.required;
-  screen.text(errand ? ellipsise(errand.label, 12) : `ROUND ${state.round}`, left, y + 5, C.YELLOW);
-  screen.text(`NAMED ${count}/${required}`, left, y + 14, C.WHITE);
+  screen.text(errand ? ellipsise(errand.label, 12) : maze ? ellipsise(maze.label, 12) : `ROUND ${state.round}`, left, y + 5, C.YELLOW);
+  screen.text(maze ? `LIVES ${maze.lives}/${maze.maxLives}` : `NAMED ${count}/${required}`, left, y + 14, maze ? C.PINK : C.WHITE);
   screen.text(`SCORE ${pad(state.score)}`, left, y + 23, C.LGREEN);
 
   // progress bar
   const barW = w - 12;
   screen.frame(left, y + 33, barW, 6, C.LBLUE);
-  const filled = Math.round(((barW - 2) * count) / Math.max(1, required));
+  const barFill = maze ? maze.crumbs : count;
+  const barOf = maze ? maze.crumbsTotal : required;
+  const filled = Math.round(((barW - 2) * barFill) / Math.max(1, barOf));
   if (filled > 0) screen.rect(left + 1, y + 34, filled, 4, C.LGREEN);
 
   screen.text('ASKED FOR', left, y + 42, C.CYAN);
@@ -64,7 +67,7 @@ export function drawPopups(screen, popups, time) {
 
 /**
  * Draws the entry row and returns hit regions for its buttons.
- * @param mode ask | confirm | bluff | continue | gameOver | walk | return | walking | busy
+ * @param mode ask | confirm | bluff | continue | gameOver | walk | return | maze | walking | busy
  */
 export function drawEntry(screen, { mode, text, time, enabled, cols }) {
   const { x, y, w, h } = LAYOUT.entry;
@@ -88,12 +91,13 @@ export function drawEntry(screen, { mode, text, time, enabled, cols }) {
     hits.push({ x, y, w, h, action: { type: mode === 'walking' ? 'enter' : 'skip' } });
     return hits;
   }
-  if (mode === 'continue' || mode === 'gameOver' || mode === 'walk' || mode === 'return') {
+  if (mode === 'continue' || mode === 'gameOver' || mode === 'walk' || mode === 'return' || mode === 'maze') {
     const label = {
       continue: 'PRESS ENTER FOR NEXT ROUND',
       gameOver: 'PRESS ENTER FOR RESULTS',
       walk: 'PRESS ENTER TO FOLLOW HIM',
       return: 'PRESS ENTER TO GO BACK',
+      maze: 'PRESS ENTER TO ENTER THE MAZE',
     }[mode];
     screen.textCentered(label, x + w / 2, ty, cursorOn ? C.YELLOW : C.WHITE);
     hits.push({ x, y, w, h, action: { type: 'enter' } });
@@ -168,13 +172,14 @@ export function drawHelp(screen, helpLines, extras = []) {
 }
 
 export const LIST_PER_PAGE = 28;
+export const BASKET_PER_PAGE = 12;
 
-export function listPageCount(total) {
-  return Math.max(1, Math.ceil(total / LIST_PER_PAGE));
+export function listPageCount(total, view = 'asked') {
+  return Math.max(1, Math.ceil(total / (view === 'basket' ? BASKET_PER_PAGE : LIST_PER_PAGE)));
 }
 
 /**
- * The TAB overlay. `view` 'asked' lists every product named (paged); 'basket' lists what has actually been bought.
+ * The TAB overlay. `view` 'asked' lists every product named (paged); 'basket' lists what has actually been bought (also paged).
  * `noun` titles the asked list ('CHEESES' by default, 'WINES' inside the wine merchant's). Returns the hit region of the view toggle.
  */
 export function drawList(screen, requested, page, { view = 'asked', basket = [], noun = 'CHEESES' } = {}) {
@@ -188,12 +193,17 @@ export function drawList(screen, requested, page, { view = 'asked', basket = [],
       screen.textCentered('EMPTY. CLEAR A ROUND TO', 160, 82, C.MGREY);
       screen.textCentered('BUY YOUR FIRST CHEESE.', 160, 92, C.MGREY);
     }
-    basket.slice(0, 14).forEach((b, i) => {
-      const line = `${String(i + 1).padStart(2, ' ')} ${ellipsise(b.name, 17).padEnd(17, ' ')} R${String(b.round).padStart(2, ' ')} ${BASKET_TAGS[b.how] ?? ''}`;
+    const first = page * BASKET_PER_PAGE;
+    basket.slice(first, first + BASKET_PER_PAGE).forEach((b, i) => {
+      const line = `${String(first + i + 1).padStart(2, ' ')} ${ellipsise(b.name, 17).padEnd(17, ' ')} R${String(b.round).padStart(2, ' ')} ${BASKET_TAGS[b.how] ?? ''}`;
       screen.text(line, 18, 34 + i * 9, TIER_COLOURS[b.tier] ?? C.WHITE);
     });
+    const pages = listPageCount(basket.length, 'basket');
+    if (pages > 1) screen.textCentered(`PAGE ${page + 1}/${pages}  (LEFT/RIGHT)`, 160, 143, C.CYAN);
+    const errands = ['wine', 'bread'].filter((how) => basket.some((b) => b.how === how)).map((how) => BASKET_TAGS[how]);
+    const extra = [errands.length ? `${errands.join('/')}=ERRAND` : '', basket.some((b) => b.how === 'stockroom') ? 'STOCK=STOCKROOM' : ''].filter(Boolean);
+    if (extra.length) screen.text(extra.join(' '), 18, 154, C.MGREY);
     screen.text('SOLD=ROUND OFFER=BLUFF PRIZE=DUEL', 18, 163, C.MGREY);
-    if (basket.some((b) => b.how === 'wine' || b.how === 'bread')) screen.text('WINE/BREAD=ERRAND', 18, 154, C.MGREY);
     screen.text('YELLOW=POPULAR', 18, 172, C.MGREY);
     drawToggle();
     screen.textCentered('ANY OTHER KEY OR TAP TO RETURN', 160, 181, C.LBLUE);
