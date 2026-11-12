@@ -6,6 +6,7 @@ import { Screen } from './render/screen.js';
 import { C, SCREEN_W, SCREEN_H } from './render/palette.js';
 import { createScene } from './scenes/index.js';
 import { createBonusScene } from './scenes/bonus-scenes.js';
+import { createErrandScene } from './scenes/errand-scenes.js';
 import { createVignette } from './scenes/vignettes.js';
 import { createWalk, drawLoading, walkCues, skipTarget, T as WALK_T } from './scenes/walk.js';
 import { Sfx } from './audio/sfx.js';
@@ -21,6 +22,24 @@ const SCORES_KEY = 'cheeseShop64.scores';
 const QUIT_ARM_MS = 3000;
 
 const HELP_BASE_EXTRAS = ['Yellow = popular. TAB = list/basket.', 'F2 = sound. F3 = high scores.'];
+
+/** The sound cue for a line, by the `kind` the game gives it. */
+const SAY_CUES = {
+  excuse: 'refuse',
+  unknown: 'error',
+  category: 'error',
+  repeat: 'error',
+  wrongProduct: 'error',
+  confirm: 'question',
+  bluffIntro: 'alert',
+  roundRaise: 'alert',
+  bonusSend: 'question',
+  bonusArrive: 'door',
+  intro: 'alert',
+  errandSend: 'question',
+  errandArrive: 'door',
+  errandIntro: 'alert',
+};
 
 /** The duel line names the scheduled rounds from the shop data, so it never goes stale. */
 function helpExtras(config) {
@@ -62,9 +81,10 @@ class App {
     this.promptKind = 'ask';
     this.finalResult = null;
     this.kill = null; // { t0, last, script } while the kill screen plays
-    this.pendingBonus = null; // { theme, beats, prompt } held back while the player walks to the other counter
+    this.pendingTrip = null; // { kind: 'duel' | 'errand' | 'return', theme, beats, prompt } held back while the player travels to another shop
     this.walk = null; // { t0, last, theme, scene, reduced } during the walk and loading screen
     this.duel = null; // { theme, scene } while a riddle duel is on screen
+    this.errandView = null; // { theme, scene } while the player is in the wine merchant's or the bakery
     this.hurt = null; // { who: 'foe' | 'player', at } for the hit flash after a riddle
     this.rank = null; // table position earned by the game that just ended
     this.nameEntry = null; // { score, rounds, named } while the player types their name
@@ -111,9 +131,10 @@ class App {
     this.viewId = null;
     this.kill = null;
     this.endDuel();
+    this.errandView = null;
     this.boughtPending = false;
     this.justBoughtUntil = 0;
-    this.pendingBonus = null;
+    this.pendingTrip = null;
     this.walk = null;
     this.rank = null;
     this.nameEntry = null;
@@ -129,9 +150,10 @@ class App {
   apply(result) {
     const { events, state } = result;
     const previousCount = this.state?.requested.length ?? 0;
+    const previousErrandCount = this.state?.errand?.requested.length ?? 0;
     this.state = state;
     if (this.duel && state.bonus) this.duel.fight = state.bonus;
-    if (state.requested.length > previousCount) this.justAddedUntil = this.time + 1200;
+    if (state.requested.length > previousCount || (state.errand && state.errand.requested.length > previousErrandCount)) this.justAddedUntil = this.time + 1200;
     this.hateMood = events.find((e) => e.type === 'petHate' && e.strike === 1)?.mood ?? null;
     this.updateMood();
     if (!events.length) return;
@@ -140,7 +162,7 @@ class App {
     let prompt = null;
     let nextCue = null;
     let killEvent = null;
-    let bonusStart = null;
+    let trip = null;
     let splitAt = 0;
     let prevView = null;
     for (const e of events) {
@@ -156,7 +178,7 @@ class App {
           };
           nextCue = null;
           if (!beat.cue) {
-            beat.cue = { excuse: 'refuse', unknown: 'error', category: 'error', repeat: 'error', confirm: 'question', bluffIntro: 'alert', bonusSend: 'question', bonusArrive: 'door', intro: 'alert' }[e.kind] ?? null;
+            beat.cue = SAY_CUES[e.kind] ?? null;
           }
           if (!beat.cue && beat.view && beat.view !== prevView) beat.cue = 'clang';
           prevView = beat.view;
@@ -165,7 +187,15 @@ class App {
           break;
         }
         case 'bonusStart':
-          bonusStart = e;
+          trip = { kind: 'duel', theme: e.theme };
+          splitAt = beats.length;
+          break;
+        case 'errandStart':
+          trip = { kind: 'errand', theme: e.theme };
+          splitAt = beats.length;
+          break;
+        case 'errandReturn':
+          trip = { kind: 'return', theme: { id: 'shop', place: this.bundle.config.title } };
           splitAt = beats.length;
           break;
         case 'riddle':
@@ -201,6 +231,7 @@ class App {
           });
           break;
         case 'roundWon':
+        case 'errandWon':
           nextCue = 'roundWon';
           this.popups.push({ text: `+${e.points}`, x: LAYOUT.panel.x + 58, y: LAYOUT.panel.y + 22, born: this.time, color: C.LGREEN });
           break;
@@ -228,8 +259,13 @@ class App {
     }
     if (prompt) this.promptKind = prompt.kind;
     if (killEvent) return this.enterKillScreen(killEvent);
-    if (bonusStart) {
-      this.pendingBonus = { theme: bonusStart.theme, beats: beats.splice(splitAt), prompt };
+    if (trip) {
+      this.pendingTrip = { ...trip, beats: beats.splice(splitAt), prompt };
+      if (trip.kind === 'return') {
+        // the way back has no door scene: straight to the loading screen, then the shop
+        this.startWalk();
+        return undefined;
+      }
       this.promptKind = 'walk';
       this.dialogue.show(beats, '');
       this.beatStarted();
@@ -254,18 +290,19 @@ class App {
     else if (['ask', 'bluff', 'confirm'].includes(this.promptKind)) this.entry.focus({ preventScroll: true });
   }
 
-  /** The player has been sent through the door: the walk starts, and the duel appears when it ends. */
+  /** The player has been sent through the door: the walk starts, and the duel or errand shop appears when it ends. */
   startWalk() {
-    const { theme } = this.pendingBonus;
+    const { kind, theme } = this.pendingTrip;
     const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-    const start = reduced ? WALK_T.load : 0;
+    const returning = kind === 'return';
+    const start = reduced || returning ? WALK_T.load : 0;
     this.walk = { t0: this.time - start, last: start - 1, theme, scene: createWalk(theme), reduced: !!reduced };
     this.mode = 'walk';
     this.overlay = null;
     this.entry.value = '';
     this.entry.blur();
     this.entry.disabled = true;
-    this.announce(`You walk through the door marked ${theme.door} and arrive at ${theme.name}.`);
+    this.announce(returning ? 'You head back to the shop.' : `You walk through the door marked ${theme.door} and arrive at ${theme.name}.`);
   }
 
   skipWalk() {
@@ -279,14 +316,19 @@ class App {
   }
 
   finishWalk() {
-    const { theme, beats, prompt } = this.pendingBonus;
-    this.pendingBonus = null;
+    const { kind, theme, beats, prompt } = this.pendingTrip;
+    this.pendingTrip = null;
     this.walk = null;
     this.mode = 'play';
     this.entry.disabled = false;
-    this.duel = { theme, scene: createBonusScene(theme), fight: this.state.bonus };
-    this.dialogue.rows = DUEL_LAYOUT.rows;
-    this.promptKind = prompt?.kind ?? 'riddle';
+    if (kind === 'duel') {
+      this.errandView = null;
+      this.duel = { theme, scene: createBonusScene(theme), fight: this.state.bonus };
+      this.dialogue.rows = DUEL_LAYOUT.rows;
+    } else {
+      this.errandView = kind === 'errand' ? { theme, scene: createErrandScene(theme) } : null;
+    }
+    this.promptKind = prompt?.kind ?? (kind === 'duel' ? 'riddle' : 'ask');
     this.updateMood();
     this.dialogue.show(beats, prompt?.text ?? '');
     this.beatStarted();
@@ -311,7 +353,7 @@ class App {
   updateMood() {
     const s = this.state;
     if (s.phase === Phase.GAME_OVER) this.mood = 'smug';
-    else if (s.phase === Phase.ROUND_WON) this.mood = 'defeated';
+    else if (s.phase === Phase.ROUND_WON || s.phase === Phase.ERRAND_WON) this.mood = 'defeated';
     else if (s.phase === Phase.BLUFF) this.mood = 'smug';
     else if (s.phase === Phase.BONUS) {
       const f = s.bonus ?? this.duel?.fight;
@@ -367,6 +409,8 @@ class App {
       case 'continue':
         this.endDuel();
         return this.apply(this.game.advance());
+      case 'return':
+        return this.apply(this.game.returnFromErrand());
       case 'gameOver':
         return this.showGameOver();
       case 'walk':
@@ -452,6 +496,11 @@ class App {
     this.entry.disabled = true;
   }
 
+  /** What the TAB list shows: the current errand's products while in the other shops, otherwise the cheeses named. */
+  get listed() {
+    return this.state?.errand?.requested ?? this.state?.requested ?? [];
+  }
+
   /** True while keystrokes should reach the hidden text input (playing, or typing a high-score name). */
   get typing() {
     return this.mode === 'play' || this.nameEntry !== null;
@@ -466,7 +515,7 @@ class App {
   quit() {
     if (this.mode !== 'play' || this.state.phase === Phase.GAME_OVER) return;
     this.overlay = null;
-    this.pendingBonus = null;
+    this.pendingTrip = null;
     this.apply(this.game.quit());
   }
 
@@ -564,7 +613,7 @@ class App {
       return this.toggleOverlay('list');
     }
     if (this.overlay === 'list') {
-      const pages = listPageCount(this.state?.requested.length ?? 0);
+      const pages = listPageCount(this.listed.length);
       if (e.key.toLowerCase() === 'b') this.listView = this.listView === 'basket' ? 'asked' : 'basket';
       else if (this.listView === 'asked' && (e.key === 'ArrowRight' || e.key === 'PageDown')) this.listPage = Math.min(pages - 1, this.listPage + 1);
       else if (this.listView === 'asked' && (e.key === 'ArrowLeft' || e.key === 'PageUp')) this.listPage = Math.max(0, this.listPage - 1);
@@ -624,7 +673,7 @@ class App {
     if (this.mode === 'killscreen') return this.advanceKillScreen();
     if (this.overlay) {
       if (this.overlay === 'list') {
-        const pages = listPageCount(this.state?.requested.length ?? 0);
+        const pages = listPageCount(this.listed.length);
         const t = LIST_TOGGLE_HIT;
         if (x >= t.x && x < t.x + t.w && y >= t.y && y < t.y + t.h) {
           this.listView = this.listView === 'basket' ? 'asked' : 'basket';
@@ -650,7 +699,7 @@ class App {
       return;
     }
     if (!this.dialogue.idle) return void this.advanceDialogue();
-    if (['continue', 'gameOver', 'walk'].includes(this.promptKind)) return void this.handleEnter();
+    if (['continue', 'gameOver', 'walk', 'return'].includes(this.promptKind)) return void this.handleEnter();
     this.refocusEntry();
   }
 
@@ -719,7 +768,14 @@ class App {
       this.drawPlay();
     }
     if (this.overlay === 'help') drawHelp(s, this.bundle.lines.help, helpExtras(this.bundle.config));
-    if (this.overlay === 'list') drawList(s, this.state?.requested ?? [], this.listPage, { view: this.listView, basket: this.state?.basket ?? [] });
+    if (this.overlay === 'list') {
+      const errand = this.state?.errand;
+      drawList(s, this.listed, this.listPage, {
+        view: this.listView,
+        basket: this.state?.basket ?? [],
+        noun: errand ? errand.noun.plural.toUpperCase() : undefined,
+      });
+    }
     if (this.overlay === 'scores') drawScores(s, this.scores.entries(), { highlight: this.scoreHighlight, time: this.time });
   }
 
@@ -784,7 +840,7 @@ class App {
       s.clipped(scene.x, scene.y, scene.w, scene.h, () => duel.scene.draw(s, scene.x + shake, scene.y, view));
       drawDuelPanel(s, this.state, duel.fight, duel.theme, this.scores.best(), this.time, { hurtAge: age('player') === Infinity ? null : age('player') });
     } else {
-      this.scene.draw(s, scene.x, scene.y, view);
+      (this.errandView?.scene ?? this.scene).draw(s, scene.x, scene.y, view);
       drawPanel(s, { ...this.state, justAdded: this.time < this.justAddedUntil, justBought: this.time < this.justBoughtUntil }, this.scores.best(), this.time);
     }
     if (!vignette) drawPopups(s, this.popups, this.time);

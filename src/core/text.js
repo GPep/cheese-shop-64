@@ -33,7 +33,7 @@ const LEADING_FILLER = [
   /^(?:give me|gimme|get me|fetch me|bring me|sell me|let me have|lets have|how about|what about|try)\s+/,
   /^(?:please\s+)+/,
   /^(?:(?:a|an|some|any|the|one|another|more)\s+)+/,
-  /^(?:(?:a|an|the|some)?\s*(?:bit|piece|slice|wedge|wheel|block|lump|chunk|hunk|portion|pound|half pound|kilo|ounce|quarter|nice|little|small|large|big|bag|pot|tub|slab|round|log) of\s+)+/,
+  /^(?:(?:a|an|the|some)?\s*(?:bit|piece|slice|wedge|wheel|block|lump|chunk|hunk|portion|pound|half pound|kilo|ounce|quarter|nice|little|small|large|big|bag|pot|tub|slab|round|log|glass|bottle|carafe|case|magnum|loaf) of\s+)+/,
   /^(?:(?:a|an|the|some|any)\s+)+/,
 ];
 

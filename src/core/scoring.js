@@ -28,3 +28,10 @@ export function scoreBluffWin({ round }, scoring) {
   const bonus = scoring.bluffBonus ?? 0;
   return { base, bonus, total: base + bonus };
 }
+
+/** Coaxing a product out of a lookalike shopkeeper: a flat award, plus the usual bonus for a popular one. Not a round. */
+export function scoreErrandWin({ tier }, scoring) {
+  const base = scoring.errandPoints ?? 0;
+  const bonus = tierBonus(tier, scoring);
+  return { base, bonus, total: base + bonus };
+}

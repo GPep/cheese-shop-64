@@ -19,7 +19,7 @@ export function bricks(s, { fill, mortar, light, alt }, y1 = COUNTER_TOP + 4, bw
   }
 }
 
-function plaque(s, text, { fill, border, ink }, y = 1) {
+export function plaque(s, text, { fill, border, ink }, y = 1) {
   const label = ellipsise(text, 22);
   const w = label.length * 8 + 10;
   const x = Math.round((W - w) / 2);

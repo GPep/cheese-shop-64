@@ -3,8 +3,10 @@ import { Matcher, MatchStatus } from './matcher.js';
 import { ExcusePicker, ExcuseKind, levelForProgress } from './excuses.js';
 import { BluffDirector, BluffChoice } from './bluff.js';
 import { BonusDirector, CHOICE_LETTERS } from './bonus.js';
+import { ErrandDirector } from './errand.js';
 import { LinePicker } from './lines.js';
-import { scoreRoundComplete, scoreBluffWin, scoreBonusWin } from './scoring.js';
+import { requiredForRound, raiseTierAt } from './rounds.js';
+import { scoreRoundComplete, scoreBluffWin, scoreBonusWin, scoreErrandWin } from './scoring.js';
 import { defaultRng } from './rng.js';
 import { normalise } from './text.js';
 
@@ -14,6 +16,8 @@ export const Phase = Object.freeze({
   BLUFF: 'bluff',
   BONUS: 'bonus',
   ROUND_WON: 'roundWon',
+  ERRAND: 'errand',
+  ERRAND_WON: 'errandWon',
   GAME_OVER: 'gameOver',
 });
 
@@ -41,6 +45,7 @@ export class Game {
     });
     this.bluffs = new BluffDirector(bundle.offers ?? [], bundle.config.bluff, rng);
     this.bonus = new BonusDirector(bundle.config.bonus, bundle.bonus?.themes, bundle.riddles, rng);
+    this.errands = new ErrandDirector(bundle.errands ?? [], rng, { itemSpecificChance: bundle.config.excuses?.itemSpecificChance });
     this.lines = new LinePicker(bundle.lines, rng);
     this.reset();
   }
@@ -49,6 +54,8 @@ export class Game {
     this.excuses.reset();
     this.bluffs.reset();
     this.bonus.reset();
+    this.errands.reset();
+    this.errand = null;
     this.fight = null;
     this.lines.reset();
     this.round = 1;
@@ -66,14 +73,14 @@ export class Game {
   }
 
   requiredFor(round) {
-    return this.config.rounds.start + (round - 1) * this.config.rounds.step;
+    return requiredForRound(this.config.rounds, round);
   }
 
   get required() {
     return this.requiredFor(this.round);
   }
 
-  /** Distinct items needed to clear rounds 1..round (275 for round 10 with 5/step 5). */
+  /** Distinct items needed to clear rounds 1..round (160 for round 20 in the cheese shop). */
   cumulativeRequired(round) {
     let total = 0;
     for (let r = 1; r <= round; r += 1) total += this.requiredFor(r);
@@ -92,14 +99,24 @@ export class Game {
   /** How far gone the shopkeeper is, 1 (dry) to 4 (bleakest): blends the round's progress with the whole game's. */
   get level() {
     const cfg = this.config.excuses ?? {};
+    const totalRounds = this.killRound ?? cfg.rampRounds ?? 10;
+    // an errand happens between rounds, so its keeper is as far gone as the round about to start
+    if (this.errand) {
+      return levelForProgress(this.errand.count, this.errand.required, cfg.levelThresholds, {
+        round: this.round + 1,
+        totalRounds,
+        withinRoundWeight: cfg.withinRoundWeight,
+      });
+    }
     return levelForProgress(this.count, this.required, cfg.levelThresholds, {
       round: this.round,
-      totalRounds: this.killRound ?? cfg.rampRounds ?? 10,
+      totalRounds,
       withinRoundWeight: cfg.withinRoundWeight,
     });
   }
 
   snapshot() {
+    const errand = this.errand;
     return {
       phase: this.phase,
       round: this.round,
@@ -114,6 +131,17 @@ export class Game {
       pendingSuggestion: this.pendingItem ? this.pendingItem.name : null,
       offer: this.pendingOffer ? { id: this.pendingOffer.id, name: this.pendingOffer.name, pitch: this.pendingOffer.pitch } : null,
       bonus: this.phase === Phase.BONUS && this.fight ? this.fight.view : null,
+      errand: errand
+        ? {
+            id: errand.id,
+            label: errand.label,
+            noun: errand.noun,
+            keeper: errand.theme.keeper,
+            count: errand.count,
+            required: errand.required,
+            requested: errand.requested.map((r) => ({ ...r })),
+          }
+        : null,
     };
   }
 
@@ -165,8 +193,12 @@ export class Game {
         return this.#result(this.#handleBluffText(raw));
       case Phase.BONUS:
         return this.#result(this.#handleRiddleText(raw));
+      case Phase.ERRAND:
+        return this.#result(this.#handleErrandRequest(raw));
       case Phase.ROUND_WON:
         return this.advance();
+      case Phase.ERRAND_WON:
+        return this.returnFromErrand();
       default:
         return this.#result([]);
     }
@@ -227,15 +259,24 @@ export class Game {
     if (YES.has(word)) {
       const item = this.pendingItem;
       this.pendingItem = null;
+      if (this.errand) {
+        this.phase = Phase.ERRAND;
+        return this.#acceptErrand(item);
+      }
       this.phase = Phase.ASKING;
       return this.#accept(item);
     }
     if (NO.has(word)) {
       this.pendingItem = null;
+      if (this.errand) {
+        this.phase = Phase.ERRAND;
+        return [this.#errandSay('confirmNo'), this.#errandAskPrompt()];
+      }
       this.phase = Phase.ASKING;
       return [this.#say('confirmNo'), this.#askPrompt()];
     }
-    return [this.#say('confirm', { input: raw.trim().slice(0, ECHO_LIMIT), suggestion: this.pendingItem.name }), this.#prompt('confirm')];
+    const vars = { input: raw.trim().slice(0, ECHO_LIMIT), suggestion: this.pendingItem.name };
+    return [this.errand ? this.#errandSay('confirm', vars) : this.#say('confirm', vars), this.#prompt('confirm')];
   }
 
   #handleBluffText(raw) {
@@ -263,15 +304,57 @@ export class Game {
     return this.#result(this.#handleConfirm(yes ? 'yes' : 'no'));
   }
 
-  /** Move on after a round is won. Clearing the final round crashes the game instead of starting another. */
+  /**
+   * Move on after a round is won. Clearing the final round crashes the game instead of starting another, and
+   * clearing a round that an errand follows sends the player to that shop first.
+   */
   advance() {
     if (this.phase !== Phase.ROUND_WON) return this.#result([]);
     if (this.isFinalRound) return this.#result(this.#killScreen());
+    const errand = this.errands.dueAfter(this.round);
+    if (errand) return this.#result(this.#startErrand(errand));
+    return this.#result(this.#nextRound());
+  }
+
+  #nextRound() {
     this.round += 1;
     this.count = 0;
     this.phase = Phase.ASKING;
     this.#beginRound();
-    return this.#result([this.#say('roundIntro', { round: this.round, required: this.required }), this.#askPrompt()]);
+    // when the target jumps, the shopkeeper complains about it first
+    const raise = raiseTierAt(this.config.rounds, this.round);
+    const raiseVars = { round: this.round, required: this.required, before: this.requiredFor(this.round - 1) };
+    const raised = raise ? this.lines.sequence(raise.raise, raiseVars).map((text) => ({ type: 'say', who: 'monger', kind: 'roundRaise', text })) : [];
+    return [...raised, this.#say('roundIntro', { round: this.round, required: this.required }), this.#askPrompt()];
+  }
+
+  /** Mr Rindley refuses to go on until the player comes back with the errand's product. */
+  #startErrand(errand) {
+    this.errand = errand;
+    this.phase = Phase.ERRAND;
+    const send = errand.lines.sequence('send').map((text) => ({ type: 'say', who: 'monger', kind: 'errandSend', text }));
+    const intro = errand.lines.sequence('intro').map((text) => ({ type: 'say', who: 'foe', title: errand.theme.keeper, kind: 'errandIntro', text }));
+    return [
+      ...send,
+      { type: 'errandStart', id: errand.id, round: this.round, required: errand.required, theme: errand.view },
+      { type: 'say', who: 'narrator', kind: 'errandArrive', text: errand.lines.line('arrive', {}, this.level) },
+      ...intro,
+      this.#errandAskPrompt(),
+    ];
+  }
+
+  /** The player has the product: back to the cheese shop, and the next round. */
+  returnFromErrand() {
+    if (this.phase !== Phase.ERRAND_WON || !this.errand) return this.#result([]);
+    const errand = this.errand;
+    const item = errand.requested[errand.requested.length - 1];
+    this.errand = null;
+    return this.#result([
+      { type: 'errandReturn', id: errand.id },
+      { type: 'say', who: 'narrator', kind: 'errandBack', text: errand.lines.line('back', {}, this.level) },
+      { type: 'say', who: 'monger', kind: 'errandWelcome', text: errand.lines.line('welcome', { item: item.name }, this.level) },
+      ...this.#nextRound(),
+    ]);
   }
 
   /** The player walks out of the shop. */
@@ -320,7 +403,8 @@ export class Game {
   /**
    * Puts a cheese the shop has actually handed over into the basket: the one sold at the end of a round,
    * a real special offer the player bought, or a duel prize. Each cleared round buys at most one.
-   * @param {'sold'|'bluff'|'bonus'} how
+   * An errand's product is bought too, tagged with the errand's id.
+   * @param {'sold'|'bluff'|'bonus'|string} how
    */
   #buy(item, how) {
     this.basket.push({ id: item.id, name: item.name, tier: item.tier, round: this.round, how });
@@ -425,6 +509,79 @@ export class Game {
     ];
   }
 
+  #errandSay(key, vars = {}) {
+    const { lines, theme } = this.errand;
+    return { type: 'say', who: 'foe', title: theme.keeper, kind: key.split('.')[0], text: lines.line(key, vars, this.level) };
+  }
+
+  #errandAskPrompt() {
+    return this.#prompt('ask', this.errand.lines.line('ask', {}, this.level));
+  }
+
+  /** Same rules as the main shop, against the errand's own catalogue. Only a valid, new product uses up a go. */
+  #handleErrandRequest(raw) {
+    const errand = this.errand;
+    const echo = raw.trim().slice(0, ECHO_LIMIT);
+    const m = errand.matcher.match(raw, errand.ids);
+    switch (m.status) {
+      case MatchStatus.EMPTY:
+        return [];
+      case MatchStatus.UNKNOWN: {
+        // naming a cheese in the wrong shop earns a jibe rather than a strike
+        const cheese = this.matcher.match(raw, new Set());
+        const wrongShop = [MatchStatus.MATCH, MatchStatus.CATEGORY, MatchStatus.PET_HATE].includes(cheese.status);
+        return [this.#errandSay(wrongShop ? 'wrongProduct' : 'unknown', { input: echo }), this.#errandAskPrompt()];
+      }
+      case MatchStatus.CATEGORY:
+        return [this.#errandSay('category', { input: echo, examples: errand.suggest() }), this.#errandAskPrompt()];
+      case MatchStatus.REPEAT:
+        return [this.#errandSay('repeat', { item: m.item.name }), this.#errandAskPrompt()];
+      case MatchStatus.CONFIRM:
+        this.phase = Phase.CONFIRM;
+        this.pendingItem = m.item;
+        return [this.#errandSay('confirm', { input: echo, suggestion: m.item.name }), this.#prompt('confirm')];
+      case MatchStatus.MATCH:
+        return this.#acceptErrand(m.item);
+      default:
+        return [];
+    }
+  }
+
+  #acceptErrand(item) {
+    const errand = this.errand;
+    errand.requested.push({ id: item.id, name: item.name, tier: item.tier });
+    errand.ids.add(item.id);
+    errand.count += 1;
+    if (errand.count >= errand.required) return this.#completeErrand(item);
+
+    const excuse = errand.excuses.next({ item, level: this.level });
+    if (excuse.kind === ExcuseKind.GIVE_UP) return this.#completeErrand(item);
+    return [
+      {
+        ...this.#errandSay('excuse'),
+        text: excuse.text,
+        meta: { id: excuse.id, premise: excuse.premise, source: excuse.kind, level: excuse.level },
+      },
+      this.#errandAskPrompt(),
+    ];
+  }
+
+  /** The keeper finally parts with the product. It goes in the basket, but it is not a cheese and not a round. */
+  #completeErrand(item) {
+    const errand = this.errand;
+    const s = scoreErrandWin({ tier: item.tier }, this.config.scoring);
+    this.score += s.total;
+    errand.done = true;
+    this.phase = Phase.ERRAND_WON;
+    return [
+      this.#errandSay(`sold.${item.tier}`, { item: item.name }),
+      this.#buy(item, errand.id),
+      { type: 'errandWon', id: errand.id, item: item.name, tier: item.tier, base: s.base, bonus: s.bonus, points: s.total },
+      { type: 'say', who: 'narrator', kind: 'errandWon', text: errand.lines.line('won', { item: item.name, points: s.total }, this.level) },
+      this.#prompt('return'),
+    ];
+  }
+
   #resolveBluff(choice) {
     const offer = this.pendingOffer;
     this.pendingOffer = null;
@@ -467,6 +624,7 @@ export class Game {
   /** `scene` keeps the closing line inside a vignette (such as the cage) when the game ends there. */
   #finish(reason, scene = null) {
     this.phase = Phase.GAME_OVER;
+    this.errand = null;
     this.fight = null;
     this.pendingItem = null;
     this.pendingOffer = null;
@@ -480,6 +638,7 @@ export class Game {
   /** The game "breaks": the UI plays the glitch sequence, then shows the game-over screen. */
   #killScreen() {
     this.phase = Phase.GAME_OVER;
+    this.errand = null;
     this.pendingItem = null;
     this.pendingOffer = null;
     const summary = { score: this.score, roundsCleared: this.roundsCleared, named: this.requested.length, bought: this.basket.length };

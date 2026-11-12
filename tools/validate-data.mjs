@@ -2,8 +2,10 @@
 import { pathToFileURL } from 'node:url';
 import { loadShop, loadShopIndex } from '../src/data/loader.js';
 import { Matcher } from '../src/core/matcher.js';
+import { requiredForRound } from '../src/core/rounds.js';
 import { normalise, squash } from '../src/core/text.js';
 import { buildScript } from '../src/ui/killscreen.js';
+import { validateErrand } from './validate-errands.mjs';
 import { toDrawable } from '../src/render/font.js';
 import { wrapText } from '../src/render/screen.js';
 import { nodeReader, shopsDir } from './node-reader.mjs';
@@ -13,6 +15,9 @@ export const BANNED_PHRASES = [
   'lumberjack', 'silly walk', 'holy grail', 'mousebender', 'ministry of', 'not much of a cheese shop', 'a bit runny',
   'sat on it', 'bleeding demised', 'pining for', 'fjords', 'knights who say',
 ];
+
+// Basket labels the game itself uses, which an errand id (its basket label) must not shadow.
+const RESERVED_HOW = ['sold', 'bluff', 'bonus'];
 
 // Per-shop content expectations (ids that other data files rely on). New shops can add an entry.
 export const EXPECTATIONS = {
@@ -115,13 +120,16 @@ export function validateBundle(bundle, shopId) {
   for (const item of items) tierCounts[item.tier] = (tierCounts[item.tier] ?? 0) + 1;
   if (tierCounts[1] < 15) warn(`items: only ${tierCounts[1]} tier-1 items`);
 
+  // ---- round sizes (flat tiers, or the original start + step ramp)
+  validateRounds({ config, lines, err });
+
   // ---- kill screen (the last round; clearing it ends the game)
   const killRound = config.rounds?.killScreen;
   if (killRound !== undefined) {
     if (!Number.isInteger(killRound) || killRound < 1) err(`shop.json: rounds.killScreen must be a positive whole number (is ${killRound})`);
     else {
       let needed = 0;
-      for (let r = 1; r <= killRound; r++) needed += config.rounds.start + (r - 1) * config.rounds.step;
+      for (let r = 1; r <= killRound; r++) needed += requiredForRound(config.rounds, r);
       if (items.length < needed) err(`items: ${items.length} items cannot fill ${killRound} rounds (the kill screen needs ${needed} distinct items)`);
     }
     const ks = config.killScreen;
@@ -311,6 +319,21 @@ export function validateBundle(bundle, shopId) {
 
   // ---- pet hates (optional: forbidden words; a scripted warning the first time, a scripted ending the second)
   if (config.petHates !== undefined) validatePetHates({ config, lines, matcher, err });
+
+  // ---- errands (optional: side trips to the wine merchant, the bakery and so on, each with its own catalogue)
+  const errandStats = [];
+  const errandIds = new Set();
+  const seenExcuses = [...excuses];
+  for (const def of bundle.errands ?? []) {
+    if (errandIds.has(def.id)) err(`errand ${def.id}: id is used by another errand file`);
+    errandIds.add(def.id);
+    if (RESERVED_HOW.includes(def.id)) err(`errand ${def.id}: id clashes with a basket label (${RESERVED_HOW.join(', ')})`);
+    const result = validateErrand(def, { cheeseIds: itemIds, cheeseMatcher: matcher, mainExcuses: seenExcuses, banned: BANNED_PHRASES, killRound: config.rounds?.killScreen });
+    for (const e of result.errors) err(`errand ${def.id}: ${e}`);
+    for (const w of result.warnings) warn(`errand ${def.id}: ${w}`);
+    errandStats.push({ id: def.id, ...result.stats });
+    seenExcuses.push(...(def.excuses ?? []));
+  }
   // ---- banned (recognisably borrowed) phrases anywhere in player-facing text
   const allText = [
     ...excuses.map((e) => [`excuse ${e.id}`, e.text]),
@@ -332,7 +355,7 @@ export function validateBundle(bundle, shopId) {
   return {
     errors,
     warnings,
-    stats: { items: items.length, tierCounts, categories: categories.length, excuses: excuses.length, perLevel, cheeseSpecific, combos, offers: offers.length, real, fictional, bonus: bonusStats },
+    stats: { items: items.length, tierCounts, categories: categories.length, excuses: excuses.length, perLevel, cheeseSpecific, combos, offers: offers.length, real, fictional, bonus: bonusStats, errands: errandStats },
   };
 }
 
@@ -348,6 +371,49 @@ const BONUS_LINE_RULES = {
 };
 const ASCII_RE = /^[\x20-\x7e]*$/;
 const DIALOGUE_COLS = 37;
+const RAISE_VARS = ['round', 'required', 'before'];
+const RAISE_ROWS = 6;
+
+function validateRounds({ config, lines, err }) {
+  const rounds = config.rounds;
+  if (!rounds) return;
+  if (rounds.tiers === undefined) {
+    for (const key of ['start', 'step']) {
+      if (!Number.isInteger(rounds[key]) || rounds[key] < 1) err(`shop.json: rounds.${key} must be a positive whole number (is ${rounds[key]})`);
+    }
+    return;
+  }
+  const tiers = rounds.tiers;
+  if (!Array.isArray(tiers) || tiers.length === 0) {
+    err('shop.json: rounds.tiers must be a non-empty list of {from, required}');
+    return;
+  }
+  tiers.forEach((tier, i) => {
+    const label = `shop.json: rounds.tiers[${i}]`;
+    if (!Number.isInteger(tier.from) || tier.from < 1) err(`${label}.from must be a positive whole number (is ${tier.from})`);
+    else if (i === 0 && tier.from !== 1) err(`${label}.from must be 1, as the first tier starts at round 1`);
+    else if (i > 0 && tier.from <= tiers[i - 1].from) err(`${label}.from (${tier.from}) must come after the previous tier's`);
+    if (!Number.isInteger(tier.required) || tier.required < 1) err(`${label}.required must be a positive whole number (is ${tier.required})`);
+    if (tier.raise === undefined) return;
+    const group = lines[tier.raise];
+    if (tier.from === 1) err(`${label}: the first tier has nothing to raise`);
+    if (!Array.isArray(group) || group.length === 0) {
+      err(`${label}.raise "${tier.raise}" must name a non-empty list in lines.json`);
+      return;
+    }
+    if (new Set(group).size !== group.length) err(`lines: "${tier.raise}" contains duplicates`);
+    for (const text of group) {
+      if (typeof text !== 'string' || !text.trim()) {
+        err(`lines: "${tier.raise}" has an empty entry`);
+        continue;
+      }
+      if (!ASCII_RE.test(text)) err(`lines: "${tier.raise}" entry must be plain ASCII: "${text.slice(0, 40)}..."`);
+      for (const p of placeholders(text)) if (!RAISE_VARS.includes(p)) err(`lines: "${tier.raise}" uses unknown placeholder {${p}}`);
+      const rows = wrapText(text.replace(/\{\w+\}/g, '99'), DIALOGUE_COLS).length;
+      if (rows > RAISE_ROWS) err(`lines: "${tier.raise}" entry needs ${rows} rows (the box holds ${RAISE_ROWS}): "${text.slice(0, 40)}..."`);
+    }
+  });
+}
 
 function validateBonus({ bundle, itemIds, err, warn, stats }) {
   const { config, items } = bundle;

@@ -20,9 +20,20 @@
     "bluffs": "bluffs.json",
     "lines": "lines.json",
     "bonus": "bonus.json",
-    "riddles": "riddles.json"
+    "riddles": "riddles.json",
+    "errands": [
+      "errand-wine.json",
+      "errand-bread.json"
+    ]
   },
-  "rounds": { "start": 5, "step": 5, "killScreen": 10 },
+  "rounds": {
+    "tiers": [
+      { "from": 1, "required": 5 },
+      { "from": 6, "required": 7 },
+      { "from": 11, "required": 10, "raise": "raiseToTen" }
+    ],
+    "killScreen": 20
+  },
   "killScreen": {
     "error": "?OUT OF {product} ERROR IN {total}",
     "ready": "READY.",
@@ -64,6 +75,7 @@
     "bluffBonus": 150,
     "bonusWin": 200,
     "heartBonus": 50,
+    "errandPoints": 150,
     "repeatPenalty": 0
   },
   "bluff": {
@@ -78,8 +90,8 @@
     "minRequestIndex": 2,
     "schedule": [
       { "round": 3, "theme": "crypt", "difficulty": 1 },
-      { "round": 6, "theme": "dungeon", "difficulty": 2 },
-      { "round": 9, "theme": "tower", "difficulty": 3 }
+      { "round": 11, "theme": "dungeon", "difficulty": 2 },
+      { "round": 19, "theme": "tower", "difficulty": 3 }
     ]
   },
   "excuses": {

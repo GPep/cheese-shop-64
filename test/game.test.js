@@ -47,6 +47,49 @@ describe('Game start and rounds', () => {
     assert.equal(game.required, 20);
   });
 
+  describe('round tiers', () => {
+    const tierConfig = () => ({
+      config: { rounds: { tiers: [{ from: 1, required: 2 }, { from: 3, required: 3 }, { from: 5, required: 4, raise: 'raiseUp' }] } },
+      lines: { ...makeBundle().lines, raiseUp: ['Raise {round}: {required} not {before}.', 'Second raise line.'] },
+    });
+    const playRound = (game, pool) => {
+      const need = game.required;
+      let last;
+      for (let i = 0; i < need; i++) last = game.submit(pool.shift());
+      assert.equal(last.state.phase, Phase.ROUND_WON);
+      return game.advance();
+    };
+
+    test('required counts follow the tiers, and the legacy start/step form still works', () => {
+      const game = newGame(tierConfig());
+      assert.deepEqual([1, 2, 3, 4, 5, 6, 9].map((r) => game.requiredFor(r)), [2, 2, 3, 3, 4, 4, 4]);
+      assert.equal(game.cumulativeRequired(5), 2 + 2 + 3 + 3 + 4);
+      assert.deepEqual([1, 2, 3].map((r) => newGame().requiredFor(r)), [5, 10, 15]);
+    });
+
+    test('a tier with "raise" makes the shopkeeper announce it where the tier starts, and nowhere else', () => {
+      const game = newGame(tierConfig());
+      const pool = names(game, [1, 2, 3]);
+      const raises = [];
+      for (let round = 1; round <= 6; round++) {
+        const lines = said(playRound(game, pool), 'roundRaise').map((e) => e.text);
+        if (lines.length) raises.push([game.round, lines]);
+      }
+      assert.deepEqual(raises, [[5, ['Raise 5: 4 not 3.', 'Second raise line.']]]);
+    });
+
+    test('the raise comes before the round intro, which shows the new total', () => {
+      const game = newGame(tierConfig());
+      const pool = names(game, [1, 2, 3]);
+      let result;
+      for (let round = 1; round <= 4; round++) result = playRound(game, pool);
+      const kinds = result.events.filter((e) => e.type === 'say').map((e) => e.kind);
+      assert.deepEqual(kinds.slice(0, 3), ['roundRaise', 'roundRaise', 'roundIntro']);
+      assert.equal(result.state.required, 4);
+      assert.ok(said(result, 'roundIntro')[0].text.includes('round 5 needs 4'));
+    });
+  });
+
   test('ENTER in the round-won phase advances to the next round', () => {
     const game = newGame();
     names(game).slice(0, 5).forEach((n) => game.submit(n));

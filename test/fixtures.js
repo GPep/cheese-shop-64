@@ -205,3 +205,55 @@ export function makeBonusBundle(overrides = {}) {
 }
 
 export const seeded = (seed = 1) => mulberry32(seed);
+
+const ERRAND_NAMES = {
+  wine: ['Merlot', 'Shiraz', 'Rioja', 'Malbec', 'Claret', 'Chianti', 'Riesling', 'Tempranillo', 'Sauternes', 'Muscadet', 'Bordeaux', 'Prosecco'],
+  bread: ['Baguette', 'Ciabatta', 'Focaccia', 'Sourdough', 'Brioche', 'Pumpernickel', 'Bagel', 'Crumpet', 'Bannock', 'Challah', 'Naan', 'Pretzel'],
+};
+
+/** A self-contained errand (see data/shops/cheese-shop/errand-*.json): twelve products, plenty of excuses and every line group. */
+export function makeErrandDef(id = 'wine', afterRound = 1, overrides = {}) {
+  const names = ERRAND_NAMES[id] ?? ERRAND_NAMES.wine;
+  const mk = (key, extra = '', n = 6) => Array.from({ length: n }, (_, i) => `${id} ${key} ${i + 1}${extra}`);
+  return {
+    version: 1,
+    id,
+    afterRound,
+    required: 5,
+    theme: { name: `${id} shop`, place: `${id.toUpperCase()} SHOP`, door: `${id.toUpperCase()} DOOR`, keeper: `MR ${id.toUpperCase()}`, label: `${id.toUpperCase()} RUN`, noun: { singular: id, plural: `${id}s` }, scene: id === 'bread' ? 'bakery' : 'wine' },
+    categories: [id, `red ${id}`, `${id} product`],
+    examples: [`${id}-0`, `${id}-1`, `${id}-2`, `${id}-3`],
+    items: names.map((name, i) => ({ id: `${id}-${i}`, name, aliases: i === 0 ? [`${name} special`] : [], tier: (i % 3) + 1, country: 'Testland' })),
+    excuses: Array.from({ length: 16 }, (_, i) => ({
+      id: `${id[0]}-${i}`,
+      premise: `${id}-premise-${i}`,
+      level: (i % 4) + 1,
+      ...(i < 3 ? { itemIds: [`${id}-${i}`] } : {}),
+      text: `${id} excuse ${i} about {item}.`,
+    })),
+    lines: {
+      send: mk('send', '', 4),
+      arrive: mk('arrive'),
+      intro: mk('intro', '', 3),
+      ask: mk('ask'),
+      unknown: mk('unknown', ' {input}'),
+      category: mk('category', ' {input} {examples}'),
+      wrongProduct: mk('wrongProduct', ' {input}'),
+      repeat: mk('repeat', ' {item}'),
+      confirm: mk('confirm', ' {input} {suggestion}'),
+      confirmNo: mk('confirmNo'),
+      sold: { 1: mk('sold1', ' {item}'), 2: mk('sold2', ' {item}'), 3: mk('sold3', ' {item}') },
+      won: mk('won', ' {item} {points}'),
+      back: mk('back'),
+      welcome: mk('welcome', ' {item}'),
+    },
+    ...overrides,
+  };
+}
+
+/** A bundle where a wine errand follows round 1 and a bread errand follows round 2 (errands pay 150). */
+export function makeErrandBundle(overrides = {}) {
+  const config = baseConfig();
+  config.scoring = { ...config.scoring, errandPoints: 150 };
+  return makeBundle({ errands: [makeErrandDef('wine', 1), makeErrandDef('bread', 2)], ...overrides, config: { ...config, ...(overrides.config ?? {}) } });
+}

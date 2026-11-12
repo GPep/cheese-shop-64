@@ -16,6 +16,8 @@ const LOOKS = {
   crypt: { wall: { fill: C.DGREY, mortar: C.BLACK, light: C.MGREY }, leaf: C.BLACK, trim: C.PURPLE, glow: C.PURPLE, sign: { fill: C.BLACK, border: C.PURPLE, ink: C.LGREEN } },
   dungeon: { wall: { fill: C.ORANGE, mortar: C.BROWN, alt: C.DGREY }, leaf: C.BROWN, trim: C.MGREY, glow: C.ORANGE, sign: { fill: C.BROWN, border: C.ORANGE, ink: C.WHITE } },
   tower: { wall: { fill: C.BLUE, mortar: C.BLACK, alt: C.PURPLE }, leaf: C.BLUE, trim: C.YELLOW, glow: C.CYAN, sign: { fill: C.BLACK, border: C.CYAN, ink: C.YELLOW } },
+  wine: { wall: { fill: C.PURPLE, mortar: C.BLACK, alt: C.DGREY }, leaf: C.BROWN, trim: C.RED, glow: C.PINK, sign: { fill: C.BLACK, border: C.RED, ink: C.PINK } },
+  bread: { wall: { fill: C.ORANGE, mortar: C.BROWN, alt: C.YELLOW }, leaf: C.BROWN, trim: C.YELLOW, glow: C.YELLOW, sign: { fill: C.BROWN, border: C.YELLOW, ink: C.WHITE } },
 };
 
 const lerp = (a, b, p) => a + (b - a) * p;

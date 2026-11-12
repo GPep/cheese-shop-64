@@ -46,7 +46,7 @@ export function wedge(s, x, y) {
   s.rect(x + 6, y + 5, 2, 1, C.ORANGE);
 }
 
-function shelf(s, x, y, w) {
+export function shelf(s, x, y, w) {
   s.rect(x, y, w, 3, C.BROWN);
   s.rect(x, y, w, 1, C.ORANGE);
   s.rect(x + 3, y + 3, 2, 3, C.BROWN);
@@ -128,8 +128,9 @@ function drawForeground(s) {
 }
 
 /**
- * The cheesemonger. `costume` (vampire | hooded | wizard) dresses him up as a bonus-duel foe while the
- * face, moustache and striped apron stay the same: he is, suspiciously, the same man. `dx` shakes him.
+ * The cheesemonger. `costume` (vampire | hooded | wizard | vintner | baker) dresses him up as a bonus-duel foe or
+ * as the keeper of another shop while the face and moustache stay the same: he is, suspiciously, the same man.
+ * `dx` shakes him.
  */
 export function drawMonger(s, t, { talking, mood, costume = null, dx = 0 }) {
   const cx = 100 + dx;
@@ -140,7 +141,8 @@ export function drawMonger(s, t, { talking, mood, costume = null, dx = 0 }) {
   const flustered = mood === 'flustered' || desperate;
   const R = (x, y, w, h, c) => s.rect(cx + x, y, w, h, c);
   const headY = bob;
-  const sleeve = costume === 'vampire' ? C.BLACK : costume === 'hooded' ? C.DGREY : C.BLUE;
+  const sleeve = { vampire: C.BLACK, hooded: C.DGREY, vintner: C.GREEN, baker: C.LGREY }[costume] ?? C.BLUE;
+  const stripe = { vintner: C.PURPLE, baker: C.LGREY }[costume] ?? C.LBLUE;
 
   if (costume === 'vampire') {
     R(-31, 44, 62, 18, C.BLACK);
@@ -150,12 +152,19 @@ export function drawMonger(s, t, { talking, mood, costume = null, dx = 0 }) {
 
   // Torso, apron and arms
   R(-20, 46, 40, 16, C.WHITE);
-  for (let x = -20; x < 20; x += 6) R(x, 46, 3, 16, C.LBLUE);
+  for (let x = -20; x < 20; x += 6) R(x, 46, 3, 16, stripe);
   R(-6, 46, 12, 16, C.WHITE);
   R(-22, 47, 7, 15, sleeve);
   R(15, 47, 7, 15, sleeve);
   R(-3, 47 + headY, 6, 3, C.RED);
   R(-1, 48 + headY, 2, 1, C.BLACK);
+  if (costume === 'vintner') {
+    // a bunch of grapes pinned to the apron
+    for (const [gx, gy] of [[-16, 50], [-13, 50], [-18, 53], [-15, 53], [-12, 53], [-14, 56]]) R(gx, gy, 3, 3, C.PURPLE);
+    R(-15, 47, 2, 3, C.GREEN);
+  } else if (costume === 'baker') {
+    for (const [fx, fy] of [[-14, 50], [-8, 56], [8, 52], [13, 58], [-2, 50]]) R(fx, fy, 2, 1, C.WHITE);
+  }
 
   // Hands: resting on the counter, or wringing when desperate
   if (desperate) {
@@ -216,6 +225,21 @@ export function drawMonger(s, t, { talking, mood, costume = null, dx = 0 }) {
     R(3, 14 + headY, 2, 2, C.YELLOW);
     R(-2, 19 + headY, 1, 1, C.WHITE);
     R(8, 20 + headY, 1, 1, C.WHITE);
+  } else if (costume === 'vintner') {
+    // a jaunty beret
+    R(-13, 22 + headY, 26, 3, C.RED);
+    R(-13, 24 + headY, 26, 1, C.BROWN);
+    R(-11, 18 + headY, 24, 5, C.RED);
+    R(-7, 16 + headY, 17, 3, C.RED);
+    R(-1, 14 + headY, 3, 2, C.RED);
+    R(-9, 19 + headY, 3, 1, C.PINK);
+  } else if (costume === 'baker') {
+    // a tall floury toque
+    R(-12, 21 + headY, 24, 4, C.WHITE);
+    R(-14, 14 + headY, 28, 7, C.WHITE);
+    R(-10, 11 + headY, 20, 4, C.WHITE);
+    for (const px of [-8, -2, 4, 10]) R(px, 15 + headY, 1, 6, C.LGREY);
+    R(-12, 24 + headY, 24, 1, C.LGREY);
   } else {
     R(-14, 22 + headY, 28, 3, C.YELLOW);
     R(-14, 24 + headY, 28, 1, C.ORANGE);
@@ -282,6 +306,9 @@ export function drawMonger(s, t, { talking, mood, costume = null, dx = 0 }) {
     R(-6, 43 + headY, 12, 3, C.WHITE);
     R(-4, 46, 8, 3, C.WHITE);
     R(-2, 49, 4, 2, C.WHITE);
+  } else if (costume === 'baker') {
+    // flour on the cheeks
+    for (const [fx, fy] of [[-9, 34], [-7, 35], [7, 34], [8, 36]]) R(fx, fy + headY, 1, 1, C.WHITE);
   }
 
   // Sweat drops and a fly for the truly desperate
