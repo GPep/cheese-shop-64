@@ -41,7 +41,7 @@ body {
   image-rendering: crisp-edges;
   image-rendering: pixelated;
   cursor: pointer;
-  touch-action: none; /* swipes steer the customer through the stockroom maze */
+  touch-action: none; /* touch-and-hold steers the customer through the stockroom maze */
 }
 
 /* The real input sits invisibly over the canvas entry row so mobile keyboards, IME and paste work natively. */

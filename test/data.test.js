@@ -7,6 +7,7 @@ import { Errand } from '../src/core/errand.js';
 import { mulberry32 } from '../src/core/rng.js';
 import { nodeReader } from '../tools/node-reader.mjs';
 import { validateShop, validateBundle } from '../tools/validate-data.mjs';
+import { groupTexts, OUT_CALLBACK_RE, WARN_THREAT_RE } from '../tools/validate-pethates.mjs';
 import { playMaze } from './fixtures.js';
 
 const index = await loadShopIndex(nodeReader());
@@ -32,6 +33,28 @@ function answerRiddle(game, bundle, { right = true } = {}) {
 function nextErrandItem(game, bundle) {
   const def = bundle.errands.find((e) => e.id === game.snapshot().errand.id);
   return def.items.find((i) => !game.errand.ids.has(i.id));
+}
+
+/** Plays the real shop (no bluffs, duels and the stockroom won) until the player is standing in the given errand's shop. */
+async function reachErrand(id, seed) {
+  const { bundle } = await validateShop('cheese-shop');
+  const noBluffs = { ...bundle, config: { ...bundle.config, bluff: { ...bundle.config.bluff, chance: 0 } } };
+  const game = new Game(noBluffs, { rng: mulberry32(seed) });
+  game.start();
+  for (let guard = 0; guard < 4000 && !(game.phase === 'errand' && game.errand.id === id); guard++) {
+    if (game.phase === 'roundWon') game.advance();
+    else if (game.phase === 'bonus') answerRiddle(game, bundle);
+    else if (game.phase === 'errand') game.submit(nextErrandItem(game, bundle).name);
+    else if (game.phase === 'errandWon') game.returnFromErrand();
+    else if (game.phase === 'maze') playMaze(game);
+    else if (game.phase === 'mazeWon') game.returnFromMaze();
+    else {
+      const asked = new Set(game.requested.map((r) => r.id));
+      game.submit(bundle.items.find((i) => !asked.has(i.id)).name);
+    }
+  }
+  assert.equal(game.errand?.id, id, `seed ${seed}: never reached the ${id} errand`);
+  return { game, bundle, def: bundle.errands.find((e) => e.id === id) };
 }
 
 test('data: the cheese shop ends with a kill screen after round 20 (160 cheeses)', async () => {
@@ -312,6 +335,90 @@ test('data: the vegan warning and invitation exist at every level of desperation
   }
 });
 
+test('data: the vegan joke pins up a "Fresh in:" board of real, rare cheeses beside the cage', async () => {
+  const { bundle } = await validateShop('cheese-shop');
+  const vegan = bundle.config.petHates.find((h) => h.id === 'vegan');
+  assert.equal(vegan.board.title, 'FRESH IN:');
+  const byId = new Map(bundle.items.map((i) => [i.id, i]));
+  for (const id of vegan.board.ids) {
+    assert.equal(byId.get(id)?.tier, 3, `${id} must be a real, rare cheese`);
+  }
+  for (const seed of [1, 2, 3]) {
+    const game = new Game(bundle, { rng: mulberry32(seed) });
+    game.start();
+    const first = game.submit('vegan cheese').events.filter((e) => e.type === 'say' && e.scene === 'cage1');
+    const { title, names } = first[0].board;
+    assert.equal(title, 'FRESH IN:');
+    assert.equal(names.length, vegan.board.count);
+    assert.equal(new Set(names).size, names.length);
+    for (const name of names) assert.ok(game.matcher.findExact(name)?.tier === 3, `"${name}" on the board is not a rare cheese`);
+    assert.ok(first.every((e) => e.board.names.join() === names.join()));
+    const second = game.submit('vegan cheese').events.filter((e) => e.type === 'say' && e.scene === 'cage2');
+    assert.ok(second.length >= 4 && second.every((e) => e.board.names.join() === names.join()), 'the same board hangs by the second cage, game-over line included');
+  }
+});
+
+test('data: the caged man points the player at the notice board', async () => {
+  const { bundle } = await validateShop('cheese-shop');
+  assert.ok(bundle.lines.veganCell1.some((t) => /notice board/i.test(t) && /Fresh in/.test(t)));
+  assert.ok(bundle.lines.veganCell2.some((t) => /Fresh in/.test(t)));
+});
+
+test('data: the first "cheesecake" gets a dessert-cheese rant, the second ends the game', async () => {
+  const { bundle } = await validateShop('cheese-shop');
+  const hate = bundle.config.petHates.find((h) => h.id === 'cheesecake');
+  assert.equal(hate.ending, 'ejected');
+  for (const word of ['Cheesecake', 'cheese cake', 'New York cheesecake', 'a slice of cheesecake please']) {
+    const game = new Game(bundle, { rng: mulberry32(4) });
+    game.start();
+    assert.equal(game.submit(word).events.find((e) => e.type === 'petHate')?.id, 'cheesecake', word);
+  }
+  for (const seed of [1, 2, 3]) {
+    const game = new Game(bundle, { rng: mulberry32(seed) });
+    game.start();
+    const first = game.submit('cheesecake');
+    const rant = first.events.filter((e) => e.type === 'say' && e.kind === 'cheesecake');
+    assert.ok(rant.length >= 6, `seed ${seed}: the rant has only ${rant.length} parts`);
+    assert.ok(rant.every((e) => e.who === 'monger' && e.scene === null && !('board' in e)));
+    assert.equal(first.state.phase, 'asking');
+    assert.equal(first.state.count, 0);
+    const second = game.submit('Cheesecake please');
+    assert.equal(second.state.phase, 'gameOver');
+    assert.equal(second.events.find((e) => e.type === 'gameOver').reason, 'ejected');
+    const out = second.events.find((e) => e.type === 'say' && e.kind === 'cheesecakeEject');
+    assert.match(out.text, /Cheesecake please/);
+  }
+});
+
+test('data: every level of the cheesecake rant names the same real cheeses, so the clues are always valid', async () => {
+  const { bundle } = await validateShop('cheese-shop');
+  const game = new Game(bundle, { rng: mulberry32(1) });
+  const named = {
+    Mascarpone: 'mascarpone', Ricotta: 'ricotta', 'Cream Cheese': 'cream-cheese', 'Creole Cream Cheese': 'creole-cream-cheese',
+    'Petit-Suisse': 'petit-suisse', Neufchatel: 'neufchatel', Brocciu: 'brocciu', Mizithra: 'mizithra', Chhena: 'chhena',
+    Wensleydale: 'wensleydale', Cheddar: 'cheddar', Stilton: 'stilton', Brunost: 'brunost', Roquefort: 'roquefort',
+  };
+  for (const [tier, rant] of Object.entries(bundle.lines.cheesecake)) {
+    const text = rant.join(' ');
+    for (const [spelling, id] of Object.entries(named)) {
+      assert.ok(text.includes(spelling), `tier ${tier} never mentions ${spelling}`);
+      assert.equal(game.matcher.findExact(spelling)?.id, id, `${spelling} is not the cheese ${id}`);
+    }
+  }
+});
+
+test('data: the cheesecake, blue and vegan jokes count their strikes separately', async () => {
+  const { bundle } = await validateShop('cheese-shop');
+  const game = new Game(bundle, { rng: mulberry32(2) });
+  game.start();
+  for (const word of ['cheesecake', 'blue cheese', 'vegan cheese']) {
+    const r = game.submit(word);
+    assert.equal(r.state.phase, 'asking', `one ${word} is only a warning`);
+    assert.equal(r.events.find((e) => e.type === 'petHate').strike, 1);
+  }
+  assert.equal(game.submit('vegan cheese').events.find((e) => e.type === 'gameOver').reason, 'caged');
+});
+
 test('data: no real cheese name or alias is mistaken for a pet-hate word', async () => {
   const { bundle } = await validateShop('cheese-shop');
   const game = new Game(bundle, { rng: mulberry32(5) });
@@ -359,7 +466,88 @@ test('data: validation rejects a broken pet-hate block', async () => {
   assert.match(errorsFor({ lines: withoutEject }), /refers to lines "petHateEject", which does not exist/);
   assert.match(errorsFor(withLines('petHate', 4, [...lines.petHate[4].slice(1), 'Nobody expects the dead parrot.'])), /banned phrase "dead parrot"/);
   assert.match(errorsFor({ lines: { ...lines, veganJoin: ['Behold the nudge.'] } }), /banned phrase "nudge"/);
+  assert.match(errorsFor(withHate({ words: ['blue', 'cheesecake'] })), /word "cheesecake" is also a word of "blue"/);
+
+  const withBoard = (change) => withHate({ board: { ...vegan.board, ...change } }, 'vegan');
+  assert.match(errorsFor(withBoard({ title: '' })), /board\.title must be drawable text/);
+  assert.match(errorsFor(withBoard({ title: 'A TITLE THAT IS FAR TOO LONG' })), /board\.title must be drawable text/);
+  assert.match(errorsFor(withBoard({ count: 0 })), /board\.count must be a whole number from 1 to 6/);
+  assert.match(errorsFor(withBoard({ count: 7 })), /board\.count must be a whole number from 1 to 6/);
+  assert.match(errorsFor(withBoard({ ids: [] })), /board\.ids must be a non-empty list/);
+  assert.match(errorsFor(withBoard({ ids: [...vegan.board.ids, vegan.board.ids[0]] })), /board\.ids contains duplicates/);
+  assert.match(errorsFor(withBoard({ ids: [...vegan.board.ids, 'no-such-cheese'] })), /"no-such-cheese" is not in the catalogue/);
+  assert.match(errorsFor(withBoard({ ids: [...vegan.board.ids, 'cheddar'] })), /"cheddar" is not a rare \(tier 3\) item/);
+  assert.match(errorsFor(withBoard({ ids: [...vegan.board.ids, 'vacherin-mont-d-or'] })), /"vacherin-mont-d-or" is too long for the board/);
+  assert.match(errorsFor(withBoard({ ids: vegan.board.ids.slice(0, 8) })), /needs 10\+ fitting items/);
+  assert.match(errorsFor(withHate({ board: 'a notice' }, 'vegan')), /board must be an object/);
 });
+
+test('data: no pet-hate warning hints at the second offence, and no ending recalls a warning that was never given', async () => {
+  const { bundle } = await validateShop('cheese-shop');
+  const hates = [bundle.config, ...bundle.errands].flatMap((scope) =>
+    (scope.petHates ?? []).map((hate) => ({ hate, lines: scope.lines ?? bundle.lines })),
+  );
+  assert.equal(hates.length, 7, 'three in the cheese shop, two in each errand');
+  for (const { hate, lines } of hates) {
+    for (const [script, re] of [['warn', WARN_THREAT_RE], ['out', OUT_CALLBACK_RE]]) {
+      for (const step of hate[script]) {
+        for (const text of groupTexts(lines[step.lines])) assert.doesNotMatch(text, re, `${hate.id} ${script}/${step.lines}: "${text}"`);
+      }
+    }
+  }
+});
+
+for (const [id, seed] of [['wine', 21], ['bread', 22]]) {
+  test(`data: the ${id} shop's rant gives the player real products as clues, then the second offence ends the game`, async () => {
+    const { game, def, bundle } = await reachErrand(id, seed);
+    const keeper = def.theme.keeper;
+    const rant = def.petHates.find((h) => h.ending === 'ejected');
+    const first = game.submit(rant.words[0]);
+    const spoken = first.events.filter((e) => e.type === 'say' && e.kind === rant.warn[0].lines);
+    assert.ok(spoken.length >= 5, `the rant has only ${spoken.length} parts`);
+    assert.ok(spoken.every((e) => e.who === 'foe' && e.title === keeper && e.scene === null && !('board' in e)));
+    assert.equal(first.state.phase, 'errand');
+    assert.equal(first.state.errand.count, 0, 'the offence does not use up a go');
+
+    const text = spoken.map((e) => e.text).join(' ');
+    const named = def.items.filter((item) => [item.name, ...(item.aliases ?? [])].some((label) => new RegExp(`\\b${label.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`, 'i').test(text)));
+    assert.ok(named.length >= 6, `the rant names only ${named.length} real ${id} products`);
+    assert.ok(game.petHateStrikes.get(rant.id) === 1 && game.petHateStrikes.size === 1);
+
+    const second = game.submit(rant.words[1] ?? rant.words[0]);
+    assert.equal(second.state.phase, 'gameOver');
+    assert.equal(second.events.find((e) => e.type === 'gameOver').reason, 'ejected');
+    const closer = second.events.filter((e) => e.type === 'say').at(-1);
+    assert.deepEqual([closer.kind, closer.who, closer.title], ['gameOver', 'foe', keeper], 'the keeper has the last word');
+    assert.doesNotMatch(closer.text, /Rindley/);
+    assert.ok(bundle.errands.find((e) => e.id === id).petHates.every((h) => h.subtitle.length <= 40));
+  });
+
+  test(`data: the ${id} shop's second exhibit pins up a board of its own rare products, then the player joins the first`, async () => {
+    const { game, def } = await reachErrand(id, seed + 10);
+    const scene = def.petHates.find((h) => h.ending === 'caged');
+    const asked = def.items.find((i) => i.tier === 3);
+    game.submit(asked.name);
+    const first = game.submit(scene.words[0]);
+    const inScene = first.events.filter((e) => e.type === 'say' && e.scene);
+    assert.ok(inScene.length >= 4, 'the first exhibit speaks');
+    assert.ok(inScene.every((e) => /1$/.test(e.scene) && e.board.title === scene.board.title && e.board.names.length === scene.board.count));
+    const names = inScene[0].board.names;
+    assert.equal(new Set(names).size, names.length);
+    const byName = new Map(def.items.map((i) => [i.name, i]));
+    for (const name of names) assert.equal(byName.get(name)?.tier, 3, `"${name}" on the board is not a rare ${id} product`);
+    assert.ok(!names.includes(asked.name), 'the board skips what has already been asked for');
+    assert.ok(inScene.some((e) => e.who === 'other'), 'the other exhibit talks');
+    assert.ok(inScene.every((e) => e.board.names.join() === names.join()));
+    assert.equal(first.state.phase, 'errand');
+
+    const second = game.submit(scene.words[0]);
+    assert.equal(second.events.find((e) => e.type === 'gameOver').reason, 'caged');
+    const after = second.events.filter((e) => e.type === 'say' && e.scene);
+    assert.ok(after.length >= 3 && after.every((e) => /2$/.test(e.scene) && e.board.names.join() === names.join()));
+    assert.deepEqual([after.at(-1).kind, after.at(-1).who, after.at(-1).title], ['gameOver', 'foe', def.theme.keeper]);
+  });
+}
 
 test('data: the duels, errands and stockroom trip fall every 3 rounds, so the special rounds are evenly spaced', async () => {
   const { bundle } = await validateShop('cheese-shop');
@@ -536,4 +724,26 @@ test('data: validation rejects broken errand data', async () => {
   assert.match(patch({ lines: { ...wine.lines, send: send.slice(0, 3) } }), /"send" has 3 entries \(need exactly 4\)/);
   assert.match(patch({ lines: { ...wine.lines, repeat: ['You asked for that already.', ...wine.lines.repeat.slice(1)] } }), /lacks \{item\}/);
   assert.match(patch({ lines: { ...wine.lines, ask: ['word '.repeat(20), ...wine.lines.ask.slice(1)] } }), /max 56/);
+
+  const hateIds = wine.petHates.map((h) => h.id);
+  const withHate = (id, change) => patch({ petHates: wine.petHates.map((h) => (h.id === id ? { ...h, ...change } : h)) });
+  const withLine = (key, text) => patch({ lines: { ...wine.lines, [key]: [text, ...wine.lines[key].slice(1)] } });
+  const [rant, scene] = hateIds;
+  assert.equal(hateIds.length, 2);
+  assert.match(withHate(rant, { words: ['wine'] }), /word "wine" is also a category word/);
+  assert.match(withHate(rant, { words: ['blue'] }), /word "blue" is also a forbidden word elsewhere/);
+  assert.match(withHate(rant, { words: [wine.petHates[1].words[0]] }), /is also a word of/);
+  assert.match(withHate(rant, { words: ['merlot'] }), /name\/alias of item/);
+  assert.match(withHate(rant, { id: 'blue' }), /id "blue" is used twice/);
+  assert.match(patch({ petHates: [wine.petHates[0], { ...wine.petHates[1], id: rant }] }), /is used twice/);
+  assert.match(withHate(scene, { warn: wine.petHates[1].warn.map((s, i) => (i === 2 ? { ...s, scene: 'nowhere' } : s)) }), /unknown scene "nowhere"/);
+  assert.match(withHate(scene, { board: { ...wine.petHates[1].board, ids: ['no-such-wine'] } }), /"no-such-wine" is not in the catalogue/);
+  assert.match(withHate(rant, { warn: [{ lines: 'noSuchLines' }] }), /refers to lines "noSuchLines"/);
+  assert.match(withLine('boxedWine', 'Next time, sir, I shall have to ask you to leave.'), /gives away or recalls a warning \(Next time\)/);
+  assert.match(withLine('boxedWine', 'Consider this a warning, sir.'), /gives away or recalls a warning \(warning\)/);
+  assert.match(withLine('boxedWineEject', 'I warned you, {input}, and that is that.'), /recalls a warning \(I warned\)/);
+  const { gameOver, ...noCloser } = wine.lines;
+  assert.ok(gameOver);
+  assert.match(patch({ lines: noCloser }), /"gameOver" is missing/);
+  assert.match(patch({ lines: { ...wine.lines, gameOver: wine.lines.gameOver.slice(0, 2) } }), /"gameOver" has 2 entries/);
 });

@@ -178,7 +178,7 @@
       "Italy. Gorgonzola comes as dolce, soft and sweet, and piccante, firm and sharp. They're the same cheese at different ages, like a vicar and the man he used to be.",
       "Denmark. Danablu is a cows'-milk answer to Roquefort, the cheese equivalent of a tribute band. Germany. Cambozola is Camembert and Gorgonzola, introduced at a party and unable to leave.",
       "Spain: Cabrales, aged in mountain caves in Asturias. Ireland: Cashel Blue, from Tipperary. America: Maytag, from Iowa, made by the washing-machine family. They had to put the mould somewhere.",
-      "That's the tour. I hope you're satisfied. Now name a different cheese. If you say 'blue cheese' again, you're out of this shop for good, and I'll have the door repainted."
+      "That's the tour. I hope you're satisfied. Now name a different cheese, one that isn't a colour."
     ],
     "2": [
       "Blue cheese. An entire colour, and you picked the one with the mould. Very well. I've saved this rant since the wallpaper last wept. Don't interrupt. The last person did, and I still have his hat.",
@@ -187,7 +187,7 @@
       "Italy. Gorgonzola, dolce or piccante. Sweet or sharp. Young or old. It's the only cheese that comes with a choice of regrets, and you made yours without reading the label.",
       "Denmark gave us Danablu, a cows'-milk copy of Roquefort. Germany gave us Cambozola, Camembert and Gorgonzola stitched together like a nervous patchwork. Both are blue. Both were somebody's idea.",
       "Spain: Cabrales, matured in caves in Asturias, where it hears things. Ireland: Cashel Blue, Tipperary. America: Maytag, Iowa, from the washing-machine family. The mould was rinsed and came back anyway.",
-      "That concludes the tour. Name a different cheese. And if you say 'blue cheese' a second time, I'll have you thrown out of the shop, and I won't even look up from the ledger."
+      "That concludes the tour. Name a different cheese. I'll be in the corner, wiping my glasses on the ledger."
     ],
     "3": [
       "Blue cheese. Of course. Everyone arrives at it eventually, like damp or a diagnosis. I've rehearsed this in the stockroom for years, with the lights off. Sit, and let me enjoy my one big moment.",
@@ -196,7 +196,7 @@
       "Italy. Gorgonzola dolce is soft and sweet. Piccante is firm and sharp. Every shop has both, the way every family has a sweet uncle and a sharp one, and nobody mentions the cellar.",
       "Danablu, Denmark's cows'-milk answer to Roquefort. Cambozola, Germany's marriage of Camembert and Gorgonzola, arranged by a committee. I've read the minutes. They're mostly apologies.",
       "Cabrales, from caves in Asturias. Cashel Blue, from Tipperary. Maytag, from Iowa, by the washing-machine family. Even the appliances are involved. Everything goes blue eventually. It starts with cheese.",
-      "I'm done. Name a different cheese. If you say 'blue cheese' again, you'll be removed from this shop, permanently, and I'll record it in my diary as the best day of the week."
+      "I'm done. Name a different cheese. I'll put today in my diary as the best day of the week, since someone finally let me finish."
     ],
     "4": [
       "Blue cheese. There it is. The mould that follows us all. I've waited decades to say this to an empty shop, and now I have an audience of one. You'll do. Hold still. It's long and it won't improve.",
@@ -205,33 +205,97 @@
       "Italy. Gorgonzola, dolce and piccante. The sweet one for the young and the sharp one for the old. Everyone starts sweet. It's the dark that does the rest.",
       "Danablu, which copies Roquefort using cows. Cambozola, which is two cheeses married off by someone who had given up. Neither is a person, but I've never needed them to be.",
       "Cabrales, in its caves in Asturias. Cashel Blue, in Tipperary. Maytag, in Iowa, from the washing-machine family, because even the stains have a brand. Everything blue is somewhere cold and dark, waiting. I take notes.",
-      "That's every blue I know, and I know them as a man knows his creditors. Name another cheese. Say 'blue cheese' again and you're out of this shop, out of this game, and out of my records. I won't look back."
+      "That's every blue I know, and I know them as a man knows his creditors. Name another cheese. I need to sit down, and the stool is on the other side of the shop."
     ]
   },
   "petHateEject": {
     "1": [
       "'{input}' AGAIN? That's it. Out. The door is behind you, and so is any hope of cheese.",
-      "I warned you. '{input}', a second time. You're out of this shop, with immediate effect and a small ceremony.",
+      "'{input}', a second time. I shouldn't have to explain this. You're out of this shop, with immediate effect and a small ceremony.",
       "No. Out. I explained it all very clearly, and you said '{input}' regardless. Goodbye.",
       "'{input}' twice. I have a policy, and the policy has a door. Please use it."
     ],
     "2": [
       "'{input}' a second time. I gave you the full lecture and you went straight back to the mould. Out.",
       "Out. You've said '{input}' twice, which is once more than my nerves allow and exactly once more than the sign.",
-      "I told you. '{input}' again, and the door gets you. It's already warm. Off you go.",
+      "'{input}' again, and the door gets you. It's already warm. Off you go.",
       "That's twice. '{input}'. The first time was a lesson. The second is a resignation, and I'll accept it on your behalf."
     ],
     "3": [
       "'{input}' again. I recited the whole map to you and you came back to the start, like a tourist in a fog. Out.",
       "Twice. '{input}'. You've been struck from the shop, the ledger and the guest book, in that order.",
-      "I said I'd throw you out, and I do keep promises, mostly the ones that hurt. Out.",
+      "I don't believe in warnings. I believe in doors. Out.",
       "'{input}' a second time. The door has stood open since your first, in anticipation. Don't make it wait."
     ],
     "4": [
       "'{input}' again. I gave you everything I had and you wore it like a coat. Out. Out. Out, before I remember what I'm for.",
       "Twice. '{input}'. There's no appeal, no ledger, no shop. Only a door and a draught, and the draught agrees with me.",
-      "You said it again. I warned you. I've warned so many people and they all say it again. Leave. Take the noise with you.",
+      "You said it again. They always say it again. I've watched so many people say it again. Leave. Take the noise with you.",
       "'{input}'. Again. Well. It's a relief, for one of us. Go. The door knows the way."
+    ]
+  },
+  "cheesecake": {
+    "1": [
+      "Cheesecake. In a cheese shop. I'll treat that as a geography lesson, since pudding is where cheese goes to be forgiven. Sit down. I'm not responsible for anything you remember.",
+      "Italy. Mascarpone, from Lombardy, is the cream in tiramisu, a pudding that is mostly cheese pretending to be coffee. Ricotta fills cannoli and cassata, two Sicilian desserts that wish to be left alone.",
+      "America. Cream Cheese is what New York cheesecake is made of, or it would just be a cake. Creole Cream Cheese, from New Orleans, is served with cream and sugar, like a pudding with ideas.",
+      "France. Petit-Suisse, eaten with sugar or fruit, comes from Normandy, which is nowhere near Switzerland. Neufchatel is often shaped like a heart, in case the shop felt too practical.",
+      "Corsica. Brocciu goes into fiadone, a lemon-scented pudding. Greece. Mizithra is eaten with honey. India. Chhena is the cheese inside rasgulla, a syrup sponge that has never asked to be called cake.",
+      "Britain. Wensleydale goes with fruit cake, Cheddar with apple pie, Stilton with port. France, naturally: Roquefort with Sauternes. Norway: Brunost on waffles. I'm not inventing this. I couldn't afford to.",
+      "That's the pudding aisle. Name a different cheese, preferably one that doesn't come with a spoon."
+    ],
+    "2": [
+      "Cheesecake. A cake, requested from a man who sells cheese. I admire the nerve, and I'll answer it the only way I can: with a long, bitter tour of pudding. Sit. Don't touch the scales.",
+      "Italy first. Mascarpone, from Lombardy, goes into tiramisu. Ricotta goes into cannoli and cassata, which are Sicilian and very proud. Italy puts cheese in pudding the way other countries put it in a will.",
+      "America. Cream Cheese is the whole structure of a New York cheesecake, like scaffolding that's been told it's a building. Creole Cream Cheese, New Orleans, comes with cream and sugar, like a polite trifle.",
+      "France. Petit-Suisse, a Norman cheese with a Swiss name, is eaten with sugar or fruit. Neufchatel, also Norman, often comes heart-shaped. The French will shape anything if you leave it unattended.",
+      "Corsica: Brocciu, in fiadone, with lemon. Greece: Mizithra, with honey. India: Chhena, soaked in syrup as rasgulla. Everywhere has a cheese pudding, and not one of them has ever been served to me.",
+      "Britain: Wensleydale with fruit cake, Cheddar with apple pie, Stilton with port. France: Roquefort with Sauternes, a sweet wine, so the cheese is dressed for dessert. Norway: Brunost, on waffles. Yes.",
+      "That is the whole pudding trolley. Name a different cheese, one that arrives without icing."
+    ],
+    "3": [
+      "Cheesecake. Of course. People always want the pudding and never the cheese, as if the cheese were a chore. I've kept this speech in a drawer since the Tuesday I lost my nerve. Sit and be educated.",
+      "Italy. Mascarpone goes in tiramisu. Ricotta goes in cannoli and cassata. Between them, three desserts and not one apology. I asked. I was given a leaflet about cream.",
+      "America. Cream Cheese, the soul of a New York cheesecake. Creole Cream Cheese, from New Orleans, with cream and sugar, the only cheese I know that arrives already dressed for church.",
+      "France. Petit-Suisse, Norman, sugared or fruited, named for a country it has never visited. Neufchatel, heart-shaped, as if it were trying to apologise. I've known cheeses with less to be sorry for.",
+      "Brocciu, Corsican, in fiadone with lemon. Mizithra, Greek, with honey. Chhena, Indian, the heart of rasgulla. Three cheeses in three dresses, and all of them better dressed than I am.",
+      "Wensleydale with fruit cake. Cheddar with apple pie. Stilton with port. Roquefort with Sauternes. Brunost on waffles. It's all in books, and I've read every one, in the shop, after closing, alone.",
+      "That's the lot. Name a different cheese. I'll write this in the diary as the second-best thing to happen this week."
+    ],
+    "4": [
+      "Cheesecake. There it is. The cake that wears a cheese like a disguise. I've waited years to say this to an empty shop, and you'll do. Hold still. It's long and it doesn't end well.",
+      "Italy. Mascarpone, in tiramisu, which means 'pick me up', and I could use one. Ricotta, in cannoli and cassata, Sicilian, sweet, and entirely unaware of how tired I am.",
+      "America. Cream Cheese, holding a New York cheesecake together like a man holding a family together. Creole Cream Cheese, New Orleans, with cream and sugar, served cold, like most of my feelings.",
+      "France. Petit-Suisse, Norman, eaten with sugar or fruit, and never once to Switzerland. Neufchatel, heart-shaped, which is the closest this shop has come to romance, and it was here before me.",
+      "Brocciu, Corsica, in fiadone. Mizithra, Greece, with honey. Chhena, India, in rasgulla. Three countries, three puddings, one cheese each, and I wasn't invited to any of them. I checked.",
+      "Wensleydale on fruit cake. Cheddar on apple pie. Stilton beside port. Roquefort beside Sauternes. Brunost on waffles. Every one is real, and I know them as a man knows the pub he can't leave.",
+      "That's every pudding cheese I can say without weeping. Name another cheese. I'll add this to the diary. It's a short diary, and it's mostly this."
+    ]
+  },
+  "cheesecakeEject": {
+    "1": [
+      "'{input}' AGAIN? Pudding is closed. So is the shop, to you. Out. The door is behind you, next to the custard I don't have.",
+      "'{input}', a second time. You're out, with a small ceremony and no dessert.",
+      "No. Out. I gave you a whole pudding trolley of cheese and you asked for '{input}' regardless. Goodbye.",
+      "'{input}' twice. My policy is that the second time, the door gets involved. Please use it. There are no afters."
+    ],
+    "2": [
+      "'{input}' a second time. I gave you an entire lecture on pudding cheeses and you went straight back for the cake. Out.",
+      "Out. You've said '{input}' twice, which is once more than my nerves allow and exactly once more than the sign.",
+      "'{input}' again, and the door gets you. It's already warm, and it smells faintly of icing. Off you go.",
+      "'{input}' twice. The first time was a request. The second is a resignation, and I'll accept it on your behalf."
+    ],
+    "3": [
+      "'{input}' again. I recited every pudding cheese I know and you came back for the cake, like a wasp. Out.",
+      "Twice. '{input}'. You've been struck from the shop, the ledger and the dessert menu, which was only ever a threat.",
+      "I never warn anyone. Warnings are how people prepare. Out. Take your spoon with you.",
+      "'{input}' a second time. The door has been open since your first, hoping. Don't make it wait. It sulks."
+    ],
+    "4": [
+      "'{input}' again. I handed you every cheese I had and you wanted sponge. Out. Out. Out, before I remember what the sponge was for.",
+      "Twice. '{input}'. There's no appeal, no ledger, no pudding. Only a door and a draught, and the draught agrees with me.",
+      "You said it again. So many people want the cake. Leave. Take the crumbs with you.",
+      "'{input}'. Again. Well. It's a relief, for one of us. Go. Mind the step. It isn't a dessert, but it has caught people out."
     ]
   },
   "veganStage": [
@@ -248,33 +312,34 @@
     "Hello. Don't get up. Actually, you can't. I'm the last person who asked for vegan cheese. I've been in here since before it was fashionable.",
     "It was a perfectly civil request. I even brought a tote bag. He looked at the bag, then at me, then at the cage, and it was all very quick.",
     "He says it's an installation. I say it's a cage. We've agreed to differ, and the difference is that I'm the one on the inside.",
+    "See the notice board? 'Fresh in'. Every cheese on it is real, and rare, and he pins up a new list whenever he's cross, which is daily. I read it for company. It's the only thing in here that doesn't judge my tote bag.",
     "Dinner is one cracker, at noon. I asked what's in it and he said 'wheat, and your decisions'. Please, name a real cheese. Any cheese. Please."
   ],
   "veganAfter": {
     "1": [
-      "Now. Name a cheese. A real one, with a cow somewhere in its history. Say 'vegan cheese' again, and he gets a flatmate.",
-      "So. Another cheese, please, one that has at least met an udder. Say 'vegan cheese' again, and I've a second cage. It's a matching set.",
-      "That's the demonstration over. Name a cheese. And if 'vegan cheese' passes your lips once more, I'll find the other cage a tenant."
+      "Now. Name a cheese. A real one, with a cow somewhere in its history.",
+      "So. Another cheese, please, one that has at least met an udder.",
+      "That's the demonstration over. Name a cheese. One that has been near a field, ideally."
     ],
     "2": [
-      "Go on, then. A cheese, from an animal with a name and a grievance. Say 'vegan cheese' a second time, and the cage gets a roommate and I get a quieter shop.",
-      "Name a cheese. A proper one, with a farmer and a regret. Say 'vegan cheese' again and you'll join the exhibit, with your hair in a bun of my choosing.",
-      "I hope that has clarified matters. Another cheese, please. Say 'vegan cheese' again and he gets company, and you get straw."
+      "Go on, then. A cheese, from an animal with a name and a grievance.",
+      "Name a cheese. A proper one, with a farmer and a regret.",
+      "I hope that has clarified matters. Another cheese, please. A real one, with a pasture and a temper."
     ],
     "3": [
-      "Now name a cheese, a real one, and mind your tongue. He's been in there for years, and the straw is all he has left to believe in.",
-      "Another cheese, please. Say 'vegan cheese' again and the second cage is yours. I ordered it the moment you walked in. I'm very good at this.",
-      "Name a cheese. Choose well. A second 'vegan cheese' makes you his flatmate, and I'll chalk your name on the door, which he'll find reassuring."
+      "Now name a cheese, a real one. He's been in there for years, and the straw is all he has left to believe in.",
+      "Another cheese, please. A real one, with a rind and a past. I don't ask much. I ask only for what exists.",
+      "Name a cheese. Choose well. I'll chalk it on the door, which he'll find reassuring."
     ],
     "4": [
-      "Name a cheese. Go on. Say 'vegan cheese' again and you'll join him in the straw, and I'll feed you both the same cracker, once a day, at the wrong time.",
-      "That's him. That's what remains. Now a cheese, please, one with a pulse in its past. Say 'vegan cheese' again and I'll have a pair, and a pair is so much tidier.",
-      "Another cheese, please. The cage has had a spare half for years, and I've begun to take it personally. Say the word again and we'll both be relieved."
+      "Name a cheese. Go on. Something that has met a field. I'll make a note of it, and keep the note in a drawer, at the wrong time.",
+      "That's him. That's what remains. Now a cheese, please, one with a pulse in its past.",
+      "Another cheese, please. Anything with a field in it. I've stopped expecting miracles, but I do still expect a cow."
     ]
   },
   "veganInvite": {
     "1": [
-      "'{input}' again. I did say. Do step into the cage. Mind the straw, he's very particular about it.",
+      "'{input}' again. Do step into the cage. Mind the straw, he's very particular about it.",
       "A second time. '{input}'. I can't say I'm surprised, only disappointed, mainly about the paperwork. In you go.",
       "'{input}'. Again. How tiresome. The cage has a vacancy, and I'm told you're exactly the right sort of person for it."
     ],
@@ -286,7 +351,7 @@
     "3": [
       "'{input}' again. I shall record it as an act of faith. In you go. The previous tenant has the best corner, which is also the only one.",
       "Twice. '{input}'. I explained, I demonstrated, I even pointed. Some people need to be shown twice. You're about to be shown the inside of a cage.",
-      "I did say to ask him. You asked me instead, which was a mistake, and I've written it in the ledger, next to the last one."
+      "You were meant to ask him. You asked me instead, which was a mistake, and I've written it in the ledger, next to the last one."
     ],
     "4": [
       "'{input}'. Again. How lovely. How final. I've been saving the other cage, and now it has a face. In you go, and don't touch the bars. They're all I have.",
@@ -301,6 +366,7 @@
     "Oh. Hello. Welcome. I'd say you'll get used to it, but I think you just get quieter.",
     "Don't touch the bun. They tie one on everybody, and so tightly you'll look surprised for a week. I've looked surprised since 2019. I've stopped checking whether I am.",
     "The straw is hand-raked and small-batch. I wanted to complain about the damp, but it's artisanal now, so the damp is a feature. I've been in here so long I've started to agree.",
+    "The 'Fresh in' board is the only reading in here. Every cheese on it is real and rare, and I know them by heart now. You may find that useful, in a different life, with a different shopkeeper.",
     "At least there are two of us now. We can finally start a podcast. Nobody will listen, but that has never stopped us."
   ],
   "repeat": {

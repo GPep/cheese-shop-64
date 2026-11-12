@@ -9,8 +9,8 @@
     "label": "STOCKROOM",
     "scene": "stockroom"
   },
-  "maze": { "cols": 20, "rows": 12, "gaps": 2, "blockers": 2, "tries": 40 },
-  "run": { "lives": 3, "mice": 3, "playerMs": 130, "miceMs": 200, "graceMs": 1100, "spawnDistance": 12 },
+  "maze": { "cols": 20, "rows": 12, "gaps": 2, "blockers": 2, "tunnels": 2, "doors": 2, "tries": 40 },
+  "run": { "lives": 4, "mice": 2, "playerMs": 110, "miceMs": 260, "graceMs": 1100, "spawnDistance": 12 },
   "prize": {
     "ids": [
       "castelmagno", "livarot", "banon", "bitto", "stichelton", "kopanisti", "bryndza", "olomoucke-tvarozky",
@@ -31,9 +31,9 @@
       "The stockroom smells of cardboard, brine and old ambition. Nested corridors wind inward towards a glow that is either a cheese or a fire exit."
     ],
     "intro": [
-      "THE RULES: steer with the arrow keys or WASD, or tap where you want to go. Eat the crumbs for points. Reach the chamber in the middle and the cheese is yours.",
-      "Three mice patrol these passages and none of them can be reasoned with. Each bite costs a life, and a life is worth rather more than a crumb.",
-      "Nothing moves until you do. Press a direction when you are ready."
+      "THE RULES: hold an arrow key or WASD to walk and let go to stop. On a phone, touch and hold where you want to go. Eat crumbs for points. Reach the middle and the cheese is yours.",
+      "Two mice patrol these passages. Each bite costs a life. The glowing doors at dead ends and the gaps in the outer walls whisk you across the maze to their twin. The mice cannot follow.",
+      "Nothing moves until you do. Hold a direction when you are ready."
     ],
     "caught": [
       "A mouse has tasted you. It was fine.",
@@ -53,7 +53,7 @@
     ],
     "lose": [
       "The mice have you, and are not unkind about it. They carry you gently to the door and out through the shop, past Mr Rindley, who does not look up.",
-      "It was the third bite that did it. The mice form a tidy queue, lift you between them and post you out of the stockroom like a large, damp parcel.",
+      "It was the last bite that did it. The mice form a tidy queue, lift you between them and post you out of the stockroom like a large, damp parcel.",
       "It turns out mice can pass a person hand to hand along a whole maze, like a bucket at a fire. You are put out through the shop door. It shuts."
     ],
     "back": [

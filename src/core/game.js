@@ -6,6 +6,7 @@ import { BonusDirector, CHOICE_LETTERS } from './bonus.js';
 import { ErrandDirector } from './errand.js';
 import { MazeDirector } from './maze-trip.js';
 import { pickRarePrize } from './bonus.js';
+import { pickBoard } from './board.js';
 import { LinePicker } from './lines.js';
 import { requiredForRound, raiseTierAt } from './rounds.js';
 import { scoreRoundComplete, scoreBluffWin, scoreBonusWin, scoreErrandWin, scoreMazeWin, scoreCrumbs } from './scoring.js';
@@ -75,6 +76,7 @@ export class Game {
     this.requestedIds = new Set();
     this.basket = [];
     this.petHateStrikes = new Map();
+    this.petHateBoards = new Map(); // hate id -> the notice board pinned up for this game, so every showing agrees
     this.phase = Phase.ASKING;
     this.pendingItem = null;
     this.pendingOffer = null;
@@ -258,22 +260,46 @@ export class Game {
    * A forbidden word. The first offence plays the hate's `warn` script and counts nothing; the second, anywhere
    * in the playthrough, plays its `out` script and ends the game with the hate's `ending`.
    * A script is a list of steps: { lines, who?, title?, pick?: 'one'|'all', scene?, cue? }.
+   * A hate with a `board` also hands its story picture a notice board ({ title, names }) to draw beside the action.
+   * An errand's hates work the same way, with the errand's own lines, catalogue and keeper (`who: "monger"` there
+   * means the keeper of the shop the player is standing in).
    */
-  #petHate(hate, echo) {
+  #petHate(hate, echo, errand = null) {
     const strikes = (this.petHateStrikes.get(hate.id) ?? 0) + 1;
     this.petHateStrikes.set(hate.id, strikes);
     const fatal = strikes >= 2;
     const events = [{ type: 'petHate', id: hate.id, strike: fatal ? 2 : 1, mood: hate.mood ?? null }];
+    const board = this.#boardFor(hate, errand);
+    const lines = errand ? errand.lines : this.lines;
     let scene = null;
     for (const step of fatal ? hate.out : hate.warn) {
       scene = step.scene ?? null;
-      const texts = step.pick === 'one' ? [this.lines.line(step.lines, { input: echo }, this.level)] : this.lines.sequence(step.lines, { input: echo }, this.level);
+      const texts = step.pick === 'one' ? [lines.line(step.lines, { input: echo }, this.level)] : lines.sequence(step.lines, { input: echo }, this.level);
+      const keeper = errand && (step.who ?? 'monger') === 'monger';
       for (const text of texts.filter(Boolean)) {
-        events.push({ type: 'say', who: step.who ?? 'monger', title: step.title ?? null, kind: step.lines, text, scene, cue: step.cue ?? null });
+        events.push({
+          type: 'say',
+          who: keeper ? 'foe' : (step.who ?? 'monger'),
+          title: keeper ? errand.theme.keeper : (step.title ?? null),
+          kind: step.lines,
+          text,
+          scene,
+          cue: step.cue ?? null,
+          ...(board && scene ? { board } : {}),
+        });
       }
     }
-    if (fatal) return [...events, ...this.#finish(hate.ending, scene)];
-    return [...events, this.#askPrompt()];
+    if (fatal) return [...events, ...this.#finish(hate.ending, scene, board, errand)];
+    return [...events, errand ? this.#errandAskPrompt() : this.#askPrompt()];
+  }
+
+  #boardFor(hate, errand = null) {
+    if (!hate.board) return null;
+    if (!this.petHateBoards.has(hate.id)) {
+      const [items, requestedIds] = errand ? [errand.def.items, errand.ids] : [this.bundle.items, this.requestedIds];
+      this.petHateBoards.set(hate.id, pickBoard(this.rng, hate.board, items, requestedIds));
+    }
+    return this.petHateBoards.get(hate.id);
   }
 
   #handleConfirm(raw) {
@@ -558,6 +584,8 @@ export class Game {
       }
       case MatchStatus.CATEGORY:
         return [this.#errandSay('category', { input: echo, examples: errand.suggest() }), this.#errandAskPrompt()];
+      case MatchStatus.PET_HATE:
+        return this.#petHate(errand.petHates.get(m.id), echo, errand);
       case MatchStatus.REPEAT:
         return [this.#errandSay('repeat', { item: m.item.name }), this.#errandAskPrompt()];
       case MatchStatus.CONFIRM:
@@ -623,14 +651,24 @@ export class Game {
     ];
   }
 
-  /** Steer the customer (a Dir value). The maze waits for the first steer before anything moves. */
-  steerMaze(dir) {
-    if (this.phase === Phase.MAZE) this.mazeRun?.steer(dir);
+  /** A direction is pressed (a Dir value). The maze waits for the first press before anything moves. */
+  holdMaze(dir) {
+    if (this.phase === Phase.MAZE) this.mazeRun?.hold(dir);
+  }
+
+  /** A direction is let go; the customer stops unless another one is still held. */
+  releaseMaze(dir) {
+    this.mazeRun?.release(dir);
+  }
+
+  /** Lets go of every direction (the game was paused or lost focus). */
+  releaseMazeAll() {
+    this.mazeRun?.releaseAll();
   }
 
   /**
-   * Advance the maze by `ms`. The events are `mazeCrumb` and `mazeCaught` as they happen and, once the run ends,
-   * the closing script: `mazeEnd`, the narrator, the prize and `prompt('return')` for a win, or game over for a loss.
+   * Advance the maze by `ms`. The events are `mazeCrumb`, `mazeWarp` and `mazeCaught` as they happen and, once the run
+   * ends, the closing script: `mazeEnd`, the narrator, the prize and `prompt('return')` for a win, or game over for a loss.
    */
   tickMaze(ms) {
     if (this.phase !== Phase.MAZE || !this.mazeRun) return this.#result([]);
@@ -638,6 +676,7 @@ export class Game {
     const events = [];
     for (const e of run.update(ms)) {
       if (e.type === 'crumb') events.push({ type: 'mazeCrumb', eaten: e.eaten });
+      if (e.type === 'warp') events.push({ type: 'mazeWarp', kind: e.kind, id: e.id, from: e.from, to: e.to });
       if (e.type === 'caught') {
         events.push({ type: 'mazeCaught', lives: e.lives, mouse: e.mouse, text: this.maze.lines.line('caught', { lives: e.lives }, this.level) });
       }
@@ -739,18 +778,26 @@ export class Game {
     ];
   }
 
-  /** `scene` keeps the closing line inside a vignette (such as the cage) when the game ends there. */
-  #finish(reason, scene = null) {
+  /**
+   * `scene` keeps the closing line inside a vignette (such as the cage) when the game ends there, `board` and all.
+   * `speaker` is the errand whose keeper has the last word, when the game ends inside one.
+   */
+  #finish(reason, scene = null, board = null, speaker = null) {
     this.phase = Phase.GAME_OVER;
-    this.errand = null;
+    // the errand stays on the books while its keeper has the last word, so the side panel still shows the run
+    if (!speaker) this.errand = null;
     this.maze = null;
     this.mazeRun = null;
     this.fight = null;
     this.pendingItem = null;
     this.pendingOffer = null;
+    const vars = { score: this.score, rounds: this.roundsCleared };
+    const closing = speaker?.def.lines?.gameOver
+      ? { type: 'say', who: 'foe', title: speaker.theme.keeper, kind: 'gameOver', text: speaker.lines.line('gameOver', vars, this.level) }
+      : this.#say('gameOver', vars);
     return [
       { type: 'gameOver', reason, score: this.score, roundsCleared: this.roundsCleared, named: this.requested.length, bought: this.basket.length },
-      { ...this.#say('gameOver', { score: this.score, rounds: this.roundsCleared }), scene },
+      { ...closing, scene, ...(board && scene ? { board } : {}) },
       this.#prompt('gameOver'),
     ];
   }

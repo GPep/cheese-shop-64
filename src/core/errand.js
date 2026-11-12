@@ -9,7 +9,7 @@ export const DEFAULT_ERRAND_REQUIRED = 5;
 
 export class Errand {
   /**
-   * @param {object} def one errand file: { id, afterRound, required, theme, categories, examples, items, excuses, lines }
+   * @param {object} def one errand file: { id, afterRound, required, theme, categories, examples, petHates, items, excuses, lines }
    * @param {() => number} rng
    * @param {{itemSpecificChance?: number}} options
    */
@@ -19,7 +19,8 @@ export class Errand {
     this.afterRound = def.afterRound;
     this.required = def.required ?? DEFAULT_ERRAND_REQUIRED;
     this.theme = def.theme;
-    this.matcher = new Matcher(def.items, def.categories ?? [], []);
+    this.petHates = new Map((def.petHates ?? []).map((h) => [h.id, h]));
+    this.matcher = new Matcher(def.items, def.categories ?? [], [...this.petHates.values()]);
     this.excuses = new ExcusePicker(def.excuses ?? [], null, rng, options);
     this.lines = new LinePicker(def.lines ?? {}, rng);
     this.reset();

@@ -1,6 +1,7 @@
-// The caged hipster(s) of the "vegan cheese" joke: a 312x100 cellar vignette drawn with palette rectangles.
-// Static layers (wall, back bars, front bars, straw) are rendered once; the men are redrawn each frame so they
-// can sway, blink, cry and talk. Everything touching the DOM is lazy, so Node can import this file.
+// The caged hipster(s) of the "vegan cheese" joke: a 312x100 cellar vignette drawn with palette rectangles, the cage on
+// the left and Mr Rindley's "Fresh in" notice board on the right.
+// Static layers (wall, back bars, front bars, straw, the board) are rendered once; the men are redrawn each frame so
+// they can sway, blink, cry and talk. Everything touching the DOM is lazy, so Node can import this file.
 import { C } from '../render/palette.js';
 import { Screen } from '../render/screen.js';
 
@@ -9,8 +10,10 @@ export const VIGNETTE_H = 100;
 
 const FLOOR = 84; // where the men's boots end
 const MAN_H = 72;
-const CAGE = { left: 56, right: 256, top: 4, bottom: 88 };
+const CAGE = { left: 3, right: 143, top: 4, bottom: 88 };
+const BOARD = { x: 162, y: 2, w: 148, h: 86 };
 const SLIDE_MS = 700;
+const SLIDE_PX = 70;
 
 /** The original man, after the photo: blond-brown waves, ginger beard, brown beanie, red/navy plaid, black straps. */
 const ORIGINAL = {
@@ -28,7 +31,7 @@ const ORIGINAL = {
 };
 
 /** The player's hipster: the same species, a different specimen (man bun instead of a beanie, shaved sides). */
-const PLAYER = {
+export const PLAYER = {
   bun: true,
   hair: C.BROWN,
   hairLight: C.ORANGE,
@@ -41,11 +44,11 @@ const PLAYER = {
   tote: true,
 };
 
-function canvasScreen(w, h) {
+export function canvasScreen(w, h) {
   return new Screen(document.createElement('canvas'), w, h);
 }
 
-const clamp01 = (v) => Math.min(1, Math.max(0, v));
+export const clamp01 = (v) => Math.min(1, Math.max(0, v));
 
 /**
  * One unhappy hipster, `top` being the top of his beanie (or bun) and `cx` his centre line.
@@ -202,7 +205,7 @@ export function drawHipster(s, cx, top, look, { t, talking = false, phase = 0 })
   }
 }
 
-function drawTorch(s, x, y, t) {
+export function drawTorch(s, x, y, t) {
   const f = Math.floor(t / 90 + x) % 3;
   s.rect(x - 1, y, 3, 12, C.BROWN);
   s.rect(x - 4, y - 2, 9, 3, C.MGREY);
@@ -211,7 +214,7 @@ function drawTorch(s, x, y, t) {
   if (f === 2) s.rect(x + 1, y - 13, 1, 2, C.RED);
 }
 
-function drawWall(s) {
+export function drawWall(s) {
   s.rect(0, 0, VIGNETTE_W, VIGNETTE_H, C.BLACK);
   const bw = 20;
   const bh = 8;
@@ -253,15 +256,44 @@ function drawPlaque(s, text) {
   s.text(text, x + 4, 91, C.YELLOW);
 }
 
+/** A cork board with one sheet of paper pinned to it: a red title, then one cheese per row. */
+function drawBoard(s, { title, names }) {
+  const { x, y, w, h } = BOARD;
+  s.rect(x, y, w, h, C.BROWN);
+  s.rect(x, y, w, 1, C.ORANGE);
+  s.rect(x, y + h - 1, w, 1, C.BLACK);
+  s.rect(x + 3, y + 3, w - 6, h - 6, C.ORANGE);
+  for (let i = 0; i < 70; i++) {
+    s.rect(x + 4 + ((i * 37) % (w - 8)), y + 4 + ((i * 23) % (h - 8)), 1, 1, i % 2 ? C.BROWN : C.YELLOW);
+  }
+  const px = x + 7;
+  const py = y + 6;
+  const pw = w - 14;
+  const ph = h - 12;
+  s.rect(px + 2, py + 2, pw, ph, C.BROWN);
+  s.rect(px, py, pw, ph, C.LGREY);
+  s.textCentered(title, px + pw / 2, py + 2, C.RED);
+  s.rect(px + 6, py + 11, pw - 12, 1, C.RED);
+  names.forEach((name, i) => {
+    s.rect(px + 5, py + 18 + i * 10, 2, 2, C.DGREY);
+    s.text(name, px + 11, py + 15 + i * 10, C.BLACK);
+  });
+  for (const pinX of [px + 3, px + pw - 6]) {
+    s.rect(pinX, py + 3, 3, 3, C.RED);
+    s.rect(pinX, py + 3, 1, 1, C.PINK);
+  }
+}
+
 /**
  * @param {'one'|'two'} kind one man (the original) or two (he has company now)
  */
 export function createCage(kind) {
   const two = kind === 'two';
-  const menX = two ? { first: 118, second: 194 } : { first: 156 };
-  const frontBars = two ? [84, 140, 172, 228] : [84, 112, 140, 168, 196, 224];
+  const menX = two ? { first: 43, second: 103 } : { first: 73 };
+  const frontBars = two ? [14, 63, 81, 132] : [14, 38, 60, 86, 110, 134];
   let layers = null;
   let dyn = null;
+  let boardLayer = null;
 
   const build = () => {
     const bg = canvasScreen(VIGNETTE_W, VIGNETTE_H);
@@ -283,7 +315,7 @@ export function createCage(kind) {
     for (const x of frontBars) bar(fg, x, CAGE.top + 4, CAGE.bottom - 2, 3);
     fg.rect(CAGE.left, 68, CAGE.right - CAGE.left, 2, C.MGREY);
     fg.rect(CAGE.left, 68, CAGE.right - CAGE.left, 1, C.LGREY);
-    const lockX = two ? 150 : 165;
+    const lockX = two ? 69 : 82;
     fg.rect(lockX, 70, 8, 7, C.YELLOW);
     fg.rect(lockX, 76, 8, 1, C.ORANGE);
     fg.rect(lockX + 3, 72, 2, 3, C.BLACK);
@@ -306,24 +338,32 @@ export function createCage(kind) {
      * @param {Screen} screen target
      * @param {number} x left edge on the target
      * @param {number} y top edge on the target
-     * @param {{t:number, age?:number, talking?:boolean}} state age is ms since the view appeared
+     * @param {{t:number, age?:number, talking?:boolean, board?:{title:string, names:string[]}|null}} state age is ms
+     *   since the view appeared; board is what to pin on the notice board
      */
     draw(screen, x, y, state) {
       if (!layers) build();
-      const { t, talking = false, age = Infinity } = state;
+      const { t, talking = false, age = Infinity, board = null } = state;
+      const shown = board ?? { title: 'NOTICES', names: [] };
+      const key = `${shown.title}|${shown.names.join('|')}`;
+      if (boardLayer?.key !== key) {
+        const layer = canvasScreen(VIGNETTE_W, VIGNETTE_H);
+        drawBoard(layer, shown);
+        boardLayer = { key, canvas: layer.canvas };
+      }
       const top = FLOOR - MAN_H;
       dyn.ctx.clearRect(0, 0, VIGNETTE_W, VIGNETTE_H);
-      drawTorch(dyn, 26, 34, t);
-      drawTorch(dyn, 286, 34, t);
+      drawTorch(dyn, 155, 34, t);
       drawHipster(dyn, menX.first, top, ORIGINAL, { t, talking, phase: 0 });
       if (two) {
         const slide = Number.isFinite(age) ? 1 - clamp01(age / SLIDE_MS) : 0;
-        const eased = slide * slide * 96;
+        const eased = slide * slide * SLIDE_PX;
         dyn.clipped(CAGE.left + 2, CAGE.top, CAGE.right - CAGE.left - 2, CAGE.bottom - CAGE.top, () => {
           drawHipster(dyn, menX.second + Math.round(eased), top, PLAYER, { t, talking: false, phase: 2.1 });
         });
       }
       screen.blit(layers.bg, x, y);
+      screen.blit(boardLayer.canvas, x, y);
       screen.blit(dyn.canvas, x, y);
       screen.blit(layers.fg, x, y);
     },

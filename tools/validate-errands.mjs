@@ -3,6 +3,7 @@
 import { Matcher } from '../src/core/matcher.js';
 import { normalise } from '../src/core/text.js';
 import { wrapText } from '../src/render/screen.js';
+import { validatePetHates } from './validate-pethates.mjs';
 
 const ID_RE = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 const ASCII_RE = /^[\x20-\x7e]*$/;
@@ -32,6 +33,8 @@ export const ERRAND_LINE_RULES = {
   welcome: { vars: ['item'], min: 4, mustHave: ['item'] },
 };
 export const ERRAND_SOLD_MIN = 4;
+// The keeper's last word when a pet hate ends the game here (required only by an errand that has pet hates).
+export const ERRAND_CLOSER_RULE = { vars: ['score', 'rounds'], min: 3 };
 
 const THEME_FIELDS = [
   ['name', 40],
@@ -52,7 +55,8 @@ function jaccard(a, b) {
 
 /**
  * @param {object} def one parsed errand file
- * @param {{cheeseIds: Set<string>, cheeseMatcher: Matcher, mainExcuses?: object[], banned?: string[], killRound?: number}} ctx
+ * @param {{cheeseIds: Set<string>, cheeseMatcher: Matcher, mainExcuses?: object[], banned?: string[], killRound?: number, petHateIds?: Set<string>}} ctx
+ *   `petHateIds`: the pet-hate ids already taken elsewhere in the game (the strikes are kept by id); this errand's are added
  * @returns {{errors:string[], warnings:string[], stats:object}}
  */
 export function validateErrand(def, ctx) {
@@ -61,7 +65,7 @@ export function validateErrand(def, ctx) {
   const at = `errand ${def?.id ?? '?'}`;
   const err = (m) => errors.push(`${at}: ${m}`);
   const warn = (m) => warnings.push(`${at}: ${m}`);
-  const { cheeseIds = new Set(), cheeseMatcher = null, mainExcuses = [], banned = [], killRound } = ctx ?? {};
+  const { cheeseIds = new Set(), cheeseMatcher = null, mainExcuses = [], banned = [], killRound, petHateIds = new Set() } = ctx ?? {};
 
   if (!ID_RE.test(def?.id ?? '')) err(`bad id "${def?.id}"`);
   if (!Number.isInteger(def.afterRound) || def.afterRound < 1) err(`afterRound must be a positive whole number (is ${def.afterRound})`);
@@ -197,7 +201,8 @@ export function validateErrand(def, ctx) {
         .replace(/\{input\}/g, 'X'.repeat(24))
         .replace(/\{(item|suggestion)\}/g, longestItem)
         .replace(/\{examples\}/g, () => longest3.join(', ').replace(/, ([^,]*)$/, ' or $1'))
-        .replace(/\{points\}/g, '99999');
+        .replace(/\{points\}/g, '99999')
+        .replace(/\{(score|rounds)\}/g, '99999');
       const rows = wrapText(worst, DIALOGUE_COLS).length;
       if (rows > DIALOGUE_ROWS) err(`lines: "${name}" entry needs ${rows} rows (the box holds ${DIALOGUE_ROWS}): "${text.slice(0, 40)}..."`);
     }
@@ -209,6 +214,24 @@ export function validateErrand(def, ctx) {
   }
   for (const text of lines.confirm ?? []) {
     if (!/\b(y|yes)\b/i.test(text) || !/\b(n|no)\b/i.test(text)) warn(`lines: confirm should ask for Y or N: "${text}"`);
+  }
+
+  // ---- pet hates (optional: forbidden words with a scripted warning, then a scripted ending, as in the cheese shop)
+  const petHateCount = Array.isArray(def.petHates) ? def.petHates.length : 0;
+  if (def.petHates !== undefined) {
+    validatePetHates({
+      hates: def.petHates,
+      scope: 'petHates',
+      lines,
+      matcher,
+      items,
+      err,
+      ids: petHateIds,
+      noCategories: true,
+      collect: (where, text) => spoken.push([where, text]),
+      foreignHate: (word) => cheeseMatcher?.isPetHate(word) ?? false,
+    });
+    if (petHateCount > 0) checkList('gameOver', lines.gameOver, ERRAND_CLOSER_RULE);
   }
 
   // ---- recognisably borrowed phrases anywhere in player-facing text
@@ -224,6 +247,6 @@ export function validateErrand(def, ctx) {
   return {
     errors,
     warnings,
-    stats: { required, items: items.length, tierCounts, categories: categories.length, excuses: excuses.length, perLevel, itemSpecific },
+    stats: { required, items: items.length, tierCounts, categories: categories.length, excuses: excuses.length, perLevel, itemSpecific, petHates: petHateCount },
   };
 }

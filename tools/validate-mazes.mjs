@@ -36,6 +36,8 @@ const SETTINGS = [
   ['maze', 'rows', 6, 12],
   ['maze', 'gaps', 1, 4],
   ['maze', 'blockers', 0, 4],
+  ['maze', 'tunnels', 0, 2],
+  ['maze', 'doors', 0, 2],
   ['maze', 'tries', 1, 200],
   ['run', 'lives', 1, 9],
   ['run', 'mice', 0, 8],
@@ -89,16 +91,19 @@ export function validateMaze(def, ctx) {
   if (runOptions.miceMs < runOptions.playerMs) warn('the mice are faster than the player; the maze may be unwinnable');
   if (!errors.some((e) => /^maze [^:]+: (maze|run)\./.test(e))) {
     let shortest = Infinity;
+    let warps = 0;
     for (const seed of SEEDS) {
       const maze = generateMaze(mulberry32(seed), mazeOptions);
       if (!maze.connected) err(`seed ${seed}: some cells cannot be reached from the entrance`);
-      const length = maze.pathLength;
-      if (length < 0) err(`seed ${seed}: the goal chamber cannot be reached`);
+      const length = maze.routeLength;
+      if (maze.pathLength < 0 || length < 0) err(`seed ${seed}: the goal chamber cannot be reached`);
       else shortest = Math.min(shortest, length);
+      warps += maze.warps.length;
       const run = new MazeRun(maze, mulberry32(seed), runOptions);
       if (run.spawns.length < runOptions.mice) warn(`seed ${seed}: only room for ${run.spawns.length} of ${runOptions.mice} mice`);
     }
     if (Number.isFinite(shortest) && shortest < 20) warn(`the shortest way to the middle is only ${shortest} steps`);
+    if (mazeOptions.tunnels + mazeOptions.doors > 0 && warps === 0) warn('no magic doors were placed in any test maze');
   }
 
   // ---- the prize cheeses

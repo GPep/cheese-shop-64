@@ -1,6 +1,7 @@
 // The stockroom maze screen: a full-screen concentric labyrinth drawn in neon-blue lines, with crumbs to eat,
 // mice on patrol and the customer, in the manner of an 8-bit arcade maze. Pure drawing; main.js owns the clock.
 import { C, SCREEN_W } from '../render/palette.js';
+import { Dir } from '../core/maze.js';
 import { Screen, makeSprite } from '../render/screen.js';
 import { wheel } from '../scenes/cheese-shop.js';
 import { pad } from './hud.js';
@@ -14,14 +15,24 @@ const HEART_LOST = HEART.map((row) => row.replaceAll('a', 'b'));
 const MICE = [C.LGREY, C.WHITE, C.MGREY];
 const WHEELS = ['cheddar', 'emmental', 'blue', 'brie', 'sage'];
 const HIT_FLASH_MS = 420;
+const WARP_FX_MS = 380;
+/** Each pair of magic doors has its own colour, so you can tell which door leads to which. */
+const WARP_COLOURS = [C.PINK, C.LGREEN, C.CYAN, C.PURPLE, C.LGREY];
 
-export const MAZE_HINT = 'ARROWS/WASD RUN. P PAUSES.';
-export const MAZE_HINT_START = 'ARROWS/WASD OR SWIPE TO RUN.';
+export const MAZE_HINT = 'HOLD ARROWS/WASD TO MOVE. P PAUSES.';
+export const MAZE_HINT_START = 'HOLD ARROWS/WASD OR TOUCH TO MOVE.';
 
-/** Which way a tap or swipe of (dx, dy) points, by its longer axis, as a Dir value (N 0, E 1, S 2, W 3). */
-export function steerFromOffset(dx, dy) {
-  if (Math.abs(dx) >= Math.abs(dy)) return dx >= 0 ? 1 : 3;
-  return dy >= 0 ? 2 : 0;
+/** Canvas pixels a finger must be away from the customer's centre before it steers. */
+export const TOUCH_DEAD_ZONE = 6;
+
+/**
+ * The directions a finger held at offset (dx, dy) from the customer asks for, as Dir values (N 0, E 1, S 2, W 3),
+ * the one it points at most last. Holding them in this order means the customer slides along a wall towards the finger.
+ */
+export function touchDirections(dx, dy, dead = TOUCH_DEAD_ZONE) {
+  const horizontal = Math.abs(dx) >= dead ? [dx > 0 ? 1 : 3] : [];
+  const vertical = Math.abs(dy) >= dead ? [dy > 0 ? 2 : 0] : [];
+  return Math.abs(dx) >= Math.abs(dy) ? [...vertical, ...horizontal] : [...horizontal, ...vertical];
 }
 
 export class MazeView {
@@ -33,6 +44,7 @@ export class MazeView {
     this.layer = null;
     this.hearts = null;
     this.hitAt = -Infinity;
+    this.warpFx = null;
     this.chamber = this.#chamberBounds();
   }
 
@@ -51,6 +63,11 @@ export class MazeView {
   /** The player was caught: the screen border flashes red for a moment. */
   hit(time) {
     this.hitAt = time;
+  }
+
+  /** The customer went through a magic door: a burst of sparkles where he comes out. */
+  warped(time, to, id) {
+    this.warpFx = { time, to, id };
   }
 
   #chamberBounds() {
@@ -95,10 +112,10 @@ export class MazeView {
       for (let x = 0; x < maze.cols; x += 1) {
         const gx = x * MAZE_CELL + 1;
         const gy = y * MAZE_CELL + 1;
-        if (y === 0 && !maze.open(x, y, 0)) horizontal.push([gx, gy]);
-        if (x === 0 && !maze.open(x, y, 3)) vertical.push([gx, gy]);
-        if (!maze.open(x, y, 2)) horizontal.push([gx, gy + MAZE_CELL]);
-        if (!maze.open(x, y, 1)) vertical.push([gx + MAZE_CELL, gy]);
+        if (y === 0 && !maze.open(x, y, 0) && !maze.hasTunnel(x, y, 0)) horizontal.push([gx, gy]);
+        if (x === 0 && !maze.open(x, y, 3) && !maze.hasTunnel(x, y, 3)) vertical.push([gx, gy]);
+        if (!maze.open(x, y, 2) && !maze.hasTunnel(x, y, 2)) horizontal.push([gx, gy + MAZE_CELL]);
+        if (!maze.open(x, y, 1) && !maze.hasTunnel(x, y, 1)) vertical.push([gx + MAZE_CELL, gy]);
       }
     }
     for (const [gx, gy] of horizontal) s.rect(gx - 1, gy - 1, MAZE_CELL + 3, 3, C.BLUE);
@@ -133,16 +150,18 @@ export class MazeView {
       }
     }
     if (!reduced) this.#sparkle(screen, time);
+    this.#magicDoors(screen, time, reduced);
 
     run.mice.forEach((m, i) => {
       const p = this.centre(m.x, m.y);
       mouse(screen, p.x, p.y, m.dir === 3 ? -1 : 1, Math.floor(time / 110) + i, MICE[i % MICE.length]);
     });
     const p = this.centre(run.player.x, run.player.y);
-    const moving = run.started && run.freeze === 0 && !paused;
+    const moving = run.started && run.freeze === 0 && !paused && run.sinceStep < run.playerMs * 2;
     const flashing = run.freeze > 0 && Math.floor(time / 90) % 2 === 0;
     const waiting = !run.started && run.freeze === 0 && Math.floor(time / 300) % 2 === 0;
-    if (!waiting) customer(screen, p.x, p.y, Math.floor(time / 120) % 2 && moving ? 1 : 0, flashing ? C.RED : C.WHITE);
+    if (!waiting) customer(screen, p.x, p.y, moving ? (run.player.x + run.player.y) % 2 : 0, flashing ? C.RED : C.WHITE);
+    this.#arrival(screen, time, reduced);
 
     if (time - this.hitAt < HIT_FLASH_MS && Math.floor((time - this.hitAt) / 70) % 2 === 0) {
       screen.frame(0, 0, SCREEN_W, 200, C.RED);
@@ -167,6 +186,56 @@ export class MazeView {
     screen.textCentered(`CRUMBS ${run.crumbsEaten}/${run.crumbsTotal}`, SCREEN_W / 2, 4, C.WHITE);
     screen.text(`SCORE ${pad(score)}`, 224, 4, C.LGREEN);
     screen.rect(8, 14, SCREEN_W - 16, 1, C.DGREY);
+  }
+
+  /** The tunnels in the outer wall and the doors at dead ends, shimmering in the colour of their pair. */
+  #magicDoors(screen, time, reduced) {
+    const phase = reduced ? 0 : Math.floor(time / 110);
+    for (const w of this.maze.warps) {
+      const colour = WARP_COLOURS[w.id % WARP_COLOURS.length];
+      for (const end of [w.a, w.b]) {
+        if (w.kind === 'tunnel') this.#tunnelEnd(screen, end, colour, phase);
+        else this.#doorCell(screen, end, colour, phase);
+      }
+    }
+  }
+
+  /** A gap in the outer wall, filled with a shimmering bar of light. */
+  #tunnelEnd(screen, { x, y, dir }, colour, phase) {
+    const across = dir === Dir.N || dir === Dir.S;
+    const x0 = this.x - 1 + (dir === Dir.E ? x + 1 : x) * MAZE_CELL + (across ? 3 : 0);
+    const y0 = this.y - 1 + (dir === Dir.S ? y + 1 : y) * MAZE_CELL + (across ? 0 : 3);
+    screen.rect(x0, y0, across ? MAZE_CELL - 3 : 3, across ? 3 : MAZE_CELL - 3, colour);
+    for (let i = 0; i < MAZE_CELL - 3; i += 1) {
+      if ((i + phase) % 4 === 0) screen.rect(across ? x0 + i : x0 + 1, across ? y0 + 1 : y0 + i, 1, 1, C.WHITE);
+    }
+  }
+
+  /** A dead end that is really a doorway: a framed opening with light sliding up it. */
+  #doorCell(screen, { x, y }, colour, phase) {
+    const p = this.centre(x, y);
+    screen.rect(p.x - 4, p.y - 5, 9, 10, colour);
+    screen.rect(p.x - 3, p.y - 4, 7, 8, C.BLACK);
+    for (let k = 0; k < 3; k += 1) screen.rect(p.x - 3, p.y - 4 + ((k * 3 + phase) % 8), 7, 1, k === 0 ? C.WHITE : colour);
+  }
+
+  /** Sparkles flying out from where the customer came through a magic door. */
+  #arrival(screen, time, reduced) {
+    const fx = this.warpFx;
+    if (!fx) return;
+    const age = time - fx.time;
+    if (reduced || age >= WARP_FX_MS) {
+      this.warpFx = null;
+      return;
+    }
+    if (age < 0) return;
+    const p = this.centre(fx.to.x, fx.to.y);
+    const r = 3 + Math.floor((age / WARP_FX_MS) * 9);
+    const d = Math.round(r * 0.7);
+    const colour = WARP_COLOURS[fx.id % WARP_COLOURS.length];
+    [[r, 0], [-r, 0], [0, r], [0, -r], [d, d], [-d, d], [d, -d], [-d, -d]].forEach(([dx, dy], i) => {
+      screen.rect(p.x + dx, p.y + dy, 2, 2, i % 2 ? C.WHITE : colour);
+    });
   }
 
   /** A few twinkles over the cheese in the middle, so the goal catches the eye. */

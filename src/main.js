@@ -16,14 +16,13 @@ import { LAYOUT } from './ui/layout.js';
 import { drawPanel, drawPopups, drawEntry, drawHints, drawHelp, drawList, drawScores, listPageCount, LIST_TOGGLE_HIT } from './ui/hud.js';
 import { DUEL_LAYOUT, drawDuelPanel, drawRiddleChoices } from './ui/bonus-hud.js';
 import { drawTitle, drawGameOver } from './ui/screens.js';
-import { MazeView, MAZE_HINT, MAZE_HINT_START, steerFromOffset } from './ui/maze-view.js';
+import { MazeView, MAZE_HINT, MAZE_HINT_START, touchDirections } from './ui/maze-view.js';
 import { Dir } from './core/maze.js';
 import { buildScript, drawKillScreen, cuesCrossed, skipAction, errorText, T as KILL_T } from './ui/killscreen.js';
 import { HighScoreStore, MAX_NAME } from './core/highscores.js';
 
 const SCORES_KEY = 'cheeseShop64.scores';
 const QUIT_ARM_MS = 3000;
-const SWIPE_MIN = 14; // canvas pixels a finger must travel to count as a swipe in the maze
 const MAZE_KEYS = {
   ArrowUp: Dir.N, w: Dir.N, ArrowRight: Dir.E, d: Dir.E, ArrowDown: Dir.S, s: Dir.S, ArrowLeft: Dir.W, a: Dir.W,
 };
@@ -56,7 +55,7 @@ function helpExtras({ config, mazes = [] }) {
   const rounds = (config.bonus?.schedule ?? []).map((s) => s.round).join(', ');
   const line = rounds ? `Duel rounds ${rounds}: A-D or tap.` : '';
   const extras = [...HELP_BASE_EXTRAS, line.length <= 36 && line ? line : 'Duels: press A-D, 1-4 or tap.'];
-  if (mazes.length) extras.push('Maze: arrows/WASD or swipe. P=pause.');
+  if (mazes.length) extras.push('Maze: hold arrows/WASD. P=pause.');
   return extras;
 }
 
@@ -99,7 +98,8 @@ class App {
     this.errandView = null; // { theme, scene } while the player is in the wine merchant's, the bakery or the stockroom
     this.mazeView = null; // the MazeView while the stockroom maze is on screen
     this.mazeCaption = null; // { text, until } the line shown while the player recovers from a mouse
-    this.swipe = null; // { x, y } where a finger or mouse went down in the maze
+    this.touch = null; // { id, x, y } the finger or mouse button held down in the maze, in canvas pixels
+    this.touchHeld = []; // the directions the touch is holding
     this.suppressClickUntil = 0;
     this.hurt = null; // { who: 'foe' | 'player', at } for the hit flash after a riddle
     this.rank = null; // table position earned by the game that just ended
@@ -192,6 +192,7 @@ class App {
             tone: e.who === 'narrator' ? 'narrator' : isFoe ? 'foe' : 'monger',
             text: e.text,
             view: e.scene ?? null,
+            board: e.board ?? null,
             cue: nextCue ?? e.cue ?? null,
           };
           nextCue = null;
@@ -452,43 +453,70 @@ class App {
     }
   }
 
-  /** Through the stockroom door and into the maze. Nothing moves until the first steer. */
+  /** Through the stockroom door and into the maze. Nothing moves until the first direction is held. */
   enterMaze() {
     this.mazeView = new MazeView(this.game.mazeRun.maze);
     this.mazeCaption = null;
-    this.swipe = null;
+    this.letGoOfMaze();
     this.mode = 'maze';
     this.overlay = null;
     this.entry.value = '';
     this.entry.blur();
     this.entry.disabled = true;
-    this.announce('You are in the stockroom maze. Steer with the arrow keys, W A S D, or by swiping. Eat the crumbs, dodge the mice and reach the cheese in the middle. P pauses.');
+    this.announce('You are in the stockroom maze. Hold the arrow keys or W A S D to walk, or touch and hold where you want to go. Release to stop. Eat the crumbs, dodge the mice, use the glowing doors to jump across the maze and reach the cheese in the middle. P pauses.');
   }
 
   /** The maze is over (won, lost or abandoned): back to the dialogue box. */
   leaveMaze() {
     this.mazeView = null;
     this.mazeCaption = null;
-    this.swipe = null;
+    this.letGoOfMaze();
     this.mode = 'play';
     this.entry.disabled = false;
+  }
+
+  /** Lets go of every key and finger, so the customer stands still. */
+  letGoOfMaze() {
+    this.touch = null;
+    this.touchHeld = [];
+    this.game?.releaseMazeAll();
   }
 
   toggleMazePause() {
     const run = this.game?.mazeRun;
     if (!run || this.mode !== 'maze') return;
     run.paused = !run.paused;
+    if (run.paused) this.letGoOfMaze();
     this.announce(run.paused ? 'Paused.' : 'Running.');
+  }
+
+  /** While a finger or the mouse button is down, the customer walks towards it. */
+  steerTouch() {
+    const run = this.game.mazeRun;
+    let want = [];
+    if (this.touch && !run.paused && !this.overlay) {
+      const p = this.mazeView.centre(run.player.x, run.player.y);
+      want = touchDirections(this.touch.x - p.x, this.touch.y - p.y);
+    }
+    if (want.join() === this.touchHeld.join()) return;
+    this.touchHeld.forEach((dir) => this.game.releaseMaze(dir));
+    want.forEach((dir) => this.game.holdMaze(dir));
+    this.touchHeld = want;
   }
 
   /** Runs the maze for one frame and reacts to what happened in it. */
   updateMaze(dt) {
+    this.steerTouch();
     if (this.overlay) return;
     const graceMs = this.game.mazeRun?.graceMs ?? 0;
     const result = this.game.tickMaze(dt);
     if (!result.events.length) return;
     for (const e of result.events) {
       if (e.type === 'mazeCrumb') this.sfx.crumb();
+      if (e.type === 'mazeWarp') {
+        this.sfx.warp();
+        this.mazeView.warped(this.time, e.to, e.id);
+      }
       if (e.type === 'mazeCaught') {
         this.sfx.caught();
         this.mazeView.hit(this.time);
@@ -504,17 +532,23 @@ class App {
     }
   }
 
-  /** Any direction key steers (and resumes a paused game); P, Space, Enter or Escape pause; Q gives up while paused. */
+  /** Holding a direction key walks (and resumes a paused game); letting go stops. P, Space, Enter or Escape pause; Q gives up while paused. */
   onMazeKey(e) {
     const key = e.key.length === 1 ? e.key.toLowerCase() : e.key;
     const run = this.game.mazeRun;
     if (key in MAZE_KEYS) {
       e.preventDefault();
+      const dir = MAZE_KEYS[key];
+      if (e.repeat) {
+        // auto-repeat only tops up a key that was let go of by a pause; it never resumes a paused game
+        if (!run.paused && !run.held.includes(dir)) this.game.holdMaze(dir);
+        return;
+      }
       if (run.paused) this.toggleMazePause();
-      this.game.steerMaze(MAZE_KEYS[key]);
+      this.game.holdMaze(dir);
     } else if (['p', ' ', 'Enter', 'Escape'].includes(key)) {
       e.preventDefault();
-      this.toggleMazePause();
+      if (!e.repeat) this.toggleMazePause();
     } else if (key === 'q' && run.paused) {
       e.preventDefault();
       this.leaveMaze();
@@ -522,12 +556,15 @@ class App {
     }
   }
 
-  /** A tap steers towards the side of the player it lands on; the status row or a paused game toggles pause. */
+  /** A direction key is let go. */
+  onKeyUp(e) {
+    const key = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+    if (this.mode === 'maze' && key in MAZE_KEYS) this.game.releaseMaze(MAZE_KEYS[key]);
+  }
+
+  /** A click only matters for the status row or a paused game, which toggle pause; walking is done by holding. */
   onMazeTap(x, y) {
-    const run = this.game.mazeRun;
-    if (run.paused || y < 16) return this.toggleMazePause();
-    const p = this.mazeView.centre(run.player.x, run.player.y);
-    return this.game.steerMaze(steerFromOffset(x - p.x, y - p.y));
+    if (this.game.mazeRun.paused || y < 16) this.toggleMazePause();
   }
 
   /** The canvas pixel under a pointer event. */
@@ -536,22 +573,29 @@ class App {
     return { x: ((e.clientX - rect.left) / rect.width) * SCREEN_W, y: ((e.clientY - rect.top) / rect.height) * SCREEN_H };
   }
 
+  /** Putting a finger (or the mouse button) down in the maze starts walking towards it. */
   onPointerDown(e) {
-    this.swipe = this.mode === 'maze' ? this.canvasPoint(e) : null;
+    if (this.mode !== 'maze' || this.overlay || this.game.mazeRun.paused) return;
+    const p = this.canvasPoint(e);
+    if (p.y < 16) return;
+    this.touch = { id: e.pointerId, ...p };
+    try {
+      this.canvas.setPointerCapture(e.pointerId);
+    } catch {
+      // a pointer that has already gone away cannot be captured; the touch just ends with its pointerup
+    }
   }
 
-  /** A drag of a few pixels in the maze is a swipe: it steers, and the click that follows is ignored. */
-  onPointerUp(e) {
-    const from = this.swipe;
-    this.swipe = null;
-    if (!from || this.mode !== 'maze' || this.overlay) return;
-    const to = this.canvasPoint(e);
-    const dx = to.x - from.x;
-    const dy = to.y - from.y;
-    if (Math.max(Math.abs(dx), Math.abs(dy)) < SWIPE_MIN) return;
+  onPointerMove(e) {
+    if (this.touch?.id === e.pointerId) Object.assign(this.touch, this.canvasPoint(e));
+  }
+
+  /** Lifting the finger stops the customer, and the click that follows the lift is ignored. */
+  onPointerEnd(e) {
+    if (this.touch?.id !== e.pointerId) return;
     this.suppressClickUntil = performance.now() + 400;
-    if (this.game.mazeRun.paused) this.toggleMazePause();
-    this.game.steerMaze(steerFromOffset(dx, dy));
+    this.touch = null;
+    if (this.mode === 'maze') this.steerTouch();
   }
 
   /** Clearing the final round: the picture falls apart, then a fake BASIC prompt reports the crash. */
@@ -730,17 +774,19 @@ class App {
 
   bind() {
     window.addEventListener('keydown', (e) => this.onKey(e));
+    window.addEventListener('keyup', (e) => this.onKeyUp(e));
     window.addEventListener('resize', () => this.fit());
     window.visualViewport?.addEventListener('resize', () => this.fit());
     this.canvas.addEventListener('click', (e) => this.onClick(e));
     this.canvas.addEventListener('pointerdown', (e) => this.onPointerDown(e));
-    this.canvas.addEventListener('pointerup', (e) => this.onPointerUp(e));
-    this.canvas.addEventListener('pointercancel', () => {
-      this.swipe = null;
-    });
-    // switching tabs or apps must not leave the mice running
+    this.canvas.addEventListener('pointermove', (e) => this.onPointerMove(e));
+    this.canvas.addEventListener('pointerup', (e) => this.onPointerEnd(e));
+    this.canvas.addEventListener('pointercancel', (e) => this.onPointerEnd(e));
+    // switching tabs or apps must not leave the mice running, or a key stuck down
     const autoPause = () => {
-      if (this.mode === 'maze' && !this.game.mazeRun.paused) this.toggleMazePause();
+      if (this.mode !== 'maze') return;
+      if (this.game.mazeRun.paused) this.letGoOfMaze();
+      else this.toggleMazePause();
     };
     window.addEventListener('blur', autoPause);
     document.addEventListener('visibilitychange', () => document.hidden && autoPause());
@@ -948,7 +994,10 @@ class App {
   gameOverSubtitle() {
     const reason = this.finalResult?.reason;
     if (reason === 'killscreen') return this.bundle.config.killScreen?.subtitle ?? null;
-    if (reason === 'ejected' || reason === 'caged') return this.bundle.config.petHates?.find((h) => h.id === this.fatalHate)?.subtitle ?? null;
+    if (reason === 'ejected' || reason === 'caged') {
+      const hates = [this.bundle.config, ...(this.bundle.errands ?? [])].flatMap((source) => source.petHates ?? []);
+      return hates.find((h) => h.id === this.fatalHate)?.subtitle ?? null;
+    }
     return null;
   }
 
@@ -1008,6 +1057,7 @@ class App {
         t: this.time,
         age: reduced ? Infinity : this.time - this.viewStart,
         talking: this.dialogue.typing && beat.tone === 'foe',
+        board: beat.board ?? null,
       });
     } else if (duel) {
       const shake = playerHurt ? (Math.floor(age('player') / 45) % 2 ? 2 : -2) : 0;

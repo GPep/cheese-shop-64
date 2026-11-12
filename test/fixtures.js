@@ -1,5 +1,6 @@
 // Small self-contained fixtures so the core logic can be tested without the real data files.
 import { mulberry32 } from '../src/core/rng.js';
+import { Dir, TICK } from '../src/core/maze.js';
 
 const REAL = [
   ['cheddar', 'Cheddar', ['cheddar cheese', 'english cheddar'], 1],
@@ -79,6 +80,8 @@ export function makeLines() {
     help: mk('help'),
     petHate: tiered('petHate', 7),
     petHateEject: tiered('petHateEject', 3, ' {input}'),
+    cheesecake: tiered('cheesecake', 7),
+    cheesecakeEject: tiered('cheesecakeEject', 3, ' {input}'),
     veganStage: ['veganStage line 1'],
     veganAsk: ['veganAsk line 1', 'veganAsk line 2'],
     veganCageIntro: ['veganCageIntro line 1'],
@@ -119,12 +122,27 @@ export const petHateConfig = () => ({
   out: [{ lines: 'petHateEject', pick: 'one', cue: 'wrong' }],
 });
 
+export const cheesecakeHateConfig = () => ({
+  id: 'cheesecake',
+  words: ['cheesecake', 'cheesecakes', 'cheese cake', 'new york cheesecake'],
+  subtitle: 'YOU WANTED PUDDING. WE SELL CHEESE.',
+  ending: 'ejected',
+  mood: 'flustered',
+  warn: [{ lines: 'cheesecake' }],
+  out: [{ lines: 'cheesecakeEject', pick: 'one', cue: 'wrong' }],
+});
+
 export const veganHateConfig = () => ({
   id: 'vegan',
   words: ['vegan', 'vegans', 'plant based', 'dairy free'],
   subtitle: 'YOU ASKED FOR VEGAN CHEESE. TWICE.',
   ending: 'caged',
   mood: 'smug',
+  board: {
+    title: 'FRESH IN:',
+    count: 4,
+    ids: ['casu-marzu', 'stinking-bishop', 'synthetic-1', 'synthetic-3', 'synthetic-5', 'synthetic-7', 'synthetic-9', 'synthetic-11'],
+  },
   warn: [
     { lines: 'veganStage', who: 'narrator' },
     { lines: 'veganAsk' },
@@ -238,8 +256,36 @@ export function makeMazeBundle(overrides = {}) {
   return makeBundle({ mazes: [makeMazeDef('stockroom', 1)], ...overrides, config: { ...config, ...(overrides.config ?? {}) } });
 }
 
+/** Where the customer ends up (and which way they pressed) on their first step out of the entrance, doors and all. */
+export function firstMove(maze) {
+  for (const dir of [Dir.N, Dir.E, Dir.S, Dir.W]) {
+    const move = maze.step(maze.start.x, maze.start.y, dir);
+    if (move) return { ...move, dir };
+  }
+  return null;
+}
+
+/** The first direction to press on the shortest way from `from` to the nearest cell of the goal chamber, magic doors included. */
+function firstStepToChamber(maze, from) {
+  const seen = new Set([from.y * maze.cols + from.x]);
+  const queue = [{ x: from.x, y: from.y, first: null }];
+  for (let i = 0; i < queue.length; i += 1) {
+    const cell = queue[i];
+    if (cell.first !== null && maze.isChamber(cell.x, cell.y)) return cell.first;
+    for (const dir of [Dir.N, Dir.E, Dir.S, Dir.W]) {
+      const move = maze.step(cell.x, cell.y, dir);
+      const key = move ? move.y * maze.cols + move.x : -1;
+      if (move && !seen.has(key)) {
+        seen.add(key);
+        queue.push({ x: move.x, y: move.y, first: cell.first ?? dir });
+      }
+    }
+  }
+  return null;
+}
+
 /**
- * Drives the stockroom run of `game` to its end the way a player would: straight down the shortest way to the middle with the
+ * Drives the stockroom run of `game` to its end the way a player would: holding the way straight to the middle with the
  * mice taken out of the picture (win), or head first into a mouse with one life left (lose). Returns every event produced.
  */
 export function playMaze(game, { win = true } = {}) {
@@ -248,27 +294,18 @@ export function playMaze(game, { win = true } = {}) {
   const events = [];
   if (!win) {
     run.lives = 1;
-    const first = maze.neighbours(maze.start.x, maze.start.y)[0];
+    const first = firstMove(maze);
     run.mice = [{ x: first.x, y: first.y, dir: first.dir, timer: 0 }];
-    game.steerMaze(first.dir);
+    game.holdMaze(first.dir);
     events.push(...game.tickMaze(run.playerMs).events);
     return events;
   }
   run.mice = [];
   let guard = 0;
-  while (!run.over && guard++ < 2000) {
-    const { x, y } = run.player;
-    const here = maze.distances(x, y);
-    let target = null;
-    for (let cy = 0; cy < maze.rows; cy += 1) {
-      for (let cx = 0; cx < maze.cols; cx += 1) {
-        if (maze.isChamber(cx, cy) && here[cy * maze.cols + cx] >= 0 && (!target || here[cy * maze.cols + cx] < here[target.y * maze.cols + target.x])) target = { x: cx, y: cy };
-      }
-    }
-    const toTarget = maze.distances(target.x, target.y);
-    const step = maze.neighbours(x, y).find((n) => toTarget[n.y * maze.cols + n.x] === toTarget[y * maze.cols + x] - 1);
-    game.steerMaze(step.dir);
-    events.push(...game.tickMaze(run.playerMs).events);
+  while (!run.over && guard++ < 20_000) {
+    game.releaseMazeAll();
+    game.holdMaze(firstStepToChamber(maze, run.player));
+    events.push(...game.tickMaze(TICK).events);
   }
   return events;
 }
@@ -316,6 +353,71 @@ export function makeErrandDef(id = 'wine', afterRound = 1, overrides = {}) {
     },
     ...overrides,
   };
+}
+
+/**
+ * An errand with two pet hates, as in errand-wine.json: "<id> rant" is ejected after a rant, "<id> scene" ends in the
+ * cage (a second exhibit) after a story scene with a notice board of the errand's own rare products.
+ */
+export function makeErrandHateDef(id = 'wine', afterRound = 1, overrides = {}) {
+  const base = makeErrandDef(id, afterRound);
+  const mk = (key, extra = '', n = 3) => Array.from({ length: n }, (_, i) => `${id}${key} ${i + 1}${extra}`);
+  const tiered = (key, extra = '') => Object.fromEntries([1, 2, 3, 4].map((t) => [t, mk(`${key}T${t}`, extra)]));
+  return makeErrandDef(id, afterRound, {
+    petHates: [
+      {
+        id: `${id}-rant`,
+        words: [`${id} rant`, `${id} rants`],
+        subtitle: `YOU ASKED FOR ${id.toUpperCase()} RANT TWICE.`,
+        ending: 'ejected',
+        mood: 'flustered',
+        warn: [{ lines: `${id}Rant` }],
+        out: [{ lines: `${id}RantEject`, pick: 'one', cue: 'wrong' }],
+      },
+      {
+        id: `${id}-scene`,
+        words: [`${id} scene`],
+        subtitle: `YOU ASKED FOR ${id.toUpperCase()} SCENE TWICE.`,
+        ending: 'caged',
+        mood: 'smug',
+        board: { title: 'ON THE RACK:', count: 3, ids: [`${id}-2`, `${id}-5`, `${id}-8`, `${id}-11`] },
+        warn: [
+          { lines: `${id}Stage`, who: 'narrator' },
+          { lines: `${id}Intro`, who: 'narrator', scene: 'vat1' },
+          { lines: `${id}Man`, who: 'other', title: 'THE JUICE MAN', scene: 'vat1' },
+          { lines: `${id}Keeper`, scene: 'vat1' },
+          { lines: `${id}After`, pick: 'one' },
+        ],
+        out: [
+          { lines: `${id}Invite`, pick: 'one', cue: 'wrong' },
+          { lines: `${id}Join`, who: 'narrator', scene: 'vat2' },
+          { lines: `${id}Man2`, who: 'other', title: 'THE JUICE MAN', scene: 'vat2' },
+        ],
+      },
+    ],
+    lines: {
+      ...base.lines,
+      [`${id}Rant`]: mk('Rant', '', 2),
+      [`${id}RantEject`]: mk('RantEject', ' {input}'),
+      [`${id}Stage`]: mk('Stage', '', 1),
+      [`${id}Intro`]: mk('Intro', '', 1),
+      [`${id}Man`]: mk('Man', '', 2),
+      [`${id}Keeper`]: mk('Keeper', '', 1),
+      [`${id}After`]: tiered('After'),
+      [`${id}Invite`]: tiered('Invite', ' {input}'),
+      [`${id}Join`]: mk('Join', '', 1),
+      [`${id}Man2`]: mk('Man2', '', 2),
+      gameOver: mk('GameOver', ' {score} {rounds}'),
+    },
+    ...overrides,
+  });
+}
+
+/** A bundle where a wine errand with pet hates follows round 1 and a plain bread errand follows round 2. */
+export function makeErrandHateBundle(overrides = {}) {
+  const config = baseConfig();
+  config.scoring = { ...config.scoring, errandPoints: 150 };
+  return makeBundle({ errands: [makeErrandHateDef('wine', 1), makeErrandDef('bread', 2)], ...overrides, config: { ...config, ...(overrides.config ?? {}) } });
 }
 
 /** A bundle where a wine errand follows round 1 and a bread errand follows round 2 (errands pay 150). */

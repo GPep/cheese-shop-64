@@ -40,7 +40,6 @@
     "baked goods",
     "baked good",
     "toast",
-    "sliced bread",
     "brown bread",
     "carbs",
     "dough",
@@ -59,6 +58,52 @@
     "sandwich bread"
   ],
   "examples": ["bloomer", "baguette", "sourdough", "ciabatta", "focaccia", "pitta"],
+  "petHates": [
+    {
+      "id": "sandwich",
+      "words": [
+        "sandwich", "sandwiches", "a sandwich", "sarnie", "sarnies", "butty", "butties", "buttie", "toastie", "toasties",
+        "toasted sandwich", "cheese sandwich", "ham sandwich", "bacon sandwich", "bacon butty", "club sandwich",
+        "submarine sandwich", "panini", "panino", "wrap"
+      ],
+      "subtitle": "YOU SAID SANDWICH ONCE TOO OFTEN.",
+      "ending": "ejected",
+      "mood": "flustered",
+      "warn": [{ "lines": "sandwich" }],
+      "out": [{ "lines": "sandwichEject", "pick": "one", "cue": "wrong" }]
+    },
+    {
+      "id": "sliced-bread",
+      "words": [
+        "sliced bread", "pre sliced bread", "presliced bread", "pre sliced", "sliced loaf", "sliced loaf of bread", "a sliced loaf",
+        "thick sliced", "thick sliced bread", "medium sliced bread", "thin sliced bread", "best thing since sliced bread",
+        "sliced brown", "sliced brown bread", "sliced wholemeal", "pre cut bread", "precut bread", "bread slices", "slices of bread"
+      ],
+      "subtitle": "YOU ASKED FOR SLICED BREAD. TWICE.",
+      "ending": "caged",
+      "mood": "smug",
+      "board": {
+        "title": "BAKED TODAY:",
+        "count": 6,
+        "ids": [
+          "injera", "lavash", "kulich", "fougasse", "barmbrack", "piadina", "bammy", "ficelle", "lardy-cake", "bannock", "damper",
+          "lefse", "pandesal", "melonpan", "pane-carasau", "tsoureki", "zopf", "pandoro"
+        ]
+      },
+      "warn": [
+        { "lines": "breadStage", "who": "narrator" },
+        { "lines": "breadAsk" },
+        { "lines": "breadToasterIntro", "who": "narrator", "scene": "toaster1" },
+        { "lines": "breadToaster1", "who": "other", "title": "THE SLICED MAN", "scene": "toaster1" },
+        { "lines": "breadAfter", "pick": "one" }
+      ],
+      "out": [
+        { "lines": "breadInvite", "pick": "one", "cue": "wrong" },
+        { "lines": "breadJoin", "who": "narrator", "scene": "toaster2" },
+        { "lines": "breadToaster2", "who": "other", "title": "THE SLICED MAN", "scene": "toaster2" }
+      ]
+    }
+  ],
   "items": [
     { "id": "white-bread", "name": "White Bread", "aliases": ["white loaf", "sliced white"], "tier": 1, "country": "Worldwide" },
     { "id": "wholemeal-bread", "name": "Wholemeal Bread", "aliases": ["wholemeal", "wholemeal loaf", "whole wheat bread", "whole wheat", "wholewheat bread", "wholewheat"], "tier": 1, "country": "Worldwide" },
@@ -309,6 +354,64 @@
       "The BAKERY DOOR swings shut. Behind it, an oven sighs. You head back to the cheese shop with a paper bag and the lingering feeling of having been somewhere warm.",
       "The corridor smells of crusts. Mr Crumbley calls after you, 'Do give my regards to the other one.' You're not sure which of them he means.",
       "You walk back down the passage with the bread under your arm. The flour dust follows you for a while, politely, and then gives up."
+    ],
+    "sandwich": [
+      "A sandwich. You said sandwich. In a bakery. Do you know what a sandwich is? It is bread, afraid of being alone, wrapped round something else. Sit down. I've an oven and four hours.",
+      "A bread roll has more names than a criminal. In London it's a bap. In Lancashire, a barm cake. In Nottingham, a cob. In Coventry, a batch. On Tyneside, a stottie. Each is right, and none will back down.",
+      "In Aberdeen it's a rowie, or a buttery, depending on who's being rude. A Yorkshire teacake is a bun with currants and no cake in it. I don't make the rules. I only make the rolls.",
+      "Panino is Italian for 'little bread', the most accurate thing ever said about a sandwich. The French stack a croque monsieur on pain de mie. Mexico builds a torta in a bolillo. Japan, a katsu sando on shokupan.",
+      "The Earl of Sandwich may or may not have been playing cards when he asked for his meat between bread, and I may or may not have been there. Either way, it was the bread that did the work.",
+      "A baguette is not a sandwich until someone has been unkind to it. A pitta holds a falafel and says nothing. A bagel with smoked salmon is a sandwich that went to a better school and doesn't mention it.",
+      "So. A bread. A real one, with a crust, and a name, and a view on butter. Name one. I'll stand here, quietly, holding a peel."
+    ],
+    "sandwichEject": [
+      "'{input}'. Again. I gave you the baps, the barms, the cobs and the Earl, and you've come back with a filling. Out. I need to lie face-down on some flour.",
+      "'{input}'? A second time. Something inside me has collapsed, like a souffle in a draught. Out. And do take your filling with you.",
+      "No. Not twice. '{input}' is bread, being asked to do a job it wasn't trained for. Out you go, and mind the peel.",
+      "You said '{input}' to a man who has just explained the stottie. I don't know what else to try. Out. The oven will see you to the door."
+    ],
+    "breadStage": [
+      "Mr Crumbley goes still, like a loaf that has heard a knife. His tall white hat tilts by a single degree. Somewhere behind the ovens, something smells very slightly of burning."
+    ],
+    "breadAsk": [
+      "Do you know what happened to the last person to ask me for sliced bread?",
+      "Why don't you ask him."
+    ],
+    "breadToasterIntro": [
+      "Beside the ovens stands an enormous chrome toaster. In its left slot, up to the chest, is a man in a beanie and a plaid shirt, gently browning. The right slot is empty, and glowing. He waves, mostly with his eyebrows."
+    ],
+    "breadToaster1": [
+      "Hello. I wanted ten slices, evenly cut, in a bag with a clip. Mr Crumbley said that was bread's problem, not his. Now I'm one of the slices. I'm not even evenly cut.",
+      "It's a bit like being a crumpet. You smell of butter before anyone has buttered you, and every four minutes something pops, and it's usually you.",
+      "The only thing to read is that chalkboard. 'Baked today'. Proper breads, all real, all in one piece, all out of my reach. I'd murder for the heel of any of them.",
+      "The lever goes down at four o'clock and nothing happens. It's the waiting that does for you. Please name a bread. A real one. Look at the board, if you're stuck."
+    ],
+    "breadAfter": [
+      "Right. Where were we. Bread. The unsliced sort, with a crust and a history. Do name one.",
+      "Ahem. Sliced bread. I shall pretend it was a sneeze. Name a bread, and we shall all move on, lightly toasted.",
+      "Let us say no more about slices. A bread, please. A real one, with a name, and a grudge, in one piece.",
+      "Now. A bread. A proper one, with a crust and the dignity to remain whole. I'm listening, and so is the toaster."
+    ],
+    "breadInvite": [
+      "'{input}'. Right. Step this way, please. The toaster's by the ovens. Mind the slot, and do take your hat off, it catches.",
+      "Ah. '{input}'. I had a feeling. Do come round the back. There's a toaster, a free slot, and a very good view of the chalkboard.",
+      "'{input}'? Then you'll want the toaster. Hop in, it's roomy. Well, it's roomy for two. And do mind the beanie, he's just coming up golden.",
+      "'{input}'. How lovely. Another one. Please follow me past the ovens, and don't think of it as being toasted, think of it as being warmly received."
+    ],
+    "breadJoin": [
+      "Mr Crumbley takes you by the elbow. There is a clunk, and a pause. Your hair is swept into a bun, you are buttoned into plaid, and the label reads 'a person who asks for sliced bread, then posts about it'."
+    ],
+    "breadToaster2": [
+      "Welcome. I'd say you'll get used to it, but you don't. You just brown.",
+      "Your bun's gone crisp already. It's the artisanal look. I'm told it's very in, from the inside of a toaster.",
+      "The lever goes down at four. Nothing happens. It's the waiting. We could open a sandwich shop. I'll be one slice, and you the other. We just need someone to be the filling.",
+      "There's nothing to read but the chalkboard. 'Baked today', real breads every one. I'd have recommended them. Earlier. Over a hot cup of something."
+    ],
+    "gameOver": [
+      "Game over. Score {score}, rounds {rounds}. I'll file it with the loaves that didn't rise.",
+      "Final tally: {score} points and {rounds} rounds. Do come again, once you've had time to prove.",
+      "That's {score} points, {rounds} rounds, and one slot occupied. The toaster is delighted. The bread, less so.",
+      "Score {score}. Rounds {rounds}. I'll write it on the chalkboard, under 'Day Old', in the small writing."
     ],
     "welcome": [
       "Is that {item}? Hm. Warm. That's new. I'll allow it. Now, where were we? Oh yes: me, being tired, and you, being here.",

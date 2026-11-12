@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { Game, Phase } from '../src/core/game.js';
 import { ErrandDirector } from '../src/core/errand.js';
 import { scoreErrandWin } from '../src/core/scoring.js';
-import { makeBonusBundle, makeErrandBundle, makeErrandDef, petHateConfig, seeded } from './fixtures.js';
+import { makeBonusBundle, makeErrandBundle, makeErrandDef, makeErrandHateBundle, makeErrandHateDef, petHateConfig, seeded } from './fixtures.js';
 
 const eventsOf = (result, type) => result.events.filter((e) => e.type === type);
 const said = (result, kind) => result.events.filter((e) => e.type === 'say' && e.kind === kind);
@@ -465,3 +465,137 @@ describe('errand state snapshot', () => {
     assert.equal(newGame().snapshot().errand, null);
   });
 });
+
+describe('errand pet hates', () => {
+  const hateGame = (overrides = {}, seed = 1) => {
+    const game = new Game(makeErrandHateBundle(overrides), { rng: seeded(seed) });
+    game.start();
+    return game;
+  };
+  const inShop = (overrides = {}, seed = 1) => {
+    const game = hateGame(overrides, seed);
+    enterErrand(game);
+    return game;
+  };
+  const says = (r) => r.events.filter((e) => e.type === 'say');
+
+  test('the first offence is a rant in the keeper\'s voice, costs no go, and the player carries on asking', () => {
+    const game = inShop();
+    const r = game.submit('wine rant');
+    assert.deepEqual(says(r).map((e) => [e.kind, e.who, e.title]), [
+      ['wineRant', 'foe', 'MR WINE'],
+      ['wineRant', 'foe', 'MR WINE'],
+    ]);
+    const hate = eventsOf(r, 'petHate')[0];
+    assert.deepEqual([hate.id, hate.strike, hate.mood], ['wine-rant', 1, 'flustered']);
+    assert.equal(eventsOf(r, 'gameOver').length, 0);
+    assert.equal(r.state.phase, Phase.ERRAND);
+    assert.equal(game.errand.count, 0);
+    assert.equal(r.events.at(-1).type, 'prompt');
+    assert.match(r.events.at(-1).text, /^wine ask \d$/, 'the errand question, not the cheese shop one');
+    assert.equal(game.submit('Merlot').state.errand.count, 1);
+  });
+
+  test('the second offence ends the game in that keeper\'s voice', () => {
+    const game = inShop();
+    game.submit('wine rant');
+    const r = game.submit('Wine Rants');
+    assert.equal(r.state.phase, Phase.GAME_OVER);
+    assert.deepEqual(eventsOf(r, 'petHate').map((e) => [e.id, e.strike]), [['wine-rant', 2]]);
+    assert.equal(eventsOf(r, 'gameOver')[0].reason, 'ejected');
+    const [out, closer] = says(r);
+    assert.equal(out.cue, 'wrong');
+    assert.deepEqual([out.who, out.title], ['foe', 'MR WINE']);
+    assert.match(out.text, /^wineRantEject [123] Wine Rants$/);
+    assert.deepEqual([closer.kind, closer.who, closer.title], ['gameOver', 'foe', 'MR WINE']);
+    assert.match(closer.text, /^wineGameOver [123] [1-9]\d* 1$/, 'the score and rounds cleared so far are filled in');
+    assert.equal(r.state.errand?.id, 'wine', 'the side panel still shows the wine run while its keeper has the last word');
+    assert.equal(game.submit('Merlot').events.length, 0);
+  });
+
+  test('a scene hate plays its story with the errand\'s own board, then returns to the shop for the warning', () => {
+    const game = inShop();
+    const r = game.submit('wine scene');
+    const all = says(r);
+    assert.deepEqual(all.map((e) => e.kind), ['wineStage', 'wineIntro', 'wineMan', 'wineMan', 'wineKeeper', 'wineAfter']);
+    assert.deepEqual(all.map((e) => e.who), ['narrator', 'narrator', 'other', 'other', 'foe', 'foe']);
+    assert.equal(all[4].title, 'MR WINE');
+    assert.ok(all.slice(2, 4).every((e) => e.title === 'THE JUICE MAN'));
+    assert.deepEqual(all.map((e) => e.scene), [null, 'vat1', 'vat1', 'vat1', 'vat1', null]);
+
+    const scene = all.filter((e) => e.scene);
+    assert.ok(scene.every((e) => e.board === scene[0].board), 'one board for the whole scene');
+    assert.equal(scene[0].board.title, 'ON THE RACK:');
+    assert.equal(scene[0].board.names.length, 3);
+    const wines = new Set(game.errand.def.items.map((i) => i.name));
+    assert.ok(scene[0].board.names.every((n) => wines.has(n)), 'the board lists wines, not cheeses');
+    assert.ok(all.filter((e) => !e.scene).every((e) => !('board' in e)));
+    assert.equal(r.state.phase, Phase.ERRAND);
+    assert.match(r.events.at(-1).text, /^wine ask \d$/);
+  });
+
+  test('the board leaves out wines already asked for, and the second strike repeats it in the second scene', () => {
+    const game = inShop();
+    game.submit('Rioja');
+    game.submit('Chianti');
+    const first = says(game.submit('wine scene')).find((e) => e.board).board;
+    assert.ok(!first.names.includes('Rioja') && !first.names.includes('Chianti'));
+    const r = game.submit('wine scene');
+    assert.equal(eventsOf(r, 'gameOver')[0].reason, 'caged');
+    const all = says(r);
+    assert.deepEqual(all.map((e) => e.kind), ['wineInvite', 'wineJoin', 'wineMan2', 'wineMan2', 'gameOver']);
+    assert.deepEqual(all.map((e) => e.scene), [null, 'vat2', 'vat2', 'vat2', 'vat2']);
+    assert.ok(all.filter((e) => e.scene).every((e) => e.board.names.join() === first.names.join()));
+    assert.deepEqual([all[4].who, all[4].title], ['foe', 'MR WINE']);
+  });
+
+  test('strikes are kept per hate and never shared with the cheese shop', () => {
+    const game = hateGame({ config: { petHates: [petHateConfig()] } });
+    game.submit('blue cheese');
+    enterErrand(game);
+    assert.equal(eventsOf(game.submit('wine rant'), 'petHate')[0].strike, 1, 'the cheese-shop strike does not count here');
+    assert.equal(eventsOf(game.submit('wine scene'), 'petHate')[0].strike, 1, 'each hate has its own count');
+    assert.equal(game.phase, Phase.ERRAND);
+    assert.equal(eventsOf(game.submit('wine scene'), 'gameOver')[0].reason, 'caged');
+    assert.equal(game.petHateStrikes.get('blue'), 1);
+  });
+
+  test('a first offence is still remembered after the wine is bought and the player is back, until a new game', () => {
+    const game = inShop();
+    game.submit('wine rant');
+    WINE.slice(0, 5).forEach((n) => game.submit(n));
+    assert.equal(game.phase, Phase.ERRAND_WON);
+    game.submit('');
+    assert.equal(game.petHateStrikes.get('wine-rant'), 1);
+    game.start();
+    assert.equal(game.petHateStrikes.size, 0);
+    assert.equal(game.petHateBoards.size, 0);
+  });
+
+  test('the words belong to the shop they were written for', () => {
+    const game = hateGame();
+    assert.equal(eventsOf(game.submit('wine rant'), 'petHate').length, 0, 'in the cheese shop it is just an unknown cheese');
+    assert.equal(game.petHateStrikes.size, 0);
+    enterErrand(game);
+    WINE.slice(0, 5).forEach((n) => game.submit(n));
+    game.submit('');
+    clearRound(game);
+    game.advance();
+    assert.equal(game.errand.id, 'bread');
+    assert.equal(eventsOf(game.submit('wine rant'), 'petHate').length, 0, 'the bread shop has no wine hates');
+    assert.equal(game.petHateStrikes.size, 0);
+  });
+
+  test('an errand with no closing lines falls back to Mr Rindley\'s game-over line', () => {
+    const def = makeErrandHateDef('wine', 1);
+    const { gameOver, ...lines } = def.lines;
+    assert.ok(gameOver);
+    const game = new Game(makeErrandHateBundle({ errands: [{ ...def, lines }, makeErrandDef('bread', 2)] }), { rng: seeded(1) });
+    game.start();
+    enterErrand(game);
+    game.submit('wine rant');
+    const closer = says(game.submit('wine rant')).find((e) => e.kind === 'gameOver');
+    assert.equal(closer.who, 'monger');
+  });
+});
+

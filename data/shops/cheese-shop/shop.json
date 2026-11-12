@@ -58,6 +58,15 @@
       "subtitle": "YOU ASKED FOR VEGAN CHEESE. TWICE.",
       "ending": "caged",
       "mood": "smug",
+      "board": {
+        "title": "FRESH IN:",
+        "count": 6,
+        "ids": [
+          "casu-marzu", "stinking-bishop", "mimolette", "cornish-yarg", "humboldt-fog", "cabrales", "livarot", "cashel-blue",
+          "stichelton", "caboc", "berkswell", "vieux-boulogne", "tete-de-moine", "gubbeen", "torta-del-casar", "oscypek",
+          "gammelost", "y-fenni", "langres", "banon"
+        ]
+      },
       "warn": [
         { "lines": "veganStage", "who": "narrator" },
         { "lines": "veganAsk" },
@@ -70,6 +79,19 @@
         { "lines": "veganJoin", "who": "narrator", "scene": "cage2" },
         { "lines": "veganCell2", "who": "other", "title": "THE CAGED MAN", "scene": "cage2" }
       ]
+    },
+    {
+      "id": "cheesecake",
+      "words": [
+        "cheesecake", "cheesecakes", "cheese cake", "cheese cakes", "new york cheesecake", "baked cheesecake",
+        "strawberry cheesecake", "blueberry cheesecake", "chocolate cheesecake", "lemon cheesecake", "vanilla cheesecake",
+        "no bake cheesecake", "japanese cheesecake", "basque cheesecake", "slice of cheesecake"
+      ],
+      "subtitle": "YOU WANTED PUDDING. WE SELL CHEESE.",
+      "ending": "ejected",
+      "mood": "flustered",
+      "warn": [{ "lines": "cheesecake" }],
+      "out": [{ "lines": "cheesecakeEject", "pick": "one", "cue": "wrong" }]
     }
   ],
   "scoring": {

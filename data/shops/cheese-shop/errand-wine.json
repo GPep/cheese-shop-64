@@ -62,6 +62,53 @@
     "hock"
   ],
   "examples": ["merlot", "malbec", "rioja", "chianti", "riesling", "shiraz"],
+  "petHates": [
+    {
+      "id": "boxed-wine",
+      "words": [
+        "boxed wine", "box wine", "wine box", "box of wine", "wine in a box", "wine in a bag", "wine in a carton", "wine carton",
+        "cask wine", "wine cask", "bag in box", "bag in a box", "bag in box wine", "goon", "goon bag", "a goon", "bagged wine",
+        "cheap boxed wine"
+      ],
+      "subtitle": "YOU SAID BOXED WINE ONCE TOO OFTEN.",
+      "ending": "ejected",
+      "mood": "flustered",
+      "warn": [{ "lines": "boxedWine" }],
+      "out": [{ "lines": "boxedWineEject", "pick": "one", "cue": "wrong" }]
+    },
+    {
+      "id": "grape-juice",
+      "words": [
+        "grape juice", "red grape juice", "white grape juice", "juice", "fruit juice", "grapejuice", "squash", "non alcoholic wine",
+        "nonalcoholic wine", "alcohol free wine", "alcohol free", "non alcoholic", "zero alcohol wine", "0 alcohol wine",
+        "dealcoholised wine", "dealcoholized wine", "no alcohol wine", "wine without alcohol", "virgin wine", "fizzy grape juice",
+        "sparkling grape juice"
+      ],
+      "subtitle": "YOU ASKED FOR GRAPE JUICE. TWICE.",
+      "ending": "caged",
+      "mood": "smug",
+      "board": {
+        "title": "ON THE RACK:",
+        "count": 6,
+        "ids": [
+          "furmint", "saperavi", "xinomavro", "assyrtiko", "nero-d-avola", "aglianico", "zweigelt", "commandaria", "franciacorta",
+          "vin-santo", "tannat", "arneis", "dolcetto", "banyuls", "marsanne", "roussanne", "godello", "verdicchio"
+        ]
+      },
+      "warn": [
+        { "lines": "juiceStage", "who": "narrator" },
+        { "lines": "juiceAsk" },
+        { "lines": "juiceVatIntro", "who": "narrator", "scene": "vat1" },
+        { "lines": "juiceVat1", "who": "other", "title": "THE JUICE MAN", "scene": "vat1" },
+        { "lines": "juiceAfter", "pick": "one" }
+      ],
+      "out": [
+        { "lines": "juiceInvite", "pick": "one", "cue": "wrong" },
+        { "lines": "juiceJoin", "who": "narrator", "scene": "vat2" },
+        { "lines": "juiceVat2", "who": "other", "title": "THE JUICE MAN", "scene": "vat2" }
+      ]
+    }
+  ],
   "items": [
     { "id": "merlot", "name": "Merlot", "aliases": ["merlot wine"], "tier": 1, "country": "France" },
     { "id": "chardonnay", "name": "Chardonnay", "aliases": ["chardonnay wine"], "tier": 1, "country": "France" },
@@ -318,6 +365,64 @@
       "The bottle clinks softly against your leg as you return to the cheese shop. Through the wall you hear someone humming, in a beret.",
       "You leave the wine merchant's. The bell rings again, in the key of disapproval. Ahead lies the cheese shop, and a moustache you know.",
       "The corridor between the two shops is shorter than it seems and has the same wallpaper at both ends. You are back at Mr Rindley's door."
+    ],
+    "boxedWine": [
+      "A box. You said a box. Do sit down, this will take a while, and I'm told it helps to have something to hold. The bottle is a sacred thing, and you've asked me for a carton with a tap.",
+      "Every wine has a shape. Burgundy slopes at the shoulder, like a man who has given up. Bordeaux stands square. Champagne wears glass thick as a bank door. Riesling is tall, thin and faintly hurt.",
+      "Chianti came in a round flask in a straw jacket, the fiasco, and I'll resist the obvious joke. Silvaner in Franken comes in the Bocksbeutel, a flat green flask, like a hip flask with ambitions.",
+      "Vin Jaune sits in a clavelin, sixty-two centilitres: what's left of a litre after six years in a barrel. Tokaji comes in fifty. Each has a reason. That is the point of a bottle.",
+      "Txakoli is poured from a great height into a tiny glass by a man who has no doubts. Pet-Nat wears a crown cap, like a beer, and is bottled while it is still making up its mind.",
+      "And the bag in a box. Australia, nineteen-sixties. A bag, in a box, with a tap. They call it a cask, or a goon, which is a very good word for a mistake with a plastic tap on it.",
+      "So. A real wine, in glass, with a cork, from a place that has a name. Name one. I'll wait. I've nowhere to be, and neither, now, do my feelings."
+    ],
+    "boxedWineEject": [
+      "'{input}' again. I gave you a sermon on glass, and shoulders, and sixty-two centilitres, and you've come back with a tap. Out. I need to lie down in a cellar.",
+      "'{input}'. A second time. Something in me has gone flat, like Champagne left open overnight. Out. Take your carton and your tap, and let the door do the rest.",
+      "No. Not twice. '{input}' is a plastic bag with a ten-year plan, and I won't have it in here. Out you go, and mind the crates.",
+      "You said '{input}' to a man who has just described Vin Jaune. I'm told there are cures for that, but none are sold here. Out."
+    ],
+    "juiceStage": [
+      "Mr Wineley's moustache goes rigid. He puts down the glass he was polishing, lifts his beret a quarter of an inch, and sets it back. The room seems, very slightly, to turn purple."
+    ],
+    "juiceAsk": [
+      "Do you know what happened to the last person to ask me for grape juice?",
+      "Why don't you ask him."
+    ],
+    "juiceVatIntro": [
+      "Behind the barrels, a great oak vat of crushed grapes bubbles gently. Chest-deep in it, in a beanie and a plaid shirt, stands a man the colour of a bruise. He gives you a little wave. It squelches."
+    ],
+    "juiceVat1": [
+      "Hello. I asked for grape juice. Once. Now I'm in the grapes, which is the same thing with extra steps and a great deal more stamping.",
+      "It's the waiting, mostly. Grape juice is just wine that hasn't been given the time. I've been given the time. I'm told it's a good vintage. I haven't had the nerve to taste it.",
+      "The only thing to read is that chalkboard. 'On the rack'. Rare wines, all of them real, which is a comfort of a kind. I can't reach any of them from here.",
+      "Take a tip from a man in a vat: name a wine. Any wine, a real one. Pick from the board, if you're stuck."
+    ],
+    "juiceAfter": [
+      "Right. Where were we. Wine, that's right, the fermented kind. Do name one, and with the courage of its vintage.",
+      "Ahem. Grape juice. I shall pretend it was a cough. Name a wine, and we shall all move on, with our feet dry.",
+      "Let us say no more about juice. A wine, please. A real one, from a real place, with a real hangover in it.",
+      "Now. A wine. A proper one, with a vintage and the patience to have earned it. I'm listening, and so is the vat."
+    ],
+    "juiceInvite": [
+      "'{input}'. Right. Step this way, please. The vat's through the barrels. Mind the grapes, and do take your shoes off, they stain.",
+      "Ah. '{input}'. I had a feeling. Do come round the back. There's a vat, a free half of it, and a very good view of the chalkboard.",
+      "'{input}'? Then you'll want the vat. Hop in, it's roomy. Well, it's roomy for two. And do mind the beanie, he's very fond of it.",
+      "'{input}'. How lovely. Another one. Please follow me past the barrels, and don't think of it as being pressed, think of it as being vintage."
+    ],
+    "juiceJoin": [
+      "Mr Wineley takes you gently by the elbow. There is a splash, and a long pause. Your hair has been swept into a bun, you are buttoned into plaid, and the vat's label now reads 'a person who asks for grape juice'."
+    ],
+    "juiceVat2": [
+      "Welcome. I'd say you'll get used to it, but you don't. You just get stickier.",
+      "Don't drink the vat. It's not juice any more. I think I'm becoming a Merlot, and you've a good chance of being a rose.",
+      "We could start a juice bar. We're standing in the stock. The only thing missing is the till, and the legal advice.",
+      "There's nothing to read but the chalkboard. 'On the rack', real wines every one. I'd have recommended them. Earlier. Over a glass."
+    ],
+    "gameOver": [
+      "Game over. Score {score}, rounds {rounds}. I'll file it with the vintages that didn't turn out.",
+      "Final tally: {score} points and {rounds} rounds. Do come again, when you've had a chance to ripen.",
+      "That's {score} points, {rounds} rounds, and one vat occupied. The cellar thanks you. The vat, rather less so.",
+      "Score {score}. Rounds {rounds}. I'll put it on the chalkboard, under 'Past Their Best', in the small writing."
     ],
     "welcome": [
       "Is that {item}? Hm. Well. I'd have chosen differently, but I wasn't asked, which is how I know it's a good choice. Fine. Cheese, then.",

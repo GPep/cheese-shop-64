@@ -172,4 +172,10 @@ export class Sfx {
     this.#tone(1500, 0, 0.12, { type: 'square', vol: 0.05, slideTo: 700 });
     this.#tone(900, 0.12, 0.2, { type: 'sawtooth', vol: 0.05, slideTo: 150 });
   }
+
+  /** Stepping through a magic door: a quick rising shimmer. */
+  warp() {
+    this.#tone(300, 0, 0.12, { type: 'triangle', vol: 0.05, slideTo: 900 });
+    this.#tone(600, 0.06, 0.16, { type: 'square', vol: 0.025, slideTo: 1500 });
+  }
 }

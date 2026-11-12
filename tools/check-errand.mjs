@@ -20,6 +20,7 @@ const result = validateErrand(def, {
   mainExcuses: bundle.excuses,
   banned: BANNED_PHRASES,
   killRound: bundle.config.rounds?.killScreen,
+  petHateIds: new Set((bundle.config.petHates ?? []).map((h) => h.id)),
 });
 console.log(JSON.stringify(result.stats));
 for (const w of result.warnings) console.log(`  warn  ${w}`);

@@ -5,14 +5,14 @@ import { MazeDirector } from '../src/core/maze-trip.js';
 import { pickRarePrize } from '../src/core/bonus.js';
 import { scoreCrumbs, scoreMazeWin } from '../src/core/scoring.js';
 import { Game, Phase } from '../src/core/game.js';
-import { makeItems, makeMazeBundle, makeMazeDef, playMaze, seeded } from './fixtures.js';
+import { firstMove, makeItems, makeMazeBundle, makeMazeDef, playMaze, seeded } from './fixtures.js';
 
 const BIT = [1, 2, 4, 8];
 const DX = [0, 1, 0, -1];
 const DY = [-1, 0, 1, 0];
 
-/** A grid with every wall open, bar the edges listed as [x, y, dir] (each is closed from both sides). */
-function gridMaze(cols, rows, closed = []) {
+/** A grid with every wall open, bar the edges listed as [x, y, dir] (each is closed from both sides), and any magic doors. */
+function gridMaze(cols, rows, closed = [], warps = []) {
   const passages = new Uint8Array(cols * rows);
   for (let y = 0; y < rows; y += 1) {
     for (let x = 0; x < cols; x += 1) {
@@ -27,16 +27,24 @@ function gridMaze(cols, rows, closed = []) {
     passages[y * cols + x] &= ~BIT[d];
     passages[(y + DY[d]) * cols + x + DX[d]] &= ~BIT[(d + 2) % 4];
   }
-  return new Maze(cols, rows, passages);
+  return new Maze(cols, rows, passages, warps);
 }
 
 /** 8x6: ring 0 is the outside, the chamber is the 4x2 block in the middle, the entrance is (4, 5). */
 const wallsAboveBottomRow = () => [0, 2, 3, 4, 5, 6, 7].map((x) => [x, 5, Dir.N]);
 
+const sideTunnel = (y, id = 0) => ({ kind: 'tunnel', id, a: { x: 0, y, dir: Dir.W }, b: { x: 7, y, dir: Dir.E } });
+
 function newRun(maze, options = {}) {
   const run = new MazeRun(maze, seeded(3), { lives: 3, mice: 0, playerMs: 100, miceMs: 150, graceMs: 300, ...options });
   run.mice = [];
   return run;
+}
+
+/** Lets go of everything and holds just `dir`. */
+function go(run, dir) {
+  run.releaseAll();
+  run.hold(dir);
 }
 
 /** Updates until the player has moved a cell (or the run ends); returns the events. */
@@ -78,42 +86,169 @@ describe('maze generation', () => {
     const b = generateMaze(seeded(5));
     const c = generateMaze(seeded(6));
     assert.deepEqual([...a.passages], [...b.passages]);
+    assert.deepEqual(a.warps, b.warps);
     assert.notDeepEqual([...a.passages], [...c.passages]);
   });
 });
 
+describe('magic doors in a generated maze', () => {
+  const mazes = Array.from({ length: 40 }, (_, i) => generateMaze(seeded(i + 1)));
+
+  test('most mazes get several, and none are added when none are asked for', () => {
+    assert.ok(mazes.reduce((n, m) => n + m.warps.length, 0) > 40);
+    assert.ok(mazes.some((m) => m.warps.some((w) => w.kind === 'tunnel')));
+    assert.ok(mazes.some((m) => m.warps.some((w) => w.kind === 'door')));
+    assert.equal(generateMaze(seeded(3), { tunnels: 0, doors: 0 }).warps.length, 0);
+    assert.ok(generateMaze(seeded(3), { tunnels: 0 }).warps.every((w) => w.kind === 'door'));
+  });
+
+  test('a tunnel is a gap in the outer wall, clear of the entrance, with a twin on the far side', () => {
+    for (const maze of mazes) {
+      for (const w of maze.warps.filter((x) => x.kind === 'tunnel')) {
+        for (const end of [w.a, w.b]) {
+          assert.equal(maze.ringAt(end.x, end.y), 0);
+          assert.ok(maze.hasTunnel(end.x, end.y, end.dir));
+          assert.equal(maze.open(end.x, end.y, end.dir), false, 'the gap is in the wall, not a passage');
+        }
+        if (w.a.dir === Dir.N) assert.ok(Math.abs(w.a.x - maze.start.x) >= 3, 'not next to the entrance');
+      }
+    }
+  });
+
+  test('a door is a dead end away from the entrance and the goal, a good walk from its twin', () => {
+    for (const maze of mazes) {
+      for (const w of maze.warps.filter((x) => x.kind === 'door')) {
+        const far = maze.distances(w.a.x, w.a.y)[w.b.y * maze.cols + w.b.x];
+        assert.ok(far >= 14, `twin doors only ${far} steps apart`);
+        for (const end of [w.a, w.b]) {
+          assert.equal(maze.neighbours(end.x, end.y).length, 1, 'a dead end, so no corridor is cut in two');
+          assert.ok(!maze.isChamber(end.x, end.y));
+          assert.ok(end.x !== maze.start.x || end.y !== maze.start.y);
+          assert.ok(maze.isDoor(end.x, end.y));
+        }
+      }
+    }
+  });
+
+  test('they are shortcuts, not a way round the maze: the cheese is still a long way off, and the mice can reach everything', () => {
+    for (const maze of mazes) {
+      assert.ok(maze.connected, 'every cell is reachable without a magic door');
+      assert.ok(maze.routeLength >= 24, `the route is only ${maze.routeLength} steps`);
+      assert.ok(maze.routeLength <= maze.pathLength);
+    }
+  });
+});
+
+describe('stepping through magic doors', () => {
+  test('a tunnel leads out of one side and in on the other, heading the same way', () => {
+    const maze = gridMaze(8, 6, [], [sideTunnel(2), { kind: 'tunnel', id: 1, a: { x: 3, y: 0, dir: Dir.N }, b: { x: 3, y: 5, dir: Dir.S } }]);
+    assert.ok(maze.hasTunnel(0, 2, Dir.W) && maze.hasTunnel(7, 2, Dir.E));
+    assert.equal(maze.hasTunnel(0, 3, Dir.W), false);
+    assert.deepEqual(maze.step(0, 2, Dir.W), { x: 7, y: 2, dir: Dir.W, warp: { kind: 'tunnel', id: 0, from: { x: 0, y: 2 }, to: { x: 7, y: 2 } } });
+    assert.deepEqual(maze.step(7, 2, Dir.E), { x: 0, y: 2, dir: Dir.E, warp: { kind: 'tunnel', id: 0, from: { x: 7, y: 2 }, to: { x: 0, y: 2 } } });
+    assert.equal(maze.step(3, 0, Dir.N).y, 5);
+    assert.equal(maze.step(3, 5, Dir.S).y, 0);
+    assert.equal(maze.step(0, 3, Dir.W), null, 'the rest of the outer wall is solid');
+    assert.deepEqual(maze.step(1, 1, Dir.E), { x: 2, y: 1, dir: Dir.E, warp: null });
+  });
+
+  test('stepping into a door cell comes out of its twin; the way out of a door is ordinary', () => {
+    const maze = gridMaze(8, 6, [], [{ kind: 'door', id: 2, a: { x: 1, y: 1 }, b: { x: 6, y: 4 } }]);
+    assert.ok(maze.isDoor(1, 1) && maze.isDoor(6, 4) && !maze.isDoor(2, 2));
+    assert.deepEqual(maze.step(1, 2, Dir.N), { x: 6, y: 4, dir: Dir.N, warp: { kind: 'door', id: 2, from: { x: 1, y: 1 }, to: { x: 6, y: 4 } } });
+    assert.deepEqual(maze.step(5, 4, Dir.E).warp?.to, { x: 1, y: 1 });
+    assert.deepEqual(maze.step(6, 4, Dir.W), { x: 5, y: 4, dir: Dir.W, warp: null });
+  });
+
+  test('distances only use the doors when asked to', () => {
+    const maze = gridMaze(8, 6, [], [sideTunnel(2)]);
+    assert.equal(maze.distances(0, 2)[2 * 8 + 7], 7);
+    assert.equal(maze.distances(0, 2, { warps: true })[2 * 8 + 7], 1);
+    assert.equal(maze.pathLength, maze.routeLength, 'this tunnel does not shorten the way in');
+    assert.ok(maze.connected);
+  });
+});
+
 describe('moving through the maze', () => {
-  test('nothing moves until the first steer', () => {
+  test('nothing moves until a direction is first held', () => {
     const run = newRun(gridMaze(8, 6, wallsAboveBottomRow()));
     run.update(2000);
     assert.deepEqual(run.player, { x: 4, y: 5 });
     assert.equal(run.started, false);
-    run.steer(Dir.W);
+    run.hold(Dir.W);
     assert.equal(run.started, true);
     stepOnce(run);
     assert.deepEqual(run.player, { x: 3, y: 5 });
   });
 
-  test('walls stop the player and a blocked steer does not move them', () => {
+  test('the customer walks while a key is held and stands still once it is let go', () => {
     const run = newRun(gridMaze(8, 6, wallsAboveBottomRow()));
-    run.steer(Dir.N);
+    run.hold(Dir.W);
+    stepOnce(run);
+    stepOnce(run);
+    assert.deepEqual(run.player, { x: 2, y: 5 });
+    run.release(Dir.W);
+    run.update(2000);
+    assert.deepEqual(run.player, { x: 2, y: 5 }, 'no key held: no movement');
+    run.hold(Dir.E);
+    stepOnce(run);
+    assert.deepEqual(run.player, { x: 3, y: 5 });
+  });
+
+  test('a quick tap that is let go before the next step is due is remembered for one step, and only one', () => {
+    const run = newRun(gridMaze(8, 6, wallsAboveBottomRow()));
+    run.hold(Dir.W);
+    run.release(Dir.W);
+    run.update(1000);
+    assert.deepEqual(run.player, { x: 3, y: 5 }, 'a tap on its own is one step');
+    run.hold(Dir.W);
+    run.release(Dir.W);
+    run.update(1000);
+    assert.deepEqual(run.player, { x: 2, y: 5 }, 'and a second tap is a second step');
+  });
+
+  test('a tap into a wall is forgotten, not saved for later', () => {
+    const run = newRun(gridMaze(8, 6, wallsAboveBottomRow()));
+    run.hold(Dir.N);
+    run.release(Dir.N);
+    run.update(300);
+    assert.equal(run.pending, null);
+    assert.deepEqual(run.player, { x: 4, y: 5 });
+  });
+
+  test('walls stop the player and a blocked key does not move them', () => {
+    const run = newRun(gridMaze(8, 6, wallsAboveBottomRow()));
+    run.hold(Dir.N);
     run.update(1000);
     assert.deepEqual(run.player, { x: 4, y: 5 });
-    run.steer(Dir.W);
+    go(run, Dir.W);
     for (let i = 0; i < 40; i += 1) run.update(250);
     assert.deepEqual(run.player, { x: 0, y: 5 }, 'runs until the corner and stops there');
   });
 
-  test('a turn is queued and taken at the first opening, as in Pac-Man', () => {
+  test('holding along a corridor and tapping a side turn takes the turn at the first opening, as in Pac-Man', () => {
     const run = newRun(gridMaze(8, 6, wallsAboveBottomRow().filter(([x]) => x !== 1)));
-    run.steer(Dir.W);
+    run.hold(Dir.W);
     stepOnce(run);
-    run.steer(Dir.N);
+    run.hold(Dir.N);
     stepOnce(run);
     stepOnce(run);
     assert.deepEqual(run.player, { x: 1, y: 5 });
     stepOnce(run);
     assert.deepEqual(run.player, { x: 1, y: 4 });
+  });
+
+  test('the latest key held wins, and letting it go falls back to the one still down', () => {
+    const run = newRun(gridMaze(8, 6));
+    run.hold(Dir.W);
+    stepOnce(run);
+    run.hold(Dir.N);
+    stepOnce(run);
+    assert.deepEqual(run.player, { x: 3, y: 4 });
+    run.release(Dir.N);
+    stepOnce(run);
+    assert.deepEqual(run.player, { x: 2, y: 4 });
+    assert.deepEqual(run.held, [Dir.W]);
   });
 
   test('crumbs are eaten once each, never on the entrance or in the chamber', () => {
@@ -122,11 +257,11 @@ describe('moving through the maze', () => {
     assert.equal(run.crumbs[5 * 8 + 4], 0, 'no crumb on the entrance');
     for (let y = 0; y < 6; y += 1) for (let x = 0; x < 8; x += 1) if (maze.isChamber(x, y)) assert.equal(run.crumbs[y * 8 + x], 0);
     assert.equal(run.crumbsTotal, 48 - 8 - 1);
-    run.steer(Dir.W);
+    go(run, Dir.W);
     const events = [];
     for (let i = 0; i < 3; i += 1) events.push(...stepOnce(run));
     assert.deepEqual(events.filter((e) => e.type === 'crumb').map((e) => e.eaten), [1, 2, 3]);
-    run.steer(Dir.E);
+    go(run, Dir.E);
     for (let i = 0; i < 4; i += 1) events.push(...stepOnce(run));
     assert.equal(run.crumbsEaten, 4, 'only the crumb at the entrance side is new; the way back is bare');
     assert.equal(run.crumbs.reduce((a, b) => a + b, 0), run.crumbsTotal - run.crumbsEaten);
@@ -134,7 +269,7 @@ describe('moving through the maze', () => {
 
   test('entering the goal chamber wins and ends the run', () => {
     const run = newRun(gridMaze(8, 6, [[0, 5, Dir.N]]));
-    run.steer(Dir.N);
+    run.hold(Dir.N);
     const events = stepOnce(run);
     assert.deepEqual(run.player, { x: 4, y: 4 });
     assert.equal(run.result, null, 'ring 1 is not the chamber');
@@ -142,24 +277,69 @@ describe('moving through the maze', () => {
     assert.equal(run.result, 'won');
     assert.ok(events.some((e) => e.type === 'won'));
     assert.equal(run.over, true);
-    run.steer(Dir.W);
+    run.hold(Dir.W);
     assert.deepEqual(run.update(1000), [], 'a finished run stays finished');
   });
 
-  test('pausing freezes everyone', () => {
+  test('pausing freezes everyone, and letting go of everything leaves the customer standing', () => {
     const run = newRun(gridMaze(8, 6, wallsAboveBottomRow()));
-    run.steer(Dir.W);
+    run.hold(Dir.W);
     run.paused = true;
     run.update(1000);
     assert.deepEqual(run.player, { x: 4, y: 5 });
     run.paused = false;
     stepOnce(run);
     assert.deepEqual(run.player, { x: 3, y: 5 });
+    run.releaseAll();
+    run.update(1000);
+    assert.deepEqual(run.player, { x: 3, y: 5 });
+  });
+});
+
+describe('walking through magic doors', () => {
+  test('a tunnel in the outer wall carries the customer across and on in the same direction', () => {
+    const run = newRun(gridMaze(8, 6, wallsAboveBottomRow(), [sideTunnel(5)]));
+    run.hold(Dir.W);
+    const events = [];
+    for (let i = 0; i < 5; i += 1) events.push(...stepOnce(run));
+    assert.deepEqual(run.player, { x: 7, y: 5 });
+    const warps = events.filter((e) => e.type === 'warp');
+    assert.equal(warps.length, 1);
+    assert.deepEqual([warps[0].kind, warps[0].id, warps[0].from, warps[0].to], ['tunnel', 0, { x: 0, y: 5 }, { x: 7, y: 5 }]);
+    stepOnce(run);
+    assert.deepEqual(run.player, { x: 6, y: 5 }, 'still heading west');
+  });
+
+  test('a door at a dead end sends the customer to its twin, and neither door holds a crumb', () => {
+    const maze = gridMaze(8, 6, wallsAboveBottomRow(), [{ kind: 'door', id: 3, a: { x: 2, y: 5 }, b: { x: 6, y: 5 } }]);
+    const run = newRun(maze);
+    assert.equal(run.crumbsTotal, 48 - 8 - 1 - 2);
+    assert.equal(run.crumbs[5 * 8 + 2] + run.crumbs[5 * 8 + 6], 0);
+    run.hold(Dir.W);
+    const events = [...stepOnce(run), ...stepOnce(run)];
+    assert.deepEqual(run.player, { x: 6, y: 5 });
+    assert.deepEqual(events.find((e) => e.type === 'warp'), { type: 'warp', kind: 'door', id: 3, from: { x: 2, y: 5 }, to: { x: 6, y: 5 } });
+    assert.equal(run.crumbsEaten, 1, 'only the crumb before the door');
+  });
+
+  test('a mouse cannot use them: it walks to the next cell like any other', () => {
+    const maze = gridMaze(8, 6, wallsAboveBottomRow(), [sideTunnel(5), { kind: 'door', id: 1, a: { x: 2, y: 5 }, b: { x: 6, y: 3 } }]);
+    const run = newRun(maze, { lives: 99 });
+    run.hold(Dir.N);
+    run.mice = [{ x: 3, y: 5, dir: Dir.W, timer: 0 }];
+    const seen = [];
+    for (let i = 0; i < 3; i += 1) {
+      run.update(150);
+      seen.push(`${run.mice[0].x},${run.mice[0].y}`);
+    }
+    assert.deepEqual(seen, ['2,5', '1,5', '0,5'], 'through the door cell, not to its twin');
+    run.update(150);
+    assert.equal(run.mice[0].x, 1, 'at the tunnel it turns round instead of coming out the other side');
   });
 });
 
 describe('the mice', () => {
-  test('they stay put until the player first steers', () => {
+  test('they stay put until the player first holds a direction', () => {
     const maze = generateMaze(seeded(2));
     const run = new MazeRun(maze, seeded(2), { mice: 3 });
     const before = run.mice.map((m) => `${m.x},${m.y}`);
@@ -172,7 +352,7 @@ describe('the mice', () => {
       const maze = generateMaze(seeded(seed));
       const run = new MazeRun(maze, seeded(seed), { mice: 3, lives: 1e9, graceMs: 0 });
       assert.equal(run.mice.length, 3);
-      run.steer(Dir.N === 0 && !maze.open(maze.start.x, maze.start.y, Dir.N) ? Dir.S : Dir.N);
+      run.hold(Dir.N);
       const seen = new Set();
       for (let i = 0; i < 4000 && !run.over; i += 1) {
         run.update(TICK);
@@ -188,9 +368,8 @@ describe('the mice', () => {
   test('a bite costs a life, sends everyone back and gives the player a moment before they move again', () => {
     const maze = gridMaze(8, 6, wallsAboveBottomRow());
     const run = newRun(maze, { graceMs: 300 });
-    run.steer(Dir.W);
+    run.hold(Dir.W);
     stepOnce(run);
-    run.steer(Dir.W);
     stepOnce(run);
     const eaten = run.crumbsEaten;
     run.mice = [{ x: 1, y: 5, dir: Dir.E, timer: -10_000 }];
@@ -201,19 +380,33 @@ describe('the mice', () => {
     assert.equal(run.lives, 2);
     assert.equal(run.result, null);
     assert.deepEqual(run.player, { x: 4, y: 5 }, 'back at the entrance');
-    assert.equal(run.started, false);
+    assert.equal(run.started, true, 'the key is still down, so they are ready to go');
     assert.equal(run.crumbsEaten, eaten + 1, 'crumbs already eaten stay eaten');
-    run.steer(Dir.W);
     run.update(250);
     assert.deepEqual(run.player, { x: 4, y: 5 }, 'still frozen');
     run.update(TICK * 20);
     assert.notDeepEqual(run.player, { x: 4, y: 5 }, 'and then off again');
   });
 
+  test('a bite while no key is down leaves the customer standing until one is', () => {
+    const run = newRun(gridMaze(8, 6, wallsAboveBottomRow()), { graceMs: 300 });
+    run.hold(Dir.W);
+    stepOnce(run);
+    stepOnce(run);
+    run.release(Dir.W);
+    run.mice = [{ x: 1, y: 5, dir: Dir.E, timer: 0 }];
+    run.update(300);
+    assert.equal(run.lives, 2);
+    assert.deepEqual(run.player, { x: 4, y: 5 });
+    assert.equal(run.started, false);
+    run.update(2000);
+    assert.deepEqual(run.player, { x: 4, y: 5 });
+  });
+
   test('the last life ends the run as a loss', () => {
     const run = newRun(gridMaze(8, 6, wallsAboveBottomRow()), { lives: 1 });
     run.mice = [{ x: 3, y: 5, dir: Dir.E, timer: -10_000 }];
-    run.steer(Dir.W);
+    run.hold(Dir.W);
     const events = stepOnce(run);
     assert.equal(run.result, 'lost');
     assert.equal(run.lives, 0);
@@ -306,10 +499,12 @@ describe('the stockroom inside a game', () => {
     assert.ok(maze.crumbsTotal > 20);
   });
 
-  test('typed text and ticks are ignored until the maze is entered, and steering is ignored outside it', () => {
+  test('typed text and ticks are ignored until the maze is entered, and holding a direction is ignored outside it', () => {
     const game = newGame();
     assert.deepEqual(game.tickMaze(1000).events, []);
-    game.steerMaze(Dir.N);
+    game.holdMaze(Dir.N);
+    game.releaseMaze(Dir.N);
+    game.releaseMazeAll();
     assert.equal(game.mazeRun, null);
     enterMaze(game);
     assert.deepEqual(game.submit('Gouda').events, [], 'typing does nothing in the maze');
@@ -382,14 +577,34 @@ describe('the stockroom inside a game', () => {
     const game = newGame();
     enterMaze(game);
     const run = game.mazeRun;
-    run.mice = [{ x: run.maze.neighbours(run.maze.start.x, run.maze.start.y)[0].x, y: run.maze.neighbours(run.maze.start.x, run.maze.start.y)[0].y, dir: 0, timer: -10_000 }];
-    game.steerMaze(run.maze.neighbours(run.maze.start.x, run.maze.start.y)[0].dir);
+    const first = firstMove(run.maze);
+    run.mice = [{ x: first.x, y: first.y, dir: 0, timer: -10_000 }];
+    game.holdMaze(first.dir);
     const r = game.tickMaze(run.playerMs);
     const bite = of(r.events, 'mazeCaught')[0];
     assert.equal(bite.lives, 2);
     assert.match(bite.text, /stockroom caught \d/);
     assert.equal(game.phase, Phase.MAZE, 'one bite does not end the trip');
     assert.equal(r.state.maze.lives, 2);
+  });
+
+  test('walking through a magic door is reported, with the kind, the door and where it came out', () => {
+    const big = makeMazeDef('stockroom', 1, { maze: { cols: 20, rows: 12, gaps: 2, blockers: 2, tunnels: 2, doors: 2, tries: 40 } });
+    const game = newGame({ mazes: [big] });
+    enterMaze(game);
+    const run = game.mazeRun;
+    run.mice = [];
+    const tunnel = run.maze.warps.find((w) => w.kind === 'tunnel');
+    assert.ok(tunnel, 'the fixture maze gets a tunnel');
+    run.player.x = tunnel.a.x;
+    run.player.y = tunnel.a.y;
+    game.holdMaze(tunnel.a.dir);
+    const warp = of(game.tickMaze(TICK).events, 'mazeWarp')[0];
+    assert.ok(warp, 'reported');
+    assert.deepEqual([warp.kind, warp.id], ['tunnel', tunnel.id]);
+    assert.deepEqual(warp.from, { x: tunnel.a.x, y: tunnel.a.y });
+    assert.deepEqual(warp.to, { x: tunnel.b.x, y: tunnel.b.y });
+    assert.deepEqual(run.player, { x: tunnel.b.x, y: tunnel.b.y });
   });
 
   test('losing all three lives throws the player out: game over, crumbs scored, nothing in the basket', () => {

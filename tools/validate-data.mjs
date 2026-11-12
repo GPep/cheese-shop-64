@@ -7,6 +7,7 @@ import { normalise, squash } from '../src/core/text.js';
 import { buildScript } from '../src/ui/killscreen.js';
 import { validateErrand } from './validate-errands.mjs';
 import { validateMaze } from './validate-mazes.mjs';
+import { validatePetHates } from './validate-pethates.mjs';
 import { toDrawable } from '../src/render/font.js';
 import { wrapText } from '../src/render/screen.js';
 import { nodeReader, shopsDir } from './node-reader.mjs';
@@ -319,7 +320,8 @@ export function validateBundle(bundle, shopId) {
   if (config.bonus) validateBonus({ bundle, itemIds, err, warn, stats: bonusStats });
 
   // ---- pet hates (optional: forbidden words; a scripted warning the first time, a scripted ending the second)
-  if (config.petHates !== undefined) validatePetHates({ config, lines, matcher, err });
+  const petHateIds = new Set();
+  if (config.petHates !== undefined) validatePetHates({ hates: config.petHates, scope: 'shop.json: petHates', lines, matcher, items, err, ids: petHateIds });
 
   // ---- errands (optional: side trips to the wine merchant, the bakery and so on, each with its own catalogue)
   const errandStats = [];
@@ -329,7 +331,7 @@ export function validateBundle(bundle, shopId) {
     if (errandIds.has(def.id)) err(`errand ${def.id}: id is used by another errand file`);
     errandIds.add(def.id);
     if (RESERVED_HOW.includes(def.id)) err(`errand ${def.id}: id clashes with a basket label (${RESERVED_HOW.join(', ')})`);
-    const result = validateErrand(def, { cheeseIds: itemIds, cheeseMatcher: matcher, mainExcuses: seenExcuses, banned: BANNED_PHRASES, killRound: config.rounds?.killScreen });
+    const result = validateErrand(def, { cheeseIds: itemIds, cheeseMatcher: matcher, mainExcuses: seenExcuses, banned: BANNED_PHRASES, killRound: config.rounds?.killScreen, petHateIds });
     for (const e of result.errors) err(`errand ${def.id}: ${e}`);
     for (const w of result.warnings) warn(`errand ${def.id}: ${w}`);
     errandStats.push({ id: def.id, ...result.stats });
@@ -588,109 +590,6 @@ function validateThemeLines(theme, { items, riddles, err }) {
       }
     }
     if (new Set(everything).size !== everything.length) err(`bonus: ${theme.id}.${key} contains duplicates`);
-  }
-}
-
-// Pet-hate scripts are spoken in the normal dialogue box; each entry must fit on one page.
-const PET_HATE_ENDINGS = ['ejected', 'caged'];
-const PET_HATE_MOODS = ['calm', 'flustered', 'desperate', 'smug', 'defeated'];
-const PET_HATE_SPEAKERS = ['monger', 'narrator', 'other'];
-const PET_HATE_ROWS = 6;
-
-function validatePetHates({ config, lines, matcher, err }) {
-  const hates = config.petHates;
-  if (!Array.isArray(hates)) {
-    err('shop.json: petHates must be a list');
-    return;
-  }
-  const ids = new Set();
-  const seenWords = new Map();
-  for (const [index, hate] of hates.entries()) {
-    const label = `shop.json: petHates[${index}]`;
-    if (!hate || typeof hate !== 'object') {
-      err(`${label} must be an object`);
-      continue;
-    }
-    const { id, words, subtitle, ending, mood, warn, out } = hate;
-    if (typeof id !== 'string' || !id.trim()) err(`${label}.id is missing`);
-    else if (ids.has(id)) err(`${label}.id "${id}" is used twice`);
-    else ids.add(id);
-    const name = `shop.json: petHates "${id}"`;
-
-    if (!Array.isArray(words) || words.length === 0 || words.some((w) => typeof w !== 'string' || !normalise(w))) {
-      err(`${name}.words must be a non-empty list of words`);
-    } else {
-      for (const word of words) {
-        const hit = matcher.findExact(word);
-        if (hit) err(`${name} word "${word}" is also the name/alias of item ${hit.id}`);
-        const key = normalise(word);
-        if (seenWords.has(key) && seenWords.get(key) !== id) err(`${name} word "${word}" is also a word of "${seenWords.get(key)}"`);
-        seenWords.set(key, id);
-      }
-    }
-    if (typeof subtitle !== 'string' || !subtitle.trim()) err(`${name}.subtitle is missing`);
-    else {
-      if (subtitle.length > 40) err(`${name}.subtitle is ${subtitle.length} chars (max 40)`);
-      if (toDrawable(subtitle) !== subtitle) err(`${name}.subtitle has characters the font cannot draw: "${subtitle}"`);
-    }
-    if (!PET_HATE_ENDINGS.includes(ending)) err(`${name}.ending must be one of ${PET_HATE_ENDINGS.join(', ')}`);
-    if (mood !== undefined && !PET_HATE_MOODS.includes(mood)) err(`${name}.mood must be one of ${PET_HATE_MOODS.join(', ')}`);
-
-    for (const [scriptName, script] of [['warn', warn], ['out', out]]) {
-      if (!Array.isArray(script) || script.length === 0) {
-        err(`${name}.${scriptName} must be a non-empty list of steps`);
-        continue;
-      }
-      for (const step of script) validatePetHateStep({ step, label: `${name}.${scriptName}`, lines, err });
-    }
-  }
-}
-
-function validatePetHateStep({ step, label, lines, err }) {
-  if (!step || typeof step.lines !== 'string') {
-    err(`${label} has a step without a "lines" group name`);
-    return;
-  }
-  const who = step.who ?? 'monger';
-  if (!PET_HATE_SPEAKERS.includes(who)) err(`${label} step "${step.lines}" has an unknown speaker "${who}"`);
-  if (who === 'other' && (typeof step.title !== 'string' || !step.title.trim() || step.title.length > 20 || toDrawable(step.title) !== step.title)) {
-    err(`${label} step "${step.lines}" needs a drawable title of up to 20 characters for the other speaker`);
-  }
-  const pick = step.pick ?? 'all';
-  if (!['all', 'one'].includes(pick)) err(`${label} step "${step.lines}" has an unknown pick "${pick}"`);
-
-  const value = lines[step.lines];
-  const key = step.lines;
-  const checkList = (list, name, min, allowInput) => {
-    if (!Array.isArray(list)) {
-      err(`${name} is missing`);
-      return [];
-    }
-    if (list.length < min) err(`${name} has ${list.length} entries (need ${min}+)`);
-    for (const text of list) {
-      if (typeof text !== 'string' || !text.trim()) {
-        err(`${name} has an empty entry`);
-        continue;
-      }
-      if (!ASCII_RE.test(text)) err(`${name} entry must be plain ASCII: "${text.slice(0, 40)}..."`);
-      for (const p of placeholders(text)) if (!(allowInput && p === 'input')) err(`${name} uses unknown placeholder {${p}}`);
-      const rows = wrapText(text.replace(/\{input\}/g, 'X'.repeat(24)), DIALOGUE_COLS).length;
-      if (rows > PET_HATE_ROWS) err(`${name} entry needs ${rows} rows (the box holds ${PET_HATE_ROWS}): "${text.slice(0, 40)}..."`);
-    }
-    return list;
-  };
-
-  if (Array.isArray(value)) {
-    const list = checkList(value, `lines: ${key}`, pick === 'one' ? 3 : 1, pick === 'one');
-    if (new Set(list).size !== list.length) err(`lines: "${key}" contains duplicates`);
-  } else if (value && typeof value === 'object') {
-    const everything = [];
-    for (const tier of LEVELS) {
-      everything.push(...checkList(value[tier], `lines: ${key}.${tier}`, pick === 'one' ? 3 : 2, pick === 'one'));
-    }
-    if (new Set(everything).size !== everything.length) err(`lines: "${key}" contains duplicates`);
-  } else {
-    err(`${label} refers to lines "${key}", which does not exist`);
   }
 }
 
