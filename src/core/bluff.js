@@ -1,6 +1,7 @@
 // Decides when the shopkeeper interrupts with a "special offer", which one, and whether the player judged it correctly.
 import { pick } from './rng.js';
 
+/** The offer is "would you like to buy it?": REAL means yes (buy it), INVENTED means no (decline). */
 export const BluffChoice = Object.freeze({ REAL: 'real', INVENTED: 'invented' });
 
 const DEFAULTS = { chance: 0.25, minGap: 2, maxPerRound: 1, minRequestIndex: 2 };

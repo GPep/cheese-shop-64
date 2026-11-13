@@ -9,7 +9,7 @@ export const DEFAULT_ERRAND_REQUIRED = 5;
 
 export class Errand {
   /**
-   * @param {object} def one errand file: { id, afterRound, required, theme, categories, examples, petHates, items, excuses, lines }
+   * @param {object} def one errand file: { id, afterRound, required, theme, categories, rants, examples, petHates, items, excuses, lines }
    * @param {() => number} rng
    * @param {{itemSpecificChance?: number}} options
    */
@@ -20,7 +20,9 @@ export class Errand {
     this.required = def.required ?? DEFAULT_ERRAND_REQUIRED;
     this.theme = def.theme;
     this.petHates = new Map((def.petHates ?? []).map((h) => [h.id, h]));
-    this.matcher = new Matcher(def.items, def.categories ?? [], [...this.petHates.values()]);
+    // a rant is the keeper's set piece for a family word such as "red wine": it plays in full once, then in brief
+    this.rants = new Map((def.rants ?? []).map((r) => [r.id, r]));
+    this.matcher = new Matcher(def.items, def.categories ?? [], [...this.petHates.values()], [...this.rants.values()]);
     this.excuses = new ExcusePicker(def.excuses ?? [], null, rng, options);
     this.lines = new LinePicker(def.lines ?? {}, rng);
     this.reset();
@@ -31,6 +33,7 @@ export class Errand {
     this.lines.reset();
     this.requested = [];
     this.ids = new Set();
+    this.heardRants = new Set();
     this.count = 0;
     this.done = false;
   }

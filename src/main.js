@@ -247,9 +247,11 @@ class App {
         case 'offer':
           beats.push({ title: 'SPECIAL OFFER', tone: 'offer', text: e.text, cue: null });
           break;
-        case 'reveal':
+        case 'reveal': {
+          const bought = e.choice === 'real';
+          const title = e.correct ? (bought ? 'SOLD!' : 'WELL SPOTTED!') : bought ? 'YOU WERE CONNED!' : 'YOU MISSED OUT!';
           beats.push({
-            title: e.correct ? 'CORRECT!' : 'WRONG!',
+            title,
             tone: e.correct ? 'good' : 'bad',
             header: `${e.name.toUpperCase()} IS ${e.real ? 'REAL' : 'INVENTED'}`,
             headerColor: C.WHITE,
@@ -257,6 +259,7 @@ class App {
             cue: e.correct ? 'correct' : 'wrong',
           });
           break;
+        }
         case 'roundWon':
         case 'errandWon':
         case 'mazeWon':
@@ -862,9 +865,9 @@ class App {
         e.preventDefault();
         return this.perform({ type: 'confirm', yes: k === 'y' });
       }
-      if (this.promptKind === 'bluff' && (k === 'r' || k === 'i')) {
+      if (this.promptKind === 'bluff' && (k === 'y' || k === 'n')) {
         e.preventDefault();
-        return this.perform({ type: 'bluff', choice: k === 'r' ? 'real' : 'invented' });
+        return this.perform({ type: 'bluff', choice: k === 'y' ? 'real' : 'invented' });
       }
     }
     return undefined;

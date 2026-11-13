@@ -33,6 +33,8 @@ export const ERRAND_LINE_RULES = {
   welcome: { vars: ['item'], min: 4, mustHave: ['item'] },
 };
 export const ERRAND_SOLD_MIN = 4;
+// A rant is a harmless set piece: it must never sound like a warning or a threat of ejection.
+const RANT_FORBIDDEN_RE = /\b(thrown out|throw you|kicked|barred|banned|ejected|caged|consequences?|warn(ed|ing)?|last chance|strike)\b/i;
 // The keeper's last word when a pet hate ends the game here (required only by an errand that has pet hates).
 export const ERRAND_CLOSER_RULE = { vars: ['score', 'rounds'], min: 3 };
 
@@ -94,7 +96,7 @@ export function validateErrand(def, ctx) {
   const items = Array.isArray(def.items) ? def.items : [];
   const categories = Array.isArray(def.categories) ? def.categories : [];
   if (categories.length < 5) err(`only ${categories.length} categories (need 5+)`);
-  const matcher = new Matcher(items, categories, []);
+  const matcher = new Matcher(items, categories, [], Array.isArray(def.rants) ? def.rants : []);
   const itemIds = new Set();
   const tierCounts = { 1: 0, 2: 0, 3: 0 };
   for (const item of items) {
@@ -234,6 +236,43 @@ export function validateErrand(def, ctx) {
     if (petHateCount > 0) checkList('gameOver', lines.gameOver, ERRAND_CLOSER_RULE);
   }
 
+  // ---- rants (optional: a family word such as "red wine" gets the keeper's own set piece, then a fresh short line each time)
+  const rants = Array.isArray(def.rants) ? def.rants : [];
+  if (def.rants !== undefined && !Array.isArray(def.rants)) err('rants must be an array');
+  const rantIds = new Set();
+  const rantWords = new Map();
+  for (const rant of rants) {
+    const label = `rants: ${rant?.id}`;
+    if (!ID_RE.test(rant?.id ?? '')) err(`rants: bad id "${rant?.id}"`);
+    if (rantIds.has(rant?.id)) err(`rants: duplicate id "${rant?.id}"`);
+    rantIds.add(rant?.id);
+    if (!Array.isArray(rant?.words) || rant.words.length < 3) err(`${label} needs 3+ words`);
+    for (const word of rant?.words ?? []) {
+      if (typeof word !== 'string' || !word.trim()) {
+        err(`${label} has an empty word`);
+        continue;
+      }
+      const hit = matcher.findExact(word);
+      if (hit) err(`${label}: word "${word}" is also the name/alias of item ${hit.id}`);
+      if (cheeseMatcher && (cheeseMatcher.findExact(word) || cheeseMatcher.isPetHate(word))) err(`${label}: word "${word}" is a cheese or a cheese pet hate`);
+      const key = normalise(word);
+      if (rantWords.has(key) && rantWords.get(key) !== rant.id) err(`${label}: word "${word}" is also a word of rant ${rantWords.get(key)}`);
+      rantWords.set(key, rant.id);
+      if (categories.some((c) => normalise(c) === key)) err(`${label}: word "${word}" is also a plain category`);
+    }
+    for (const [field, min] of [['lines', 5], ['again', 4]]) {
+      const group = rant?.[field];
+      if (typeof group !== 'string' || !group) {
+        err(`${label} has no "${field}" group name`);
+        continue;
+      }
+      checkList(group, lines[group], { vars: ['input'], min });
+      for (const text of Array.isArray(lines[group]) ? lines[group] : []) {
+        if (RANT_FORBIDDEN_RE.test(String(text))) err(`lines: "${group}" must not mention warnings or ejection: "${String(text).slice(0, 40)}..."`);
+      }
+    }
+  }
+
   // ---- recognisably borrowed phrases anywhere in player-facing text
   const allText = [...excuses.map((e) => [`excuse ${e.id}`, e.text]), ...spoken];
   for (const [where, text] of allText) {
@@ -247,6 +286,6 @@ export function validateErrand(def, ctx) {
   return {
     errors,
     warnings,
-    stats: { required, items: items.length, tierCounts, categories: categories.length, excuses: excuses.length, perLevel, itemSpecific, petHates: petHateCount },
+    stats: { required, items: items.length, tierCounts, categories: categories.length, excuses: excuses.length, perLevel, itemSpecific, petHates: petHateCount, rants: rants.length },
   };
 }

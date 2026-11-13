@@ -522,45 +522,45 @@
   },
   "bluffIntro": {
     "1": [
-      "Hold on. Before you go on, I have a special offer.",
-      "Ah, wait. Something has just come in. A special, you might say.",
-      "One moment. I have a special today, and I'd like your opinion.",
-      "Pause there, please. I've a speciality I'm quite proud of.",
-      "Forgive the interruption. I feel I must offer you a special.",
-      "Stop. I've something in the back that may interest you.",
-      "Before I forget, today's special. Do listen, it's rather important.",
-      "Ah, in the midst of all this, I remember a special offer.",
-      "Excuse me. The special of the day wishes to be heard."
+      "Hold on. Before you go on, I have a special offer, and I'd like to sell it to you. Slowly, and for money.",
+      "Ah, wait. A special has just come in, and I'd like to sell it to you in particular.",
+      "One moment. I have a special today, and you look like someone who needs one.",
+      "Pause there, please. I've a speciality I'm very keen to sell you, the way a man is keen to sell a house.",
+      "Forgive the interruption. I must offer you today's special. It's the rule, and also the only thing I'm any good at.",
+      "Stop. I've something in the back that I'd like to sell you. Please don't look at the back.",
+      "Before I forget: today's special. You'll want it. People usually do, or so my records claim.",
+      "Ah, in the midst of all this, I remember a special offer. Would you like to hear it? You will.",
+      "Excuse me. The special of the day wishes to be bought, and I'm only the middleman. I'm always the middleman."
     ],
     "2": [
-      "A moment, please. I've a special offer, and the last person to decline one is still in the back, thinking it over.",
-      "Ah. A special offer has arrived, wrapped in damp paper. I'd like a second opinion, and you're the only one nearby.",
-      "Do stop. I've a special to show you. Management insists, and management is a coat on a hook.",
-      "I interrupt myself, which is the only company I get, to announce a special offer. Judge it kindly. It's a test.",
-      "Forgive me. Something in the cold room has been marked 'special' and I'd like to know whether to believe the label."
+      "A moment, please. I've a special offer, and I need it sold before the shop notices I've got it.",
+      "Ah. A special offer has arrived, damp, in paper. I'd like to sell it to you. You're the only one here.",
+      "Do stop. I've a special to sell you. Management insists, and management is a coat on a hook.",
+      "I interrupt myself, the only company I get, to offer you a special. It comes with my blessing and a small receipt.",
+      "Forgive me. Something in the cold room is marked 'special', and I'd like to see it leave my life. Interested?"
     ],
     "3": [
-      "Stop. A special offer has surfaced from the cellar. I won't say how. Only that it came up on its own.",
-      "Pardon the interruption. I've a special, and the shop insists you hear it, in a voice I've learned not to argue with.",
-      "One moment. The special has arrived, and it's the only thing that has arrived in weeks. Treat it gently.",
-      "Before we continue, a special offer. The last customer to refuse it is now a very quiet display.",
-      "Hold on. I'm holding something that may or may not be special, and my hands have gone cold in a way I find telling."
+      "Stop. A special offer has surfaced from the cellar. I won't say how. Only that it would very much like to be bought.",
+      "Pardon the interruption. I've a special for sale, and the shop insists you hear it, in a voice I've learned not to argue with.",
+      "One moment. The special has arrived, and it's the only thing that has arrived in weeks. Do buy it gently.",
+      "Before we continue, a special offer. The last customer to hear it is now a very quiet display.",
+      "Hold on. I'm holding something I'd like to sell you, and my hands have gone cold in a way I find telling."
     ],
     "4": [
       "A special offer, now. I'd like to say it's a surprise, but nothing has been for a very long time.",
-      "Excuse me. I have a special offer. I make them to feel the faint warmth of a decision being asked of someone else.",
-      "One moment. A special has come in. Everything comes in, eventually. This one is, I'm told, cheese.",
-      "Before we proceed, a special offer. It is real, or it isn't, and either way the afternoon continues.",
-      "Pause, please. The special of the day, offered as one offers a hand to a person already underwater."
+      "Excuse me. I have a special offer. I make them to feel the faint warmth of a sale being attempted.",
+      "One moment. A special has come in. Everything comes in, eventually. This one is, I'm told, for sale.",
+      "Pause, please. Today's special, offered as one offers a lifebelt to a person already underwater, and priced about the same.",
+      "Behold a special. I've sold three in my career, and I remember each one the way you remember weather."
     ]
   },
   "bluffPrompt": [
-    "Is it REAL, or INVENTED? Choose carefully.",
-    "Does that cheese exist? Say REAL or INVENTED.",
-    "REAL (I'll buy it) or INVENTED? Choose wisely.",
-    "Be honest. Is it REAL or INVENTED?",
-    "Your verdict: REAL or INVENTED? A wrong one ends the game.",
-    "REAL or INVENTED? I shall be watching your face."
+    "Will you buy it? Say YES or NO. Think carefully.",
+    "Shall I wrap it up for you? YES or NO?",
+    "Do you want it? YES or NO. Be careful, though.",
+    "YES to buy, NO to pass. A wrong choice ends the game.",
+    "Well? Buy it, YES or NO? I'm told it's rude to stare.",
+    "One of these answers is a mistake. YES or NO?"
   ],
   "riddlePrompt": [
     "Pick A, B, C or D. Choose wisely.",
@@ -570,68 +570,149 @@
     "One of these is right. Pick a letter.",
     "A, B, C or D. He's tapping his foot."
   ],
-  "bluffWin": {
+  "bluffBuy": {
     "1": [
-      "Correct. {name}, exactly as you say. I'm impressed, and slightly annoyed.",
-      "Quite right about {name}. You have a nose for these things.",
-      "Right again about {name}. Don't let it go to your head.",
-      "{name}: you called it. I shall note this in my ledger of grudges.",
-      "Remarkable judgement on {name}. Please carry on before I sulk.",
-      "Correct on {name}. I'd applaud, but I'm holding something.",
-      "Spot on about {name}. My congratulations. Not warm ones."
+      "Sold! {name} is yours. It exists, you bought it, and I have never been so close to a profit.",
+      "{name}, sold. A fine choice. I'd say so with more feeling, but I've used my feelings up for today.",
+      "Quite right to buy {name}. It's genuine. I'm impressed, and slightly annoyed.",
+      "{name}: yours, with my compliments. Not my warm ones. Those are rationed.",
+      "You bought {name}, and it's real. I'd applaud, but I'm holding the receipt.",
+      "Well, well. {name}, sold. You know your cheese, and I resent it.",
+      "{name}, wrapped and gone. I'll note it in my ledger of grudges, under 'Sales'."
     ],
     "2": [
-      "Correct about {name}. I'm delighted, and I'll be sulking about it in the cold room for an hour.",
-      "You were right about {name}. I shall remember this, along with everything else that has gone against me.",
-      "{name}: correct. I'd praise you, but my solicitor has told me to stop making admissions.",
-      "Right about {name}. I'd hoped for a mistake. It would have made the afternoon shorter.",
-      "Quite right on {name}. That's another point to you and another splinter in my dignity."
+      "Sold, {name}. It's real, you knew it, and I'll be sulking about that in the cold room for an hour.",
+      "You bought {name}, and rightly. I'd hoped you'd refuse, so I could keep the cheese and feel something.",
+      "{name} is yours. I'd praise you, but my solicitor has told me to stop making admissions.",
+      "Sold: {name}. That's another sale for you and another splinter in my dignity."
     ],
     "3": [
-      "Right about {name}. I'd hoped you'd fail and join the others in the pantry. A pity for us both.",
-      "Correct on {name}. The shop applauds, quietly, from behind the plaster.",
-      "You judged {name} correctly. Your reward is to carry on, which I'm told is the entire punishment.",
-      "{name}: right. I've written it on the wall with the other things I couldn't prevent.",
-      "Quite right about {name}. Somewhere, a very old cheese has been disappointed on my behalf."
+      "{name}, sold. I'd hoped you'd refuse and join the others in the pantry. A pity for us both.",
+      "You bought {name}, and it's genuine. The shop applauds, quietly, from behind the plaster.",
+      "Sold: {name}. Your reward is to carry on, which I'm told is the entire punishment.",
+      "{name} is yours. I've written the sale on the wall with the other things I couldn't prevent."
     ],
     "4": [
-      "You were right about {name}. It changes nothing, but you were right, and I'll remember it for the remainder of ever.",
-      "Correct on {name}. I'd hoped for the mercy of your failure. Instead we continue. Together.",
-      "{name}: right. One more thing you were right about, in a universe with a great deal of the other kind.",
-      "Quite right about {name}. I've written it down. The ink dried, and so, I think, did I.",
-      "Right about {name}. Another small victory, filed beside the other small victories, in the drawer marked Nothing."
+      "You bought {name}, and it was real. It changes nothing, but I'll remember it for the remainder of ever.",
+      "Sold: {name}. I'd hoped for the mercy of your refusal. Instead we continue. Together.",
+      "{name}, wrapped, paid for. One more thing you got right, in a universe with a great deal of the other kind.",
+      "Sold. {name}. I've filed it beside the other small sales, in the drawer marked Nothing."
     ]
   },
-  "bluffLose": {
+  "bluffSpot": {
     "1": [
-      "Wrong about {name}! I'm afraid that's game over for you.",
-      "{name}: you were mistaken. Dreadful luck. The game is over.",
-      "No, no, no. You misjudged {name}, and the game is, regrettably, over.",
-      "Incorrect on {name}. I'll show you to the door. It's that one. Game over.",
-      "You erred about {name}. Game over, and I take no pleasure. A little.",
-      "{name} was your undoing. Do mind the step on your way out.",
-      "Oh dear, {name}. Wrong call. I believe that's what's known as the end."
+      "Quite right to decline. There's no such thing as {name}. I made it up, and I'm cross that it didn't work.",
+      "No sale, then, and rightly. {name} doesn't exist. I invented it in the stockroom, over lunch.",
+      "You declined {name}. It was invented, I confess. I'd hoped you'd buy it, and I could retire.",
+      "Correct, there's no {name}. I'll be having words with whoever wrote it on the label. That's me.",
+      "{name} doesn't exist. Well spotted. I'm told I'm a poor liar, and the evidence is you.",
+      "You're quite right to say no. {name} is a fiction, and the shop is rather embarrassed. Not me. The shop.",
+      "No {name} for you, then. It was never a cheese. It was a wish I had at three o'clock."
     ],
     "2": [
-      "Wrong about {name}. The game is over, and the door is that way. I'd hold it open, but my hand has been unwell.",
-      "{name} was not as you judged it. That's the end of you. The door is behind you, next to the fire exit nobody has found.",
-      "No. {name} was the other thing. Game over, and I enjoyed that more than the inspection report allows.",
-      "You've misjudged {name}, and the game ends here. It's nothing personal. It's only a little personal.",
-      "Incorrect about {name}. I have to close the account now, and the account is you."
+      "Right to refuse {name}. I made it up, and it was one of my better ones. I'll sulk about that in the cold room.",
+      "{name} doesn't exist. You saw through me, which nobody has done since the inspector, and he's still recovering.",
+      "No {name} for you, and there never was any. I'd hoped you'd buy it, and I'd have a story for the evenings.",
+      "Well spotted. {name} is a fiction. My solicitor says I mustn't call it a lie, so: a very ambitious rumour."
     ],
     "3": [
-      "Wrong about {name}. That's the end of you. I'll lock up, and tell the cheeses you left suddenly.",
-      "You were mistaken about {name}. Game over. The door is open, and so, you'll find, is the file on you.",
-      "No, {name} was not as you said. The game ends here, and the cellar has already cleared a shelf for you.",
-      "Incorrect about {name}. I'll close the account, the shop and, possibly, this sentence. Game over.",
-      "{name} has undone you. The game is finished, and I'm required by law to say it's nobody's fault but yours."
+      "Right to refuse {name}. It was made up. Please don't tell the cheeses. They're sensitive about the competition.",
+      "{name} isn't real. I knew it when I said it, and my hands went cold, which is how they tell me.",
+      "Quite right: no {name}. I'll write it on the wall with the other things I couldn't sell.",
+      "You saw through {name}. It was a trick. They still work on me when I do them in the mirror."
     ],
     "4": [
-      "Wrong about {name}. The game is over. I shall miss you for the whole of the following minute.",
-      "You misjudged {name}. That's the end. It was always going to be, and I'm calm about it, which should worry you.",
-      "{name} was not as you said. Game over. I'll see you out. There's a door, and behind it another, and I've never found the last.",
-      "Incorrect on {name}. The game is finished. Everything is, in time, but you were quicker than most.",
-      "{name} has ended it. I'm told this is a loss. I've lost so much that I can no longer tell, and I say so as a courtesy."
+      "{name} is not real, and neither, some mornings, am I. Well spotted. Thank you for the company in that.",
+      "You declined {name}, a cheese that was never there. I'm glad someone can tell the difference. I've lost the knack.",
+      "No {name}, and no such thing. You were right. I'll put it in the drawer marked Nothing, which is rather full.",
+      "Right to refuse {name}. I invented it at four in the morning, and I've been proud of it ever since. Not any more."
+    ]
+  },
+  "bluffRefused": {
+    "1": [
+      "You said NO to {name}?! It exists! People have eaten it! In public!",
+      "No?! To {name}?! It's a perfectly real cheese, and you've turned it down like a coat in a heatwave.",
+      "You refused {name}. Dear me. It's a genuine cheese. Do you not read? Do you not look?",
+      "{name} is real, you unspeakable amateur, and you've sent it away. I'm shaking. Slightly.",
+      "A cheese walks in, a real one, called {name}, and you decline it. I have no words. I have a great many words.",
+      "Refuse {name}? It's in the book! It's in several books! Did you not do the reading?",
+      "You said no to {name}, which is real. I was going to be nice about it. I've changed my mind."
+    ],
+    "2": [
+      "No to {name}?! It's real! A man travelled for it! I imagine! I wasn't listening when he said!",
+      "You've declined {name}. It exists. I'd show you the paperwork, but I've been hiding from it.",
+      "{name} is real, and you said no, and I'm going to need to sit down on whatever is nearest. It's a cheese.",
+      "Refused {name}! A cheese with a history! A rind! A reputation! And you said no, like a person who's never been to a shelf."
+    ],
+    "3": [
+      "You said no to {name}. It's real. I've sold it to better customers than you, and some of them were furniture.",
+      "{name} exists, and you waved it off. I've a mind to ask you to read the sign. There's no sign. I'll make one.",
+      "No?! To {name}?! It's a real cheese, and you said no with your whole chest. The cheeses heard. They're talking.",
+      "Refused {name}, a genuine cheese. I'm told some customers choose a cheese by colour. That would still have been an improvement."
+    ],
+    "4": [
+      "{name} is real. You said no. I'm too tired to shout, so I'll tell you quietly that you're a disgrace to the rind.",
+      "You turned down {name}, a real cheese, and something in me that used to care has gone to lie down.",
+      "No, you said. To {name}. It's real. I'll keep a place for it at the counter, in the dark, where it can think about what you did.",
+      "Refused {name}. A genuine cheese. I'd weep, but I've sold the tears. They went for a very reasonable sum."
+    ]
+  },
+  "bluffDuped": {
+    "1": [
+      "Ha! You said yes to {name}! There's no such cheese! I invented it this morning, with my own mouth!",
+      "You said YES to {name}, which doesn't exist! I could weep with joy, and I may, later, in private.",
+      "{name} is a fiction, and you said yes to it. This is the happiest I've been since the Tuesday I found my keys.",
+      "You wanted {name}? Marvellous! I made it up in the stockroom. I'm a genius. Mind the door.",
+      "Fooled you! {name} has never existed. Never! I'm sorry, no I'm not, I'm wonderful.",
+      "Not a cheese, {name}. A noise I made. And you said yes to it, bold as brass.",
+      "You'd have bought {name}! It's a lie with a price tag on it. Do come again, if you can find your dignity."
+    ],
+    "2": [
+      "You said yes to {name}! There's no such cheese! I made it up while looking at a clock. I'll have to be nicer to the clock.",
+      "{name} doesn't exist, and you were ready to take it home. I'll write that in the ledger, in the column for treats.",
+      "Yes to {name}? It's a fiction! I've been building it for weeks, and now it's been used, which is all any lie wants.",
+      "{name}: invented, by me, with my little mind, and you said yes. I'd like a moment, please. A big one."
+    ],
+    "3": [
+      "You agreed to buy {name}, a thing that doesn't exist. I'll have it framed. Not the cheese. The moment.",
+      "{name} was a fib dressed as a cheese, and you fell for the outfit. I even gave it a rind. In my head. It had a lovely rind.",
+      "Yes, you said, to {name}. There isn't one. I feel a warmth I've been told is joy, and I've decided to keep it.",
+      "{name} was never real. The cellar made it up, and I merely repeated it, in a confident voice. You'd do well in business."
+    ],
+    "4": [
+      "You said yes to {name}, which has never existed. I'd gloat, but I've only the one gloat left and I'm saving it.",
+      "{name} isn't real. It was a hole in the shape of a cheese, and you walked straight in. Thank you for the visit.",
+      "Yes to {name}? It doesn't exist. Nothing does, much, but this didn't even try.",
+      "You agreed to a fiction called {name}. I'm told it's what the whole shop is, and now you've seen it, and I'm done."
+    ]
+  },
+  "bluffRant": {
+    "1": [
+      "Honestly. In a cheese shop, and you know this little about cheese? It's like a fish that's never heard of water.",
+      "A person who can't tell {name} from a noise I made has no business near a cheese board. Or a counter. Or a street.",
+      "Do you read? Do you taste? Do you ever look at a cheese and ask it a question? You're in the wrong hobby, and the wrong shop.",
+      "All I ask of my customers is a basic grasp of cheese. A grasp. Not a hug. Just a small, sure grip on the subject.",
+      "Cheese is a lifelong study. You've studied it for what, a week? In a draught? With the lights off?",
+      "The rinds of Europe weep. A whole continent of curds, and you can't spot one with confidence. Disgraceful.",
+      "I'd offer you a book on the subject, but you'd only look at the cover, and then hold it upside down, and then buy it."
+    ],
+    "2": [
+      "You don't know enough about cheese. You don't know the half of it. You don't know the quarter. I'd go further, but I'd run out of fractions.",
+      "I've seen better cheese knowledge in a mouse, and the mouse had a cold and a very low opinion of me.",
+      "Cheese is a vast, delicate science, and you've treated it like a game of chance. On a bus. In the dark.",
+      "Every cheese that was ever pressed is looking down on {name} today, and on you, and on the sorry state of your homework."
+    ],
+    "3": [
+      "Ignorance of cheese is a kind of weather. You walk about in it every day, and it gets on everything. Mostly on me.",
+      "You can't tell the invented from the genuine, and I'm a man who has built a career on the difference. I find it personal.",
+      "Shame on you. Shame on your whole family tree, and the squirrel in it. Learn the cheeses. All of them. Start tonight.",
+      "A little knowledge is a dangerous thing. You have less than that. You have a draught where the knowledge should be."
+    ],
+    "4": [
+      "You don't know enough about cheese. Nobody does. But you've shown the gap so brightly that I can see my reflection in it.",
+      "I won't rant. I've no energy. I'll just say that the gap between you and cheese is wider than the one between me and sleep.",
+      "Learn your cheese. Read the rinds. Taste the dark. I'll be here, saying it, until the sentence wears a groove in the counter.",
+      "You'll go away and learn. Or you won't, and I'll say this again to the next one, and the one after. It's the one thing I'm good at."
     ]
   },
   "gameOver": {

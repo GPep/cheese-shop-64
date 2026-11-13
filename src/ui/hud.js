@@ -104,12 +104,12 @@ export function drawEntry(screen, { mode, text, time, enabled, cols }) {
     return hits;
   }
 
-  const buttonsW = mode === 'bluff' ? 140 : mode === 'confirm' ? 94 : 0;
+  const buttonsW = mode === 'bluff' || mode === 'confirm' ? 94 : 0;
   const textCols = Math.max(4, Math.floor((w - 12 - buttonsW) / 8) - 2);
   const visible = text.length > textCols ? text.slice(text.length - textCols) : text;
   screen.text('>', x + 6, ty, C.YELLOW);
   if (mode === 'bluff' && text === '') {
-    screen.text('REAL OR INVENTED?', x + 18, ty, C.YELLOW);
+    screen.text('BUY IT? YES OR NO', x + 18, ty, C.YELLOW);
   } else {
     screen.text(visible, x + 18, ty, C.WHITE);
     if (cursorOn && enabled) screen.rect(x + 18 + visible.length * 8, ty, 8, 8, C.WHITE);
@@ -122,8 +122,8 @@ export function drawEntry(screen, { mode, text, time, enabled, cols }) {
     drawButton(bx, 'NO', 'n', { type: 'confirm', yes: false });
   } else if (mode === 'bluff') {
     let bx = x + w - buttonsW + 2;
-    bx = drawButton(bx, 'REAL', 'r', { type: 'bluff', choice: 'real' });
-    drawButton(bx, 'INVENTED', 'i', { type: 'bluff', choice: 'invented' });
+    bx = drawButton(bx, 'YES', 'y', { type: 'bluff', choice: 'real' });
+    drawButton(bx, 'NO', 'n', { type: 'bluff', choice: 'invented' });
   }
   return hits;
 }

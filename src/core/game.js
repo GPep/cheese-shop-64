@@ -28,8 +28,10 @@ export const Phase = Object.freeze({
 
 const YES = new Set(['y', 'yes', 'yeah', 'yep', 'yup', 'aye', 'ok', 'okay', 'sure', 'correct', 'right', 'indeed']);
 const NO = new Set(['n', 'no', 'nope', 'nah', 'nay', 'wrong', 'negative']);
-const REAL = new Set(['r', 'real', 'e', 'exists', 'exist', 'genuine', 'true', 'y', 'yes', '1', 'it exists', 'buy', 'buy it']);
-const INVENTED = new Set(['i', 'invented', 'fake', 'f', 'false', 'n', 'no', '2', 'made up', 'imaginary', 'bogus', 'it doesnt exist']);
+// The offer is a question about buying the cheese: "yes" takes it (BluffChoice.REAL) and "no" refuses it (INVENTED).
+// The older "real" / "invented" wording is still understood.
+const BUY = new Set([...YES, 'buy', 'buy it', 'ill buy it', 'ill take it', 'take it', 'i will', 'i would', 'please', '1', 'r', 'real', 'exists', 'it exists', 'genuine', 'true']);
+const REFUSE = new Set([...NO, 'no thanks', 'no thank you', 'pass', 'ill pass', 'not today', 'i wont', 'i would not', 'i dont think so', '2', 'i', 'invented', 'fake', 'false', 'made up', 'imaginary', 'bogus', 'it doesnt exist']);
 const QUIT = new Set(['quit', 'give up', 'i give up', 'surrender', 'leave', 'exit', 'walk out', 'i quit']);
 
 const ECHO_LIMIT = 24;
@@ -329,12 +331,12 @@ export class Game {
 
   #handleBluffText(raw) {
     const word = normalise(raw);
-    if (REAL.has(word)) return this.#resolveBluff(BluffChoice.REAL);
-    if (INVENTED.has(word)) return this.#resolveBluff(BluffChoice.INVENTED);
+    if (BUY.has(word)) return this.#resolveBluff(BluffChoice.REAL);
+    if (REFUSE.has(word)) return this.#resolveBluff(BluffChoice.INVENTED);
     return [this.#prompt('bluff', this.lines.line('bluffPrompt'))];
   }
 
-  /** For UIs with buttons: answer a bluff directly with BluffChoice.REAL / INVENTED. */
+  /** For UIs with buttons: answer a bluff directly with BluffChoice.REAL (yes, buy it) / INVENTED (no thanks). */
   answerBluff(choice) {
     if (this.phase !== Phase.BLUFF) return this.#result([]);
     return this.#result(this.#resolveBluff(choice));
@@ -582,8 +584,10 @@ export class Game {
         const wrongShop = [MatchStatus.MATCH, MatchStatus.CATEGORY, MatchStatus.PET_HATE].includes(cheese.status);
         return [this.#errandSay(wrongShop ? 'wrongProduct' : 'unknown', { input: echo }), this.#errandAskPrompt()];
       }
-      case MatchStatus.CATEGORY:
-        return [this.#errandSay('category', { input: echo, examples: errand.suggest() }), this.#errandAskPrompt()];
+      case MatchStatus.CATEGORY: {
+        const rant = errand.rants.get(m.topic);
+        return rant ? this.#errandRant(rant, echo) : [this.#errandSay('category', { input: echo, examples: errand.suggest() }), this.#errandAskPrompt()];
+      }
       case MatchStatus.PET_HATE:
         return this.#petHate(errand.petHates.get(m.id), echo, errand);
       case MatchStatus.REPEAT:
@@ -597,6 +601,21 @@ export class Game {
       default:
         return [];
     }
+  }
+
+  /**
+   * The keeper's set piece about a family word ("red wine"). It costs the player nothing: the full rant plays the first
+   * time, and any later ask gets one fresh line from the rant's `again` bank, so no line is ever repeated.
+   */
+  #errandRant(rant, echo) {
+    const { errand } = this;
+    const first = !errand.heardRants.has(rant.id);
+    errand.heardRants.add(rant.id);
+    const vars = { input: echo };
+    const texts = first ? errand.lines.sequence(rant.lines, vars, this.level) : [errand.lines.line(rant.again, vars, this.level)];
+    const kind = first ? rant.lines : rant.again;
+    const says = texts.filter(Boolean).map((text) => ({ type: 'say', who: 'foe', title: errand.theme.keeper, kind, text }));
+    return [...says, this.#errandAskPrompt()];
   }
 
   #acceptErrand(item) {
@@ -752,8 +771,15 @@ export class Game {
       explanation: offer.explanation,
       sources: offer.sources ?? [],
     };
+    const saidYes = choice === BluffChoice.REAL;
     if (!correct) {
-      return [reveal, this.#say('bluffLose', { name: offer.name }), ...this.#finish('bluff')];
+      // a refused real cheese is ignorance, a bought invented one is gullibility: either way he has a rant ready
+      return [
+        reveal,
+        this.#say(saidYes ? 'bluffDuped' : 'bluffRefused', { name: offer.name }),
+        this.#say('bluffRant', { name: offer.name }),
+        ...this.#finish('bluff'),
+      ];
     }
     const s = scoreBluffWin({ round: this.round }, this.config.scoring);
     this.score += s.total;
@@ -770,7 +796,7 @@ export class Game {
     }
     return [
       reveal,
-      this.#say('bluffWin', { name: offer.name }),
+      this.#say(real ? 'bluffBuy' : 'bluffSpot', { name: offer.name }),
       ...(bought ? [bought] : []),
       { type: 'roundWon', how: 'bluff', round: this.round, item: offer.name, tier: null, base: s.base, bonus: s.bonus, points: s.total, final: this.isFinalRound },
       this.#say('roundWon', { round: this.round, item: offer.name, points: s.total }, 'narrator'),

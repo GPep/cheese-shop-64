@@ -52,7 +52,7 @@ export function drawTitle(screen, scene, { time, top, muted, title, tagline }) {
 }
 
 const REASONS = {
-  bluff: 'YOU WERE FOOLED BY A CHEESE.',
+  bluff: 'YOU DID NOT KNOW YOUR CHEESE.',
   bonus: 'THROWN OUT OF THE OTHER SHOP.',
   ejected: 'YOU WERE THROWN OUT OF THE SHOP.',
   caged: 'YOU ARE NOW PART OF THE DISPLAY.',

@@ -67,8 +67,11 @@ const LINE_RULES = {
   giveUp: { vars: ['item'], min: 4, tierMin: 3, max: 150 },
   bluffIntro: { vars: [], min: 8, tierMin: 4, max: 150 },
   bluffPrompt: { vars: [], min: 4, max: 70 },
-  bluffWin: { vars: ['name'], min: 6, tierMin: 4, max: 150 },
-  bluffLose: { vars: ['name'], min: 6, tierMin: 4, max: 150 },
+  bluffBuy: { vars: ['name'], min: 6, tierMin: 4, max: 150 },
+  bluffSpot: { vars: ['name'], min: 6, tierMin: 4, max: 150 },
+  bluffRefused: { vars: ['name'], min: 6, tierMin: 4, max: 150 },
+  bluffDuped: { vars: ['name'], min: 6, tierMin: 4, max: 150 },
+  bluffRant: { vars: ['name'], min: 6, tierMin: 4, max: 150 },
   gameOver: { vars: ['score', 'rounds'], min: 6, tierMin: 4, max: 150 },
   help: { vars: [], min: 6, max: 60, exact: 6 },
 };
@@ -271,6 +274,13 @@ export function validateBundle(bundle, shopId) {
         for (const p of placeholders(text)) if (p !== 'item') err(`lines: ${group}.${tier} uses unknown placeholder {${p}}`);
       }
     }
+  }
+  for (const text of lines.bluffPrompt ?? []) {
+    if (!/\byes\b/i.test(text) || !/\bno\b/i.test(text)) err(`lines: bluffPrompt must offer YES or NO: "${text}"`);
+    if (/\b(real|invented|fictional|fake|exist)/i.test(text)) err(`lines: bluffPrompt must not hint at real/invented: "${text}"`);
+  }
+  for (const text of Object.values(lines.bluffIntro ?? {}).flat()) {
+    if (/\b(real|invented|fictional|fake|made up)\b/i.test(text)) err(`lines: bluffIntro must not give the answer away: "${text}"`);
   }
   for (const text of lines.confirm ?? []) {
     if (!/\b(y|yes)\b/i.test(text) || !/\b(n|no)\b/i.test(text)) warn(`lines: confirm should ask for Y or N: "${text}"`);

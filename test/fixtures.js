@@ -73,8 +73,11 @@ export function makeLines() {
     giveUp: mk('giveUp', ' {item}'),
     bluffIntro: mk('bluffIntro'),
     bluffPrompt: mk('bluffPrompt'),
-    bluffWin: mk('bluffWin', ' {name}'),
-    bluffLose: mk('bluffLose', ' {name}'),
+    bluffBuy: mk('bluffBuy', ' {name}'),
+    bluffSpot: mk('bluffSpot', ' {name}'),
+    bluffRefused: mk('bluffRefused', ' {name}'),
+    bluffDuped: mk('bluffDuped', ' {name}'),
+    bluffRant: mk('bluffRant', ' {name}'),
     riddlePrompt: mk('riddlePrompt'),
     gameOver: mk('gameOver', ' {score} {rounds}'),
     help: mk('help'),
@@ -353,6 +356,30 @@ export function makeErrandDef(id = 'wine', afterRound = 1, overrides = {}) {
     },
     ...overrides,
   };
+}
+
+/**
+ * An errand where "red <id>" and "white <id>" are topics the keeper rants about: the full set piece the first time,
+ * one short line from the `again` bank afterwards. A plain family word ("<id>") still only suggests examples.
+ */
+export function makeErrandRantDef(id = 'wine', afterRound = 1, overrides = {}) {
+  const base = makeErrandDef(id, afterRound);
+  const mk = (key, extra = '', n = 3) => Array.from({ length: n }, (_, i) => `${id} ${key} ${i + 1}${extra}`);
+  return makeErrandDef(id, afterRound, {
+    categories: [id, `${id}s`, `${id} product`, `${id} stuff`, `${id} things`],
+    rants: [
+      { id: `red-${id}`, words: [`red ${id}`, 'red', 'reds'], lines: 'redRant', again: 'redAgain' },
+      { id: `white-${id}`, words: [`white ${id}`, 'white'], lines: 'whiteRant', again: 'whiteAgain' },
+    ],
+    lines: {
+      ...base.lines,
+      redRant: mk('red rant', '', 4),
+      redAgain: mk('red again', ' {input}', 3),
+      whiteRant: mk('white rant', '', 3),
+      whiteAgain: mk('white again', '', 3),
+    },
+    ...overrides,
+  });
 }
 
 /**

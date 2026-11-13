@@ -157,3 +157,35 @@ describe('Matcher pet-hate words', () => {
     assert.equal(matcher.match('vegan cheese').status, MatchStatus.UNKNOWN);
   });
 });
+
+describe('Matcher topics', () => {
+  const topics = [
+    { id: 'red-wine', words: ['red wine', 'reds', 'vin rouge'] },
+    { id: 'white-wine', words: ['white wine', 'white'] },
+  ];
+  const wines = new Matcher([{ id: 'merlot', name: 'Merlot', aliases: [], tier: 1 }], ['wine', 'wines'], [], topics);
+
+  test('a topic word is a category that says which topic it named', () => {
+    for (const text of ['red wine', 'Red Wine', 'a glass of red wine', 'reds', 'Vin Rouge', 'RED-WINE!']) {
+      const m = wines.match(text);
+      assert.equal(m.status, MatchStatus.CATEGORY, text);
+      assert.equal(m.topic, 'red-wine', text);
+    }
+    assert.equal(wines.match('a bottle of white please').topic, 'white-wine');
+    assert.equal(wines.topicFor('white wine'), 'white-wine');
+  });
+
+  test('plain category words and products are not topics', () => {
+    assert.deepEqual(wines.match('wine'), { status: MatchStatus.CATEGORY });
+    assert.equal(wines.topicFor('wine'), null);
+    assert.equal(wines.topicFor('Merlot'), null);
+    assert.equal(wines.match('Merlot').status, MatchStatus.MATCH);
+    assert.equal(wines.isCategory('red wine'), true);
+  });
+
+  test('an item named like a topic word is still that item', () => {
+    const m = new Matcher([{ id: 'red', name: 'Red', aliases: [], tier: 1 }], [], [], [{ id: 'colour', words: ['red', 'green'] }]);
+    assert.equal(m.match('red').status, MatchStatus.MATCH);
+    assert.equal(m.match('green').topic, 'colour');
+  });
+});

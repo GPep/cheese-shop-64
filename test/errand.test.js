@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { Game, Phase } from '../src/core/game.js';
 import { ErrandDirector } from '../src/core/errand.js';
 import { scoreErrandWin } from '../src/core/scoring.js';
-import { makeBonusBundle, makeErrandBundle, makeErrandDef, makeErrandHateBundle, makeErrandHateDef, petHateConfig, seeded } from './fixtures.js';
+import { makeBonusBundle, makeErrandBundle, makeErrandDef, makeErrandHateBundle, makeErrandHateDef, makeErrandRantDef, petHateConfig, seeded } from './fixtures.js';
 
 const eventsOf = (result, type) => result.events.filter((e) => e.type === type);
 const said = (result, kind) => result.events.filter((e) => e.type === 'say' && e.kind === kind);
@@ -596,6 +596,103 @@ describe('errand pet hates', () => {
     game.submit('wine rant');
     const closer = says(game.submit('wine rant')).find((e) => e.kind === 'gameOver');
     assert.equal(closer.who, 'monger');
+  });
+});
+
+describe('errand rants (red and white wine)', () => {
+  const rantGame = () => {
+    const game = new Game(makeErrandBundle({ errands: [makeErrandRantDef('wine', 1), makeErrandDef('bread', 2)] }), { rng: seeded(1) });
+    game.start();
+    enterErrand(game);
+    return game;
+  };
+  const texts = (r, kind) => said(r, kind).map((e) => e.text);
+
+  test('asking for red or white gets that colour\'s own rant, as a series of boxes from the keeper', () => {
+    const game = rantGame();
+    const red = game.submit('red wine');
+    assert.deepEqual(texts(red, 'redRant'), ['wine red rant 1', 'wine red rant 2', 'wine red rant 3', 'wine red rant 4']);
+    assert.ok(said(red, 'redRant').every((e) => e.who === 'foe' && e.title === 'MR WINE'));
+    assert.equal(said(red, 'whiteRant').length, 0);
+    assert.equal(said(red, 'category').length, 0);
+
+    const white = game.submit('white wine');
+    assert.deepEqual(texts(white, 'whiteRant'), ['wine white rant 1', 'wine white rant 2', 'wine white rant 3']);
+    assert.equal(said(white, 'redRant').length, 0);
+  });
+
+  test('every way of naming a colour reaches the rant, filler words included', () => {
+    for (const input of ['Red Wine', 'a glass of red wine', 'reds', 'some red please', 'RED']) {
+      assert.equal(said(rantGame().submit(input), 'redRant').length, 4, input);
+    }
+    for (const input of ['white', 'a bottle of white wine']) {
+      assert.equal(said(rantGame().submit(input), 'whiteRant').length, 3, input);
+    }
+  });
+
+  test('a rant costs no go and no strike, and the keeper still asks for a product afterwards', () => {
+    const game = rantGame();
+    const r = game.submit('red wine');
+    assert.equal(game.errand.count, 0);
+    assert.equal(game.petHateStrikes.size, 0);
+    assert.equal(eventsOf(r, 'petHate').length, 0);
+    assert.equal(r.events.at(-1).kind, 'ask');
+    assert.equal(game.phase, Phase.ERRAND);
+    assert.equal(game.errand.ids.size, 0, 'a colour is not a product');
+  });
+
+  test('asking again gets one short line from the again bank, never the same twice running, and still costs nothing', () => {
+    const game = rantGame();
+    game.submit('red wine');
+    const seen = [];
+    for (let i = 0; i < 6; i++) {
+      const r = game.submit(i % 2 ? 'red' : 'reds');
+      assert.equal(said(r, 'redRant').length, 0, 'the full rant is not repeated');
+      const again = said(r, 'redAgain');
+      assert.equal(again.length, 1);
+      seen.push(again[0].text);
+    }
+    assert.ok(seen.every((t, i) => i === 0 || t !== seen[i - 1]), 'no immediate repeat');
+    assert.equal(new Set(seen.slice(0, 3)).size, 3, 'the first pass through the bank has no repeat');
+    assert.equal(game.errand.count, 0);
+    assert.equal(game.petHateStrikes.size, 0);
+    assert.equal(game.phase, Phase.ERRAND);
+  });
+
+  test('each colour is remembered separately', () => {
+    const game = rantGame();
+    game.submit('red wine');
+    assert.equal(said(game.submit('white wine'), 'whiteRant').length, 3, 'white has not been heard yet');
+    assert.equal(said(game.submit('white wine'), 'whiteAgain').length, 1);
+    assert.equal(said(game.submit('red wine'), 'redAgain').length, 1);
+  });
+
+  test('the generic family word still just suggests examples', () => {
+    const game = rantGame();
+    const r = game.submit('wine');
+    assert.equal(said(r, 'category').length, 1);
+    assert.equal(said(r, 'redRant').length + said(r, 'whiteRant').length, 0);
+  });
+
+  test('products can still be bought after a rant', () => {
+    const game = rantGame();
+    game.submit('red wine');
+    WINE.slice(0, 5).forEach((n) => game.submit(n));
+    assert.equal(game.phase, Phase.ERRAND_WON);
+  });
+
+  test('a new game forgets which rants were heard', () => {
+    const game = rantGame();
+    game.submit('red wine');
+    game.start();
+    enterErrand(game);
+    assert.equal(said(game.submit('red wine'), 'redRant').length, 4);
+  });
+
+  test('a file with no rants behaves exactly as before', () => {
+    const game = newGame();
+    enterErrand(game);
+    assert.equal(said(game.submit('red wine'), 'category').length, 1);
   });
 });
 

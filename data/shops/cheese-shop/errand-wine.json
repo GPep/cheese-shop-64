@@ -31,8 +31,6 @@
   "categories": [
     "wine",
     "wines",
-    "red wine",
-    "white wine",
     "sparkling wine",
     "fizzy wine",
     "fizz",
@@ -41,25 +39,37 @@
     "fortified wine",
     "house wine",
     "table wine",
-    "red",
-    "white",
     "plonk",
     "booze",
     "alcohol",
     "vino",
-    "vino tinto",
-    "vinho tinto",
-    "vin rouge",
-    "vin blanc",
     "dry wine",
     "sweet wine",
     "sparkling",
     "fine wine",
     "cheap wine",
     "natural wine",
-    "claret",
-    "spumante",
-    "hock"
+    "spumante"
+  ],
+  "rants": [
+    {
+      "id": "red-wine",
+      "words": [
+        "red wine", "red wines", "red", "reds", "vino tinto", "vinho tinto", "vin rouge", "vino rosso", "rotwein", "claret",
+        "house red", "dry red", "full bodied red", "red table wine"
+      ],
+      "lines": "redWineRant",
+      "again": "redWineAgain"
+    },
+    {
+      "id": "white-wine",
+      "words": [
+        "white wine", "white wines", "white", "whites", "vin blanc", "vino blanco", "vino bianco", "vinho branco", "weisswein", "hock",
+        "house white", "dry white", "crisp white", "white table wine"
+      ],
+      "lines": "whiteWineRant",
+      "again": "whiteWineAgain"
+    }
   ],
   "examples": ["merlot", "malbec", "rioja", "chianti", "riesling", "shiraz"],
   "petHates": [
@@ -365,6 +375,40 @@
       "The bottle clinks softly against your leg as you return to the cheese shop. Through the wall you hear someone humming, in a beret.",
       "You leave the wine merchant's. The bell rings again, in the key of disapproval. Ahead lies the cheese shop, and a moustache you know.",
       "The corridor between the two shops is shorter than it seems and has the same wallpaper at both ends. You are back at Mr Rindley's door."
+    ],
+    "redWineRant": [
+      "Red wine. Sit down, this will take some time. Red wine is grape juice left alone with its skins while it ferments, and the skins have views. That is where the colour comes from, and most of the opinions.",
+      "The grapes. Cabernet Sauvignon, thick-skinned and square-jawed. Merlot, plump and agreeable. Pinot Noir, thin-skinned and sulking. Syrah, which Australia calls Shiraz just to be difficult.",
+      "France. Bordeaux blends its grapes. Red Burgundy is nearly all Pinot Noir and has a face like a closed door. Beaujolais is Gamay, cheerful and chilled, and it gets away with it.",
+      "Italy. Chianti from Tuscany, mostly Sangiovese. Barolo from Piedmont, made of Nebbiolo, a grape perhaps named for the fog and just as hard to see through. Amarone, from dried grapes, in a very dark coat.",
+      "Spain has Rioja, mostly Tempranillo, kept in oak for years like a sailor. Ribera del Duero is Tempranillo too, from further up a river, and sulkier about it.",
+      "Over the oceans. Malbec in Argentina. Carmenere in Chile, mistaken for Merlot until the nineties. Pinotage in South Africa, a cross of Pinot Noir and Cinsault. Nobody asked for that.",
+      "That is red wine. All of it, or enough to be going on with. Now pick one by name, and I'll find a reason not to sell it. Do take your time. It's the only thing I'll let you take."
+    ],
+    "redWineAgain": [
+      "Red again. I haven't forgotten the rant, and nor has the wall. Pick a single bottle: Zinfandel, Grenache, Barbera, Cabernet Franc. Any one, by name.",
+      "More red. The rant was free, but the encore is not. Name one: Valpolicella, Mourvedre, Gamay, anything with a name and a grudge.",
+      "I've said everything there is about red, and some of what there isn't. Choose: Montepulciano, Aglianico, Tannat, Nero d'Avola, Mencia.",
+      "Red, red, red. It's a colour, not a wine. Brunello di Montalcino is a wine. So is Dolcetto. Pick one, and spare the cellar.",
+      "You've asked for red twice now, which is a colour, not a vintage. Try Carignan, Cinsault, Blaufrankisch or Zweigelt.",
+      "Red. Again. Even the corks are bored. Name one: Sangiovese, Nebbiolo, Touriga Nacional, Petite Sirah."
+    ],
+    "whiteWineRant": [
+      "White wine. Oh, now we're talking. White wine is grape juice pressed off its skins before they can interfere. It's why you can make a white from a red grape, if you ask nicely and then leave.",
+      "The grapes. Chardonnay, which is whatever the winemaker makes it. Sauvignon Blanc, all gooseberry and cut grass. Riesling, all lime and petrol, and proud of it. Pinot Grigio, which is Pinot Gris in a hat.",
+      "France. Chablis is Chardonnay that has been somewhere cold. Sancerre is Sauvignon Blanc and Vouvray is Chenin Blanc, both from the Loire. Muscadet comes from the river's mouth, and is made for oysters.",
+      "Germany has Riesling on the Mosel, on slate slopes so steep the pickers could do with a rope. Austria has Gruner Veltliner, which sounds like a station and tastes of white pepper.",
+      "Spain has Albarino from Galicia, Verdejo from Rueda and Txakoli from the Basque coast. Portugal has Vinho Verde, which means green wine, is mostly white, and has never explained itself.",
+      "Italy has Soave, Vermentino, Verdicchio and Prosecco, which is fizzy and mostly Glera. And Sauternes, from Bordeaux, is white wine from grapes left to rot with a noble mould, on purpose.",
+      "That is white wine. A great many of them. Now name one, specifically, and I'll refuse it in the correct colour."
+    ],
+    "whiteWineAgain": [
+      "White again. The rant stands, and so does my moustache. Name a single bottle: Semillon, Viognier, Pinot Blanc, Torrontes.",
+      "More white. I've nothing to add except the names: Marsanne, Roussanne, Picpoul de Pinet, Godello. Say one, with confidence.",
+      "White, white, white. It's a colour, not a wine. Arneis is a wine. So is Furmint. Pick one, and spare the cellar.",
+      "I've covered whites from the Loire to the Mosel. Name one specifically: Assyrtiko, Gewurztraminer, Muscat or Silvaner.",
+      "That's white twice, and I've run out of ways to be disappointed. Try Muller-Thurgau or Vinho Verde, and I'll begin.",
+      "Again with the white. Even the corks are listening. Name a wine, a real one: Gavi, Vouvray, Muscadet, Verdicchio."
     ],
     "boxedWine": [
       "A box. You said a box. Do sit down, this will take a while, and I'm told it helps to have something to hold. The bottle is a sacred thing, and you've asked me for a carton with a tap.",

@@ -746,4 +746,22 @@ test('data: validation rejects broken errand data', async () => {
   assert.ok(gameOver);
   assert.match(patch({ lines: noCloser }), /"gameOver" is missing/);
   assert.match(patch({ lines: { ...wine.lines, gameOver: wine.lines.gameOver.slice(0, 2) } }), /"gameOver" has 2 entries/);
+
+  const [red, white] = wine.rants;
+  assert.equal(wine.rants.length, 2);
+  const withRant = (id, change) => patch({ rants: wine.rants.map((r) => (r.id === id ? { ...r, ...change } : r)) });
+  const withRantLine = (key, entries) => patch({ lines: { ...wine.lines, [key]: entries } });
+  assert.match(withRant(red.id, { words: ['red wine', 'reds'] }), /needs 3\+ words/);
+  assert.match(withRant(red.id, { words: [...red.words, 'merlot'] }), /name\/alias of item/);
+  assert.match(withRant(red.id, { words: [...red.words, 'wine'] }), /is also a plain category/);
+  assert.match(withRant(red.id, { words: [...red.words, white.words[0]] }), /is also a word of rant (red|white)-wine/);
+  assert.match(withRant(red.id, { words: [...red.words, 'blue'] }), /cheese or a cheese pet hate/);
+  assert.match(withRant(red.id, { id: white.id }), /duplicate id/);
+  assert.match(withRant(red.id, { lines: 'noSuchRant' }), /"noSuchRant" is missing/);
+  assert.match(withRantLine(red.lines, wine.lines[red.lines].slice(0, 4)), /has 4 entries \(need 5\+\)/);
+  assert.match(withRantLine(red.again, wine.lines[red.again].slice(0, 3)), /has 3 entries \(need 4\+\)/);
+  assert.match(withRantLine(white.lines, ['Caf\u00e9 au lait, sir? Name a white wine.', ...wine.lines[white.lines].slice(1)]), /must be plain ASCII/);
+  assert.match(withRantLine(white.lines, ['word '.repeat(60), ...wine.lines[white.lines].slice(1)]), /rows \(the box holds 6\)/);
+  assert.match(withRantLine(white.again, ['Name one, or I shall have you thrown out.', ...wine.lines[white.again].slice(1)]), /must not mention warnings or ejection/);
+  assert.match(withRantLine(white.again, ['Name one, or consider this a warning.', ...wine.lines[white.again].slice(1)]), /must not mention warnings or ejection/);
 });

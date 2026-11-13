@@ -538,8 +538,56 @@ describe('Bluff challenges', () => {
     const { game, r } = reachBluff();
     const offer = game.bundle.offers.find((o) => o.id === r.state.offer.id);
     assert.equal(game.submit('banana').state.phase, Phase.BLUFF);
-    const res = game.submit(offer.real ? 'real' : 'invented');
+    const res = game.submit(offer.real ? 'yes' : 'no');
     assert.equal(res.state.phase, Phase.ROUND_WON);
+  });
+
+  // the offer is "buy it?": yes buys the cheese, no turns it down, so the realness only decides who was right
+  function offerWhere(real) {
+    for (let seed = 1; seed < 80; seed++) {
+      const game = newGame(bluffy, seed);
+      const r = game.submit('Wensleydale');
+      if (game.bundle.offers.find((o) => o.id === r.state.offer.id).real === real) return game;
+    }
+    return assert.fail(`no ${real ? 'real' : 'invented'} offer encountered`);
+  }
+
+  const outcomes = [
+    { real: true, answer: 'yes', won: true, line: 'bluffBuy', other: ['bluffSpot', 'bluffRefused', 'bluffDuped'] },
+    { real: false, answer: 'no', won: true, line: 'bluffSpot', other: ['bluffBuy', 'bluffRefused', 'bluffDuped'] },
+    { real: true, answer: 'no', won: false, line: 'bluffRefused', other: ['bluffBuy', 'bluffSpot', 'bluffDuped'] },
+    { real: false, answer: 'yes', won: false, line: 'bluffDuped', other: ['bluffBuy', 'bluffSpot', 'bluffRefused'] },
+  ];
+  for (const o of outcomes) {
+    test(`saying ${o.answer.toUpperCase()} to a ${o.real ? 'real' : 'invented'} cheese ${o.won ? 'wins the round' : 'rants and ends the game'}`, () => {
+      const game = offerWhere(o.real);
+      const res = game.submit(o.answer);
+      const reveal = eventsOf(res, 'reveal')[0];
+      assert.equal(reveal.correct, o.won);
+      assert.equal(res.state.phase, o.won ? Phase.ROUND_WON : Phase.GAME_OVER);
+      assert.equal(said(res, o.line).length, 1);
+      assert.ok(said(res, o.line)[0].text.includes(reveal.name));
+      for (const kind of o.other) assert.equal(said(res, kind).length, 0, `${kind} is not said`);
+      assert.equal(said(res, 'bluffRant').length, o.won ? 0 : 1, 'only a mistake earns the rant about not knowing cheese');
+    });
+  }
+
+  test('the rant comes after the reaction and before the game-over line', () => {
+    const res = offerWhere(true).submit('no');
+    const kinds = res.events.map((e) => e.kind ?? e.type);
+    assert.ok(kinds.indexOf('bluffRefused') < kinds.indexOf('bluffRant'));
+    assert.ok(kinds.indexOf('bluffRant') < kinds.indexOf('gameOver'));
+  });
+
+  test('yes and no come in many natural spellings, and the old real/invented words still work', () => {
+    for (const word of ['Yes', 'y', 'yeah', 'buy it', "I'll take it", 'please', 'real', 'REAL', 'exists']) {
+      const game = offerWhere(true);
+      assert.equal(game.submit(word).state.phase, Phase.ROUND_WON, `"${word}" buys a real cheese`);
+    }
+    for (const word of ['No', 'n', 'nope', 'no thanks', 'pass', "I'll pass", 'invented', 'fake']) {
+      const game = offerWhere(false);
+      assert.equal(game.submit(word).state.phase, Phase.ROUND_WON, `"${word}" declines an invented cheese`);
+    }
   });
 
   test('buying a real cheese adds it to the requested list so it cannot be asked for again', () => {
