@@ -5,7 +5,7 @@ import { MazeDirector } from '../src/core/maze-trip.js';
 import { pickRarePrize } from '../src/core/bonus.js';
 import { scoreCrumbs, scoreMazeWin } from '../src/core/scoring.js';
 import { Game, Phase } from '../src/core/game.js';
-import { firstMove, makeItems, makeMazeBundle, makeMazeDef, playMaze, seeded } from './fixtures.js';
+import { firstMove, makeErrandDef, makeItems, makeMazeBundle, makeMazeDef, playMaze, seeded } from './fixtures.js';
 
 const BIT = [1, 2, 4, 8];
 const DX = [0, 1, 0, -1];
@@ -484,6 +484,27 @@ describe('the stockroom inside a game', () => {
     assert.equal(r.events.at(-1).kind, 'maze');
     assert.equal(of(r.events, 'mazeStart')[0].theme.label, 'STOCKROOM');
     assert.equal(game.round, 1, 'still round 1 while the player is in the stockroom');
+  });
+
+  test('startAtTrip drops the player straight into the stockroom, with the earlier errands already out of the way', () => {
+    const game = new Game(makeMazeBundle({ errands: [makeErrandDef('wine', 1), makeErrandDef('bread', 2)], mazes: [makeMazeDef('stockroom', 3)] }), { rng: seeded(1) });
+    const r = game.startAtTrip('maze');
+    assert.equal(r.state.phase, Phase.MAZE);
+    assert.equal(r.state.round, 3);
+    assert.equal(of(r.events, 'mazeStart')[0].id, 'stockroom');
+    assert.equal(r.events.at(-1).kind, 'maze');
+    assert.equal(game.errands.errands.every((e) => e.done), true);
+    assert.equal(game.startAtTrip('stockroom').state.phase, Phase.MAZE, 'the trip id works as well as the maze alias');
+  });
+
+  test('startAtTrip can start at an errand, skipping only the trips before it, and rejects unknown ids', () => {
+    const game = new Game(makeMazeBundle({ errands: [makeErrandDef('wine', 1), makeErrandDef('bread', 2)], mazes: [makeMazeDef('stockroom', 3)] }), { rng: seeded(1) });
+    const r = game.startAtTrip('bread');
+    assert.equal(r.state.phase, Phase.ERRAND);
+    assert.equal(of(r.events, 'errandStart')[0].id, 'bread');
+    assert.deepEqual(game.errands.errands.map((e) => e.done), [true, false]);
+    assert.equal(game.mazes.trips[0].done, false, 'a later trip is still to come');
+    assert.equal(game.startAtTrip('nowhere'), null);
   });
 
   test('the snapshot describes the run, and is null in the shop', () => {

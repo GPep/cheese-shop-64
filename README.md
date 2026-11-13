@@ -52,7 +52,7 @@ Then open <http://localhost:8080>. (Set `PORT` to use another port. Any static s
 
 On a phone or tablet, tap the bottom row to bring up the keyboard; the on-screen hints and YES/NO buttons are tappable.
 
-Extras: `?seed=123` in the URL makes a playthrough deterministic (handy for testing and sharing).
+Extras: `?seed=123` in the URL makes a playthrough deterministic (handy for testing and sharing). `?start=maze` begins a practice game already in the stockroom maze (`?start=wine` and `?start=bread` do the same for the errands), so you can try a side trip without playing up to it; the trips before it are skipped and practice games are not entered in the high score table. Combine them with `&`, e.g. `?start=maze&seed=7`.
 
 ### High scores
 

@@ -68,12 +68,13 @@ function safeStorage() {
 }
 
 class App {
-  constructor({ canvas, entry, srLog, bundle, seed }) {
+  constructor({ canvas, entry, srLog, bundle, seed, startAt = null }) {
     this.canvas = canvas;
     this.entry = entry;
     this.srLog = srLog;
     this.bundle = bundle;
     this.seed = seed;
+    this.startAt = startAt; // ?start=maze (or an errand id): a practice game that begins at that side trip and skips the high scores
     this.screen = new Screen(canvas);
     this.scene = createScene(bundle.config.scene);
     this.sfx = new Sfx();
@@ -161,7 +162,7 @@ class App {
     this.entry.value = '';
     this.entry.focus({ preventScroll: true });
     this.sfx.start();
-    this.apply(this.game.start());
+    this.apply((this.startAt && this.game.startAtTrip(this.startAt)) || this.game.start());
   }
 
   /** Turns a Game result into dialogue beats, sounds and HUD state. */
@@ -632,7 +633,7 @@ class App {
   showGameOver() {
     const r = this.finalResult ?? { reason: 'walkout', score: this.state.score, roundsCleared: this.state.roundsCleared, named: this.state.requested.length, bought: this.state.basket.length };
     const entry = { score: r.score, rounds: r.roundsCleared, named: r.named };
-    this.rank = this.scores.rankFor(entry);
+    this.rank = this.startAt ? null : this.scores.rankFor(entry);
     this.mode = 'gameover';
     if (this.rank === null) {
       this.entry.blur();
@@ -1115,7 +1116,7 @@ async function main() {
     const index = await loadShopIndex(readJson);
     const shopId = params.get('shop') || index.default;
     const bundle = await loadShop(shopId, readJson);
-    const app = new App({ canvas, entry, srLog, bundle, seed: Number.isFinite(seed) ? seed : null });
+    const app = new App({ canvas, entry, srLog, bundle, seed: Number.isFinite(seed) ? seed : null, startAt: params.get('start') || null });
     window.__cheeseShop64 = app; // handy for debugging and browser tests
     app.start();
   } catch (error) {

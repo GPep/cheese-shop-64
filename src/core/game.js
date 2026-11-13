@@ -203,6 +203,26 @@ export class Game {
     ]);
   }
 
+  /**
+   * Begins a game already at a side trip (an errand id such as "wine", or the stockroom id or "maze"), so it can be tried
+   * without playing up to it. Trips scheduled before it are marked done so the rest of the game carries on as normal.
+   * Returns null for an unknown id.
+   */
+  startAtTrip(id) {
+    const maze = this.mazes.trips.find((t) => t.id === id) ?? (id === 'maze' ? this.mazes.trips[0] : undefined);
+    const errand = maze ? undefined : this.errands.errands.find((e) => e.id === id);
+    const target = maze ?? errand;
+    if (!target) return null;
+    this.reset();
+    this.started = true;
+    this.round = target.afterRound;
+    this.#beginRound();
+    for (const other of [...this.errands.errands, ...this.mazes.trips]) {
+      if (other !== target && other.afterRound <= target.afterRound) other.done = true;
+    }
+    return this.#result(maze ? this.#startMaze(maze) : this.#startErrand(errand));
+  }
+
   /** Main entry point: feed whatever the player typed. */
   submit(text) {
     const raw = String(text ?? '');
