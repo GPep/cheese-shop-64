@@ -25,11 +25,13 @@ function hintRow(screen, y, items, gap = 16) {
   return hits;
 }
 
-export function drawTitle(screen, scene, { time, top, muted, title, tagline }) {
+export function drawTitle(screen, scene, { time, top, muted, title, tagline, banner = null }) {
   screen.clear(C.BLUE);
   rasterBars(screen, 4, 8, time);
   screen.textScaledCentered(title, 160, 17, C.YELLOW, 2, { shadow: C.BLACK });
-  screen.textCentered(tagline, 160, 38, C.LBLUE);
+  if (banner?.kind === 'scroll') screen.text(banner.text, banner.x, 38, C.YELLOW);
+  else if (banner?.kind === 'page') screen.textCentered(banner.text, 160, 38, C.YELLOW);
+  else screen.textCentered(tagline, 160, 38, C.LBLUE);
   screen.box(58, 49, 204, 104, C.BLACK, C.LBLUE);
   scene.draw(screen, 60, 51, { t: time, talking: Math.floor(time / 2600) % 3 === 0, mood: 'calm' });
   const blink = Math.floor(time / 500) % 2 === 0;

@@ -1,0 +1,47 @@
+{
+  "version": 1,
+  "chance": 0.6,
+  "groups": {
+    "any": [
+      "Every shopkeeper has a pet hate. Ask for it and he may let a few secrets slip.",
+      "A cross shopkeeper is a chatty shopkeeper. Find out what makes yours cross.",
+      "Read the notice boards. Whatever is written on one is on the shelf, and you can ask for it.",
+      "When a shopkeeper rants, keep reading. The names he mentions are names you can try.",
+      "Mistyped a name? If you were close he will ask whether you meant it. Say yes and it counts.",
+      "Asking for a whole family, like cheese or wine, gets you nowhere. Be specific.",
+      "Press TAB to see everything you have asked for so far. Handy when your memory gives up.",
+      "Run out of ideas? Ask for something the shopkeeper hates. People say the most useful things when they are cross."
+    ],
+    "shop": [
+      "Mr Rindley has strong feelings about blue cheese. Ask for some and listen carefully.",
+      "Ask Mr Rindley for vegan cheese and read his notice board. It lists what is fresh in.",
+      "Mr Rindley does not sell cheesecake. Ask for it anyway and he will talk about cheese in puddings.",
+      "Blue cheese, vegan cheese and cheesecake all get Mr Rindley going. Each is worth a try for a clue.",
+      "If Mr Rindley offers you a cheese, only say yes if you know it is real. He rants if you guess wrong.",
+      "The cheese he finally sells you earns a bonus, and famous cheeses pay best. Save Cheddar for last."
+    ],
+    "wine": [
+      "Ask Mr Wineley for red wine or white wine and he will rant about grapes, regions and names. Take notes.",
+      "Mr Wineley has a lot to say about wine in a box. It mostly concerns the shape of bottles.",
+      "Ask Mr Wineley for grape juice and see what he puts on the rack. Everything on it is for sale.",
+      "Mr Wineley loves to explain. Let him finish, and write down every wine he mentions."
+    ],
+    "bread": [
+      "Ask Mr Crumbley for a sandwich and learn what the nation calls a bread roll. It is a lot.",
+      "Mr Crumbley takes sliced bread personally. Ask for some and read the BAKED TODAY board.",
+      "Everything on Mr Crumbley's BAKED TODAY board is on the shelf. Ask for it by name.",
+      "A baker who rants is a baker who gives hints. Mr Crumbley rants very well."
+    ],
+    "stockroom": [
+      "Hold a direction key to move through the stockroom. Let go and you stop.",
+      "Magic doors shimmer in matching colours. Step through one and you pop out at its twin.",
+      "Crumbs score points, and you keep them even if the mice catch you. The cheese is worth far more.",
+      "Cornered by a mouse? A magic door is your friend. The mice cannot follow you through.",
+      "Lose a life and the maze stays the same, so learn where the doors are."
+    ],
+    "duel": [
+      "A wrong answer in a riddle duel costs you a heart. Take your time.",
+      "Every riddle comes with an explanation. Read it and you will know the answer later."
+    ]
+  }
+}

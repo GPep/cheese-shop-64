@@ -1,5 +1,5 @@
 // How many distinct items each round asks for. A shop either lists `tiers` (flat stretches of rounds, such as
-// 5 each for rounds 1-5, then 7 each for rounds 6-10) or uses the original linear ramp of `start` plus `step` per round.
+// 5 each for rounds 1-9, then 7 each for rounds 10-15) or uses the original linear ramp of `start` plus `step` per round.
 
 /** @param {{tiers?: {from:number, required:number}[], start?: number, step?: number}} rounds */
 export function requiredForRound(rounds, round) {

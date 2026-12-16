@@ -8,6 +8,7 @@ import { buildScript } from '../src/ui/killscreen.js';
 import { validateErrand } from './validate-errands.mjs';
 import { validateMaze } from './validate-mazes.mjs';
 import { validatePetHates } from './validate-pethates.mjs';
+import { validateTips } from './validate-tips.mjs';
 import { toDrawable } from '../src/render/font.js';
 import { wrapText } from '../src/render/screen.js';
 import { nodeReader, shopsDir } from './node-reader.mjs';
@@ -367,6 +368,14 @@ export function validateBundle(bundle, shopId) {
     mazeStats.push({ id: def.id, ...result.stats });
   }
 
+  // ---- tips (optional: hints on the title screen and the loading screens that point at the pet hates)
+  const tipTexts = [];
+  let tipStats = null;
+  if (bundle.tips) {
+    const hates = [config, ...(bundle.errands ?? [])].flatMap((source) => source.petHates ?? []);
+    tipStats = validateTips({ doc: bundle.tips, tripIds: new Set([...errandIds, ...mazeIds]), hates, err, warn, collect: (where, text) => tipTexts.push([where, text]) });
+  }
+
   // a duel, an errand and a maze trip never fall in the same round
   const taken = new Map();
   const claim = (round, what) => {
@@ -387,6 +396,7 @@ export function validateBundle(bundle, shopId) {
     ...Object.entries(config.killScreen ?? {}).map(([k, v]) => [`shop.json killScreen.${k}`, v]),
     ...(bundle.riddles ?? []).flatMap((r) => [[`riddle ${r.id} question`, r.question], [`riddle ${r.id} explanation`, r.explanation]]),
     ...(bundle.bonus?.themes ?? []).flatMap((t) => Object.entries(t.lines ?? {}).flatMap(([k, v]) => Object.values(v).flat().map((s) => [`theme ${t.id} ${k}`, s]))),
+    ...tipTexts,
   ];
   for (const [where, text] of allText) {
     const lower = String(text ?? '').toLowerCase();
@@ -399,7 +409,7 @@ export function validateBundle(bundle, shopId) {
   return {
     errors,
     warnings,
-    stats: { items: items.length, tierCounts, categories: categories.length, excuses: excuses.length, perLevel, cheeseSpecific, combos, offers: offers.length, real, fictional, bonus: bonusStats, errands: errandStats, mazes: mazeStats },
+    stats: { items: items.length, tierCounts, categories: categories.length, excuses: excuses.length, perLevel, cheeseSpecific, combos, offers: offers.length, real, fictional, bonus: bonusStats, errands: errandStats, mazes: mazeStats, tips: tipStats },
   };
 }
 

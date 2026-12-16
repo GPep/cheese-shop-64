@@ -47,6 +47,10 @@
       "Round {round}, {required} cheeses. By now we're colleagues. I'd have you sign something, but there's nothing left to sign."
     ]
   },
+  "raiseToSeven": [
+    "Round {round} already? You are still here. I would say I was impressed, but I am only mildly surprised.",
+    "A small adjustment: it's {required} different cheeses a round now, not {before}. I've pinned a notice by the till."
+  ],
   "raiseToTen": [
     "Round {round} already, and you are still standing at my counter. I find that deeply unprofessional of you.",
     "The shop has lodged a formal complaint that I have been far too lenient, and I'm afraid it has a point.",

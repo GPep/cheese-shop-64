@@ -57,38 +57,41 @@ async function reachErrand(id, seed) {
   return { game, bundle, def: bundle.errands.find((e) => e.id === id) };
 }
 
-test('data: the cheese shop ends with a kill screen after round 20 (160 cheeses)', async () => {
+test('data: the cheese shop ends with a kill screen after round 20 (137 cheeses)', async () => {
   const { bundle } = await validateShop('cheese-shop');
   assert.equal(bundle.config.rounds.killScreen, 20);
-  assert.equal(new Game(bundle).cumulativeRequired(20), 160);
-  assert.ok(bundle.items.length >= 160, `only ${bundle.items.length} cheeses`);
+  assert.equal(new Game(bundle).cumulativeRequired(20), 137);
+  assert.ok(bundle.items.length >= 137, `only ${bundle.items.length} cheeses`);
 });
 
-test('data: rounds ask for 5 cheeses (1-5), then 7 (6-10), then 10 from round 11 on', async () => {
+test('data: rounds ask for 5 cheeses (1-9), then 7 (10-15), then 10 from round 16 on', async () => {
   const { bundle } = await validateShop('cheese-shop');
   const game = new Game(bundle);
   const sizes = Array.from({ length: 20 }, (_, i) => game.requiredFor(i + 1));
-  assert.deepEqual(sizes, [...Array(5).fill(5), ...Array(5).fill(7), ...Array(10).fill(10)]);
-  assert.equal(game.cumulativeRequired(10), 60);
-  assert.equal(game.cumulativeRequired(20), 160);
+  assert.deepEqual(sizes, [...Array(9).fill(5), ...Array(6).fill(7), ...Array(5).fill(10)]);
+  assert.equal(game.cumulativeRequired(9), 45);
+  assert.equal(game.cumulativeRequired(15), 87);
+  assert.equal(game.cumulativeRequired(20), 137);
 });
 
-test('data: Mr Rindley complains and raises the bar to 10 at the start of round 11, and only then', async () => {
+test('data: Mr Rindley comments on the rise to 7 at the start of round 10 and complains about the rise to 10 at round 16, and only then', async () => {
   const { bundle } = await validateShop('cheese-shop');
   const noExtras = { ...bundle, errands: [], mazes: [], config: { ...bundle.config, bonus: undefined, bluff: { ...bundle.config.bluff, chance: 0 } } };
   const game = new Game(noExtras, { rng: mulberry32(2) });
   game.start();
   const raised = [];
   let next = 0;
-  while (game.round < 12) {
+  while (game.round < 17) {
     const result = game.phase === 'roundWon' ? game.advance() : game.submit(bundle.items[next++].name);
     for (const e of result.events) {
       if (e.type === 'say' && e.kind === 'roundRaise') raised.push({ round: game.round, text: e.text });
     }
   }
-  assert.deepEqual(raised.map((r) => r.round), [11, 11, 11]);
-  assert.match(raised[0].text, /Round 11 already/);
-  assert.match(raised[2].text, /10 different cheeses a round now, not 7/);
+  assert.deepEqual(raised.map((r) => r.round), [10, 10, 16, 16, 16]);
+  assert.match(raised[0].text, /Round 10 already/);
+  assert.match(raised[1].text, /7 different cheeses a round now, not 5/);
+  assert.match(raised[2].text, /Round 16 already/);
+  assert.match(raised[4].text, /10 different cheeses a round now, not 7/);
 });
 
 test('data: with duels off, a full 20-round playthrough never repeats an excuse and ends in the kill screen', async () => {
@@ -112,10 +115,10 @@ test('data: with duels off, a full 20-round playthrough never repeats an excuse 
       if (e.type === 'killScreen') kill = e;
     }
   }
-  assert.equal(next, 160);
+  assert.equal(next, 137);
   assert.equal(game.roundsCleared, 20);
-  assert.equal(kill?.total, 160);
-  assert.equal(texts.size, 140, 'every request but the last of each round got a different excuse');
+  assert.equal(kill?.total, 137);
+  assert.equal(texts.size, 117, 'every request but the last of each round got a different excuse');
 });
 
 test('data: winning the duels in rounds 3, 9 and 18 still reaches the kill screen, with fewer cheeses and no repeated excuse or riddle', async () => {
@@ -161,7 +164,7 @@ test('data: winning the duels in rounds 3, 9 and 18 still reaches the kill scree
     assert.equal(new Set(game.basket.map((b) => b.id)).size, 20, 'nothing is bought twice');
     assert.deepEqual(game.basket.map((b) => b.round), Array.from({ length: 20 }, (_, i) => i + 1));
     assert.deepEqual(game.basket.filter((b) => b.how === 'bonus').map((b) => b.id), prizes);
-    assert.ok(named < 160, `seed ${seed}: duels replace the rest of their rounds, so fewer than 160 cheeses (named ${named})`);
+    assert.ok(named < 137, `seed ${seed}: duels replace the rest of their rounds, so fewer than 137 cheeses (named ${named})`);
     assert.equal(game.requested.length, named + 3, 'the three prizes join the list');
     assert.ok(riddles.size >= 12, `seed ${seed}: only ${riddles.size} different riddles were asked`);
   }

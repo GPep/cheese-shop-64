@@ -93,7 +93,7 @@ export class Game {
     return this.requiredFor(this.round);
   }
 
-  /** Distinct items needed to clear rounds 1..round (160 for round 20 in the cheese shop). */
+  /** Distinct items needed to clear rounds 1..round (137 for round 20 in the cheese shop). */
   cumulativeRequired(round) {
     let total = 0;
     for (let r = 1; r <= round; r += 1) total += this.requiredFor(r);

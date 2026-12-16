@@ -9,13 +9,15 @@ import { createBonusScene } from './scenes/bonus-scenes.js';
 import { createErrandScene } from './scenes/errand-scenes.js';
 import { createStockroomScene } from './scenes/stockroom-scene.js';
 import { createVignette } from './scenes/vignettes.js';
-import { createWalk, drawLoading, walkCues, skipTarget, T as WALK_T } from './scenes/walk.js';
+import { createWalk, drawLoading, walkCues, skipTarget, walkEnd, T as WALK_T } from './scenes/walk.js';
 import { Sfx } from './audio/sfx.js';
 import { Dialogue } from './ui/dialogue.js';
 import { LAYOUT } from './ui/layout.js';
 import { drawPanel, drawPopups, drawEntry, drawHints, drawHelp, drawList, drawScores, listPageCount, LIST_TOGGLE_HIT } from './ui/hud.js';
 import { DUEL_LAYOUT, drawDuelPanel, drawRiddleChoices } from './ui/bonus-hud.js';
 import { drawTitle, drawGameOver } from './ui/screens.js';
+import { titleBanner } from './ui/ticker.js';
+import { TipPicker } from './core/tips.js';
 import { MazeView, MAZE_HINT, MAZE_HINT_START, touchDirections } from './ui/maze-view.js';
 import { Dir } from './core/maze.js';
 import { buildScript, drawKillScreen, cuesCrossed, skipAction, errorText, T as KILL_T } from './ui/killscreen.js';
@@ -67,6 +69,10 @@ function safeStorage() {
   }
 }
 
+function prefersReducedMotion() {
+  return !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+}
+
 class App {
   constructor({ canvas, entry, srLog, bundle, seed, startAt = null }) {
     this.canvas = canvas;
@@ -82,6 +88,9 @@ class App {
     this.mongerTitle = bundle.config.monger.name.toUpperCase();
     this.scores = new HighScoreStore(safeStorage(), { key: `${SCORES_KEY}.${bundle.config.id}` });
     this.entryMaxLength = entry.maxLength;
+    // tips get their own random stream so a seeded game plays out the same with or without them
+    this.tips = new TipPicker(bundle.tips ?? null, seed !== null ? mulberry32(seed + 9999) : defaultRng);
+    this.titleTip = null; // { text, t0 } the tip the title screen is scrolling or paging through
 
     this.mode = 'title'; // title | play | walk | maze | killscreen | gameover
     this.overlay = null; // null | help | list | scores
@@ -207,20 +216,20 @@ class App {
           break;
         }
         case 'bonusStart':
-          trip = { kind: 'duel', theme: e.theme };
+          trip = { kind: 'duel', id: 'duel', theme: e.theme };
           splitAt = beats.length;
           break;
         case 'errandStart':
-          trip = { kind: 'errand', theme: e.theme };
+          trip = { kind: 'errand', id: e.id, theme: e.theme };
           splitAt = beats.length;
           break;
         case 'errandReturn':
         case 'mazeReturn':
-          trip = { kind: 'return', theme: { id: 'shop', place: this.bundle.config.title } };
+          trip = { kind: 'return', id: 'shop', theme: { id: 'shop', place: this.bundle.config.title } };
           splitAt = beats.length;
           break;
         case 'mazeStart':
-          trip = { kind: 'maze', theme: e.theme };
+          trip = { kind: 'maze', id: e.id, theme: e.theme };
           splitAt = beats.length;
           break;
         case 'mazeEnd':
@@ -324,17 +333,27 @@ class App {
 
   /** The player has been sent through the door: the walk starts, and the duel or errand shop appears when it ends. */
   startWalk() {
-    const { kind, theme } = this.pendingTrip;
-    const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    const { kind, id, theme } = this.pendingTrip;
+    const reduced = prefersReducedMotion();
     const returning = kind === 'return';
     const start = reduced || returning ? WALK_T.load : 0;
-    this.walk = { t0: this.time - start, last: start - 1, theme, scene: createWalk(theme), reduced: !!reduced };
+    const tip = this.tips.maybe(id);
+    this.walk = { t0: this.time - start, last: start - 1, theme, scene: createWalk(theme), reduced, tip, end: walkEnd(tip) };
     this.mode = 'walk';
     this.overlay = null;
     this.entry.value = '';
     this.entry.blur();
     this.entry.disabled = true;
-    this.announce(returning ? 'You head back to the shop.' : `You walk through the door marked ${theme.door} and arrive at ${theme.name}.`);
+    const trip = returning ? 'You head back to the shop.' : `You walk through the door marked ${theme.door} and arrive at ${theme.name}.`;
+    this.announce(tip ? `${trip} Tip: ${tip}` : trip);
+  }
+
+  /** The title screen cycles tagline, then a tip from any group (it is the one place that can teach every pet hate), then the tagline again. */
+  advanceTitleTip() {
+    const tip = this.titleTip;
+    if (tip && titleBanner(this.time - tip.t0, tip.text, { reduced: prefersReducedMotion() }).kind !== 'done') return;
+    const text = this.tips.next(...this.tips.topics());
+    this.titleTip = text ? { text, t0: this.time } : null;
   }
 
   skipWalk() {
@@ -951,8 +970,9 @@ class App {
       const elapsed = this.time - this.walk.t0;
       for (const cue of walkCues(this.walk.last, elapsed)) this.sfx[cue]?.();
       this.walk.last = elapsed;
-      if (elapsed >= WALK_T.end) this.finishWalk();
+      if (elapsed >= this.walk.end) this.finishWalk();
     }
+    if (this.mode === 'title') this.advanceTitleTip();
     this.popups = this.popups.filter((p) => this.time - p.born < 1400);
   }
 
@@ -962,7 +982,8 @@ class App {
     if (this.mode === 'title') {
       const { title, tagline } = this.bundle.config;
       const top = this.scores.entries()[0] ?? null;
-      this.hits = drawTitle(s, this.scene, { time: this.time, top, muted: this.sfx.muted, title, tagline });
+      const banner = this.titleTip ? titleBanner(this.time - this.titleTip.t0, this.titleTip.text, { reduced: prefersReducedMotion() }) : null;
+      this.hits = drawTitle(s, this.scene, { time: this.time, top, muted: this.sfx.muted, title, tagline, banner });
     } else if (this.mode === 'killscreen') {
       drawKillScreen(s, this.time - this.kill.t0, { drawBase: () => this.drawPlay(), script: this.kill.script });
       this.hits = [];
@@ -1009,7 +1030,7 @@ class App {
     const s = this.screen;
     const elapsed = this.time - this.walk.t0;
     if (elapsed >= WALK_T.load) {
-      drawLoading(s, elapsed - WALK_T.load, this.walk.theme.place, { reduced: this.walk.reduced });
+      drawLoading(s, elapsed - WALK_T.load, this.walk.theme.place, { reduced: this.walk.reduced, tip: this.walk.tip });
       return;
     }
     const { scene, dialogue } = LAYOUT;

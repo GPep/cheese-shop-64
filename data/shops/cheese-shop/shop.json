@@ -21,6 +21,7 @@
     "lines": "lines.json",
     "bonus": "bonus.json",
     "riddles": "riddles.json",
+    "tips": "tips.json",
     "errands": [
       "errand-wine.json",
       "errand-bread.json"
@@ -32,8 +33,8 @@
   "rounds": {
     "tiers": [
       { "from": 1, "required": 5 },
-      { "from": 6, "required": 7 },
-      { "from": 11, "required": 10, "raise": "raiseToTen" }
+      { "from": 10, "required": 7, "raise": "raiseToSeven" },
+      { "from": 16, "required": 10, "raise": "raiseToTen" }
     ],
     "killScreen": 20
   },

@@ -1,12 +1,21 @@
 // The walk to the other counter: a 1980s stick figure crosses the corridor, a door swings open, and a
 // C64-style tape loader "loads" the next shop. Pure drawing plus a timeline; main.js owns the clock.
 import { C } from '../render/palette.js';
-import { ellipsise } from '../render/screen.js';
+import { ellipsise, wrapText } from '../render/screen.js';
 import { SCENE_W as W, SCENE_H as H, offscreen } from './cheese-shop.js';
 import { bricks } from './bonus-scenes.js';
 
 /** Timeline in milliseconds: walking, door opens, stepping through, loading, done. */
 export const T = Object.freeze({ open: 2800, enter: 3400, load: 4200, end: 5700 });
+
+/** A loading-screen tip types out once "READY." is up, then stays long enough to be read. All times are ms into the loader. */
+export const TIP = Object.freeze({ from: 1250, charMs: 14, holdMs: 2200, x: 32, y: 100, cols: 32, maxRows: 6 });
+
+/** When the walk ends: at T.end, or later when a tip needs time to type out and be read. */
+export function walkEnd(tip) {
+  if (!tip) return T.end;
+  return Math.max(T.end, T.load + TIP.from + tip.length * TIP.charMs + TIP.holdMs);
+}
 
 const STEP_MS = 210;
 const DOOR = { x: 150, w: 28, top: 22, bottom: 64 };
@@ -161,8 +170,8 @@ export function createWalk(theme) {
 
 const STRIPES = [C.RED, C.CYAN, C.BLUE, C.YELLOW, C.PURPLE, C.GREEN];
 
-/** The full-screen tape loader. `s` is the time in ms since loading began. */
-export function drawLoading(screen, s, place, { reduced = false } = {}) {
+/** The full-screen tape loader. `s` is the time in ms since loading began; `tip` is an optional hint shown under READY. */
+export function drawLoading(screen, s, place, { reduced = false, tip = null } = {}) {
   const label = ellipsise(String(place ?? '').toUpperCase(), 22);
   screen.clear(C.LBLUE);
   const loading = s >= 600 && s < 1250 && !reduced;
@@ -186,4 +195,17 @@ export function drawLoading(screen, s, place, { reduced = false } = {}) {
   lines.forEach((line, i) => screen.text(line, left, 28 + i * 9, C.LBLUE));
   if (Math.floor(s / 350) % 2 === 0) screen.rect(left, 28 + (s < 200 ? 4 : lines.length) * 9, 8, 8, C.LBLUE);
   if (s < 200) screen.text('PRESS PLAY ON TAPE', left, 28 + 18, C.LBLUE);
+  if (tip && s >= TIP.from) drawTip(screen, tip, s - TIP.from, reduced);
+}
+
+/** The tip, word-wrapped and typed out row by row (all at once for reduced motion). */
+function drawTip(screen, tip, since, reduced) {
+  const rows = wrapText(tip.toUpperCase(), TIP.cols).slice(0, TIP.maxRows);
+  let left = reduced ? Infinity : Math.floor(since / TIP.charMs);
+  screen.text('TIP:', TIP.x, TIP.y, C.YELLOW);
+  rows.forEach((row, i) => {
+    if (left <= 0) return;
+    screen.text(row.slice(0, left), TIP.x, TIP.y + 11 + i * 9, C.WHITE);
+    left -= row.length + 1;
+  });
 }
