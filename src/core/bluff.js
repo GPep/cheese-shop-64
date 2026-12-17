@@ -4,12 +4,13 @@ import { pick } from './rng.js';
 /** The offer is "would you like to buy it?": REAL means yes (buy it), INVENTED means no (decline). */
 export const BluffChoice = Object.freeze({ REAL: 'real', INVENTED: 'invented' });
 
-const DEFAULTS = { chance: 0.25, minGap: 2, maxPerRound: 1, minRequestIndex: 2 };
+const DEFAULTS = { chance: 0.25, minGap: 2, maxPerRound: 1, minRequestIndex: 2, minRound: 1 };
 
 export class BluffDirector {
   /**
    * @param {{id:string,name:string,real:boolean,cheeseId?:string}[]} offers
-   * @param {object} config chance, minGap, maxPerRound, minRequestIndex
+   * @param {object} config chance, minGap, maxPerRound, minRequestIndex (cheeses named in the round before an offer
+   *   can come), minRound (no offers in earlier rounds)
    * @param {() => number} rng
    */
   constructor(offers, config, rng) {
@@ -38,9 +39,10 @@ export class BluffDirector {
     return this.offers.filter((o) => !this.usedOfferIds.has(o.id) && !(o.real && o.cheeseId && requestedIds.has(o.cheeseId)));
   }
 
-  /** @param {{requestIndex:number, required:number, requestedIds:Set<string>}} state */
-  shouldOffer({ requestIndex, required, requestedIds }) {
+  /** @param {{round?:number, requestIndex:number, required:number, requestedIds:Set<string>}} state */
+  shouldOffer({ round, requestIndex, required, requestedIds }) {
     const c = this.config;
+    if (round !== undefined && round < c.minRound) return false;
     if (requestIndex < c.minRequestIndex) return false;
     if (requestIndex >= required) return false; // never on the request that would be sold
     if (this.offersThisRound >= c.maxPerRound) return false;

@@ -234,6 +234,40 @@ test('data: excuses never repeat in any playthrough (many seeds, shuffled reques
   }
 });
 
+test('data: special offers never come before round 3, or before the third cheese of a round', async () => {
+  const { bundle } = await validateShop('cheese-shop');
+  assert.equal(bundle.config.bluff.minRound, 3);
+  assert.equal(bundle.config.bluff.minRequestIndex, 3);
+  const eager = { ...bundle, config: { ...bundle.config, bluff: { ...bundle.config.bluff, chance: 1, minGap: 0 } } };
+  for (const seed of [1, 2, 3]) {
+    const game = new Game(eager, { rng: mulberry32(seed) });
+    game.start();
+    const offers = [];
+    for (let guard = 0; guard < 4000 && game.phase !== 'gameOver'; guard++) {
+      let result;
+      if (game.phase === 'roundWon') result = game.advance();
+      else if (game.phase === 'bonus') result = answerRiddle(game, bundle);
+      else if (game.phase === 'bluff') {
+        const offer = bundle.offers.find((o) => o.id === game.snapshot().offer.id);
+        result = game.answerBluff(offer.real ? 'real' : 'invented');
+      } else if (game.phase === 'errand') result = game.submit(nextErrandItem(game, bundle).name);
+      else if (game.phase === 'errandWon') result = game.returnFromErrand();
+      else if (game.phase === 'maze') result = { events: playMaze(game) };
+      else if (game.phase === 'mazeWon') result = game.returnFromMaze();
+      else {
+        const asked = new Set(game.requested.map((r) => r.id));
+        result = game.submit(bundle.items.find((i) => !asked.has(i.id)).name);
+      }
+      if (result.events.some((e) => e.type === 'offer')) offers.push({ round: game.round, named: game.count });
+    }
+    assert.ok(offers.length > 5, `seed ${seed}: only ${offers.length} offers`);
+    for (const o of offers) {
+      assert.ok(o.round >= 3, `seed ${seed}: an offer came in round ${o.round}`);
+      assert.ok(o.named >= 3, `seed ${seed}: an offer came after only ${o.named} cheeses in round ${o.round}`);
+    }
+  }
+});
+
 test('data: validation rejects a kill-screen round the item list cannot fill', async () => {
   const { bundle } = await validateShop('cheese-shop');
   const short = validateBundle({ ...bundle, items: bundle.items.slice(0, 100) }, 'cheese-shop');

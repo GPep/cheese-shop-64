@@ -111,7 +111,8 @@
     "chance": 0.25,
     "minGap": 2,
     "maxPerRound": 1,
-    "minRequestIndex": 2
+    "minRequestIndex": 3,
+    "minRound": 3
   },
   "bonus": {
     "hearts": 3,

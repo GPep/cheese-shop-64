@@ -456,7 +456,7 @@ export class Game {
         meta: { id: excuse.id, premise: excuse.premise, source: excuse.kind, level: excuse.level },
       },
     ];
-    const offerState = { requestIndex: this.count, required: this.required, requestedIds: this.requestedIds };
+    const offerState = { round: this.round, requestIndex: this.count, required: this.required, requestedIds: this.requestedIds };
     if (!this.bonus.planned && this.bluffs.shouldOffer(offerState)) {
       const offer = this.bluffs.takeOffer(this.requestedIds);
       if (offer) {

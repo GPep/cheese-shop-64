@@ -54,6 +54,14 @@ describe('BluffDirector scheduling', () => {
     assert.equal(d.shouldOffer(state(4)), true, 'new round resets the cap');
   });
 
+  test('holds offers back until minRound, and until enough cheeses have been named', () => {
+    const d = new BluffDirector(makeOffers(), { ...sure, minRound: 3, minRequestIndex: 3, minGap: 0 }, seeded(1));
+    for (const round of [1, 2]) assert.equal(d.shouldOffer({ ...state(4), round }), false, `round ${round}`);
+    assert.equal(d.shouldOffer({ ...state(2), round: 3 }), false, 'only two cheeses named');
+    assert.equal(d.shouldOffer({ ...state(3), round: 3 }), true);
+    assert.equal(d.shouldOffer({ ...state(4), round: 9 }), true);
+  });
+
   test('chance of zero never offers', () => {
     const d = new BluffDirector(makeOffers(), { ...sure, chance: 0 }, seeded(1));
     d.noteRequest();
