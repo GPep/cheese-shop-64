@@ -234,9 +234,9 @@ test('data: excuses never repeat in any playthrough (many seeds, shuffled reques
   }
 });
 
-test('data: special offers never come before round 3, or before the third cheese of a round', async () => {
+test('data: special offers never come before round 2, or before the third cheese of a round', async () => {
   const { bundle } = await validateShop('cheese-shop');
-  assert.equal(bundle.config.bluff.minRound, 3);
+  assert.equal(bundle.config.bluff.minRound, 2);
   assert.equal(bundle.config.bluff.minRequestIndex, 3);
   const eager = { ...bundle, config: { ...bundle.config, bluff: { ...bundle.config.bluff, chance: 1, minGap: 0 } } };
   for (const seed of [1, 2, 3]) {
@@ -261,8 +261,9 @@ test('data: special offers never come before round 3, or before the third cheese
       if (result.events.some((e) => e.type === 'offer')) offers.push({ round: game.round, named: game.count });
     }
     assert.ok(offers.length > 5, `seed ${seed}: only ${offers.length} offers`);
+    assert.ok(offers.some((o) => o.round === 2), `seed ${seed}: round 2 should be able to have an offer`);
     for (const o of offers) {
-      assert.ok(o.round >= 3, `seed ${seed}: an offer came in round ${o.round}`);
+      assert.ok(o.round >= 2, `seed ${seed}: an offer came in round ${o.round}`);
       assert.ok(o.named >= 3, `seed ${seed}: an offer came after only ${o.named} cheeses in round ${o.round}`);
     }
   }

@@ -112,7 +112,7 @@
     "minGap": 2,
     "maxPerRound": 1,
     "minRequestIndex": 3,
-    "minRound": 3
+    "minRound": 2
   },
   "bonus": {
     "hearts": 3,
